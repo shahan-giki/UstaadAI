@@ -1,0 +1,68 @@
+import { http } from './client';
+import type {
+  AppConfig,
+  Business,
+  EmployeeProgress,
+  EmployeeSummary,
+  Language,
+  Overview,
+  Policy,
+  Scenario,
+  ScenarioStatus,
+  ScenarioType,
+  SessionResult,
+  SessionStart,
+  TurnResult,
+  User,
+} from './types';
+
+export const api = {
+  config: () => http.get<AppConfig>('/config'),
+
+  // auth
+  login: (email: string, password: string) => http.post<{ user: User }>('/auth/login', { email, password }),
+  logout: () => http.post<null>('/auth/logout'),
+  me: () => http.get<{ user: User }>('/auth/me'),
+  setLanguage: (preferredLanguage: Language) => http.patch<{ user: User }>('/auth/me', { preferredLanguage }),
+
+  // owner
+  business: () => http.get<{ business: Business }>('/business'),
+  policies: () => http.get<{ policies: Policy[] }>('/policies'),
+  addPolicy: (title: string, text: string) => http.post<{ policy: Policy }>('/policies', { title, text }),
+  uploadPolicy: (file: File, title: string) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('title', title);
+    return http.post<{ policy: Policy }>('/policies/upload', fd);
+  },
+  deletePolicy: (id: string) => http.del<null>(`/policies/${id}`),
+
+  scenarioTypes: () => http.get<{ types: ScenarioType[] }>('/scenarios/types'),
+  scenarios: (status?: ScenarioStatus) => http.get<{ scenarios: Scenario[] }>(`/scenarios${status ? `?status=${status}` : ''}`),
+  generateScenarios: (count: number, type?: string) => http.post<{ scenarios: Scenario[] }>('/scenarios/generate', { count, type }),
+  editScenario: (id: string, patch: Partial<Pick<Scenario, 'title' | 'situation_ur' | 'expected_behaviour'>> & { persona?: Scenario['persona'] }) =>
+    http.patch<{ scenario: Scenario }>(`/scenarios/${id}`, patch),
+  approveScenario: (id: string) => http.post<{ scenario: Scenario }>(`/scenarios/${id}/approve`),
+  rejectScenario: (id: string) => http.post<{ scenario: Scenario }>(`/scenarios/${id}/reject`),
+
+  employees: () => http.get<{ employees: EmployeeSummary[] }>('/employees'),
+  addEmployee: (body: { name: string; email: string; password: string; jobTitle?: string; preferredLanguage: Language }) => http.post<{ employee: User }>('/employees', body),
+  employeeProgress: (id: string) => http.get<EmployeeProgress>(`/employees/${id}/progress`),
+  confirmReadiness: (id: string, status: 'ready' | 'needs_more_training') => http.post<{ employee: User }>(`/employees/${id}/readiness`, { status }),
+  overview: () => http.get<Overview>('/reports/overview'),
+
+  // employee
+  trainingScenarios: () => http.get<{ scenarios: Scenario[] }>('/training/scenarios'),
+  startSession: (scenarioId: string, inputMode: 'text' | 'voice') => http.post<SessionStart>('/training/sessions', { scenarioId, mode: 'urdu_roleplay', inputMode }),
+  startEnglish: (scenarioId: string | undefined, inputMode: 'text' | 'voice') => http.post<SessionStart>('/english/sessions', { scenarioId, inputMode }),
+  sessionState: (id: string) => http.get<SessionResult>(`/training/sessions/${id}`),
+  sendTurn: (id: string, text: string, voice?: boolean) => http.post<TurnResult>(`/training/sessions/${id}/turn`, { text, voice }),
+  sendAudio: (id: string, audio: Blob) => {
+    const fd = new FormData();
+    fd.append('audio', audio, 'turn.webm');
+    return http.post<TurnResult>(`/training/sessions/${id}/turn`, fd);
+  },
+  finish: (id: string) => http.post<SessionResult>(`/training/sessions/${id}/finish`),
+  result: (id: string) => http.get<SessionResult>(`/training/sessions/${id}/result`),
+  tts: (text: string, lang: 'ur' | 'en') => http.post<{ audioUrl: string }>('/voice/tts', { text, lang }),
+};

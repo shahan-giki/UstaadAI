@@ -20,7 +20,7 @@ export function createApp({ config, db, routers }: AppDeps) {
   const isProd = config.NODE_ENV === 'production';
 
   // CloudFront → EC2 is plain HTTP; CloudFront tells us the viewer used HTTPS via this header.
-  app.set('trust proxy', true);
+  app.set('trust proxy', 1); // exactly one proxy hop: CloudFront (or the Vite dev proxy)
   app.use((req, _res, next) => {
     const cfProto = req.headers['cloudfront-forwarded-proto'];
     if (typeof cfProto === 'string') req.headers['x-forwarded-proto'] = cfProto;

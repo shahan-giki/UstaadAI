@@ -1,15 +1,62 @@
-import { useQuery } from '@tanstack/react-query';
-import { http } from './api/client';
+import { lazy, Suspense } from 'react';
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import type { Role } from './api/types';
+import { useMe } from './auth';
+import { Shell } from './components/Shell';
+import { Spinner, ToastProvider } from './components/ui';
+import Login from './pages/Login';
+
+const Dashboard = lazy(() => import('./pages/owner/Dashboard'));
+const Policies = lazy(() => import('./pages/owner/Policies'));
+const Scenarios = lazy(() => import('./pages/owner/Scenarios'));
+const Employees = lazy(() => import('./pages/owner/Employees'));
+const EmployeeHome = lazy(() => import('./pages/employee/Home'));
+const Training = lazy(() => import('./pages/employee/Training'));
+const Result = lazy(() => import('./pages/employee/Result'));
+const EnglishPractice = lazy(() => import('./pages/employee/EnglishPractice'));
+
+function RequireRole({ role }: { role: Role }) {
+  const me = useMe();
+  if (me.isLoading) return <Spinner label="Loading…" />;
+  if (!me.data) return <Navigate to="/login" replace />;
+  if (me.data.role !== role) return <Navigate to={me.data.role === 'owner' ? '/owner' : '/app'} replace />;
+  return <Outlet />;
+}
+
+function Landing() {
+  const me = useMe();
+  if (me.isLoading) return <Spinner />;
+  return <Navigate to={!me.data ? '/login' : me.data.role === 'owner' ? '/owner' : '/app'} replace />;
+}
 
 export function App() {
-  const health = useQuery({ queryKey: ['health'], queryFn: () => http.get<{ ok: boolean }>('/health') });
   return (
-    <div className="mx-auto min-h-dvh max-w-[480px] bg-cotton">
-      <div className="ajrak-band" />
-      <main className="p-5">
-        <h1 className="text-2xl font-semibold text-indigo">SkillPilot</h1>
-        <p className="text-muted">API: {health.isLoading ? '…' : health.data?.ok ? 'connected' : 'not reachable'}</p>
-      </main>
-    </div>
+    <ToastProvider>
+      <Suspense fallback={<div className="mx-auto max-w-[480px] px-4"><Spinner /></div>}>
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<Login />} />
+          <Route element={<RequireRole role="owner" />}>
+            <Route element={<Shell />}>
+              <Route path="/owner" element={<Dashboard />} />
+              <Route path="/owner/policies" element={<Policies />} />
+              <Route path="/owner/scenarios" element={<Scenarios />} />
+              <Route path="/owner/employees" element={<Employees />} />
+              <Route path="/owner/employees/:id" element={<Employees />} />
+            </Route>
+          </Route>
+          <Route element={<RequireRole role="employee" />}>
+            <Route element={<Shell />}>
+              <Route path="/app" element={<EmployeeHome />} />
+              <Route path="/app/english" element={<EnglishPractice />} />
+              <Route path="/app/result/:id" element={<Result />} />
+            </Route>
+            {/* Chat is full-screen, like a messaging app */}
+            <Route path="/app/session/:id" element={<Training />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </ToastProvider>
   );
 }
