@@ -3,9 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import type { Scenario, ScenarioStatus } from '../../api/types';
 import { OwnerJourney } from '../../components/Guide';
-import { Button, EmptyState, ErrorNote, SampleDataBadge, SmartText, Spinner, useToast } from '../../components/ui';
+import { Button, EmptyState, ErrorNote, SampleDataBadge, Spinner, useToast } from '../../components/ui';
 import { useLogout } from '../../auth';
-import { usePrefs, useT } from '../../prefs';
+import { behaviourLine, personaLine, scenarioDetail, scenarioHeading, typeLabel } from '../../i18n/present';
+import { useT } from '../../prefs';
 
 const FILTERS: { key: ScenarioStatus | 'all'; label: 'filterPending' | 'filterApproved' | 'filterRejected' | 'filterAll' }[] = [
   { key: 'pending_approval', label: 'filterPending' },
@@ -14,20 +15,10 @@ const FILTERS: { key: ScenarioStatus | 'all'; label: 'filterPending' | 'filterAp
   { key: 'all', label: 'filterAll' },
 ];
 
-const TYPE_UR: Record<string, string> = {
-  'Customer complaint': 'گاہک کی شکایت',
-  'Return / refund': 'واپسی / رقم',
-  'Discount request': 'رعایت کی درخواست',
-  'Cash handling': 'نقدی',
-  'Difficult customer': 'مشکل گاہک',
-  'English conversation': 'انگریزی گفتگو',
-};
-
 export default function Scenarios() {
   const qc = useQueryClient();
   const toast = useToast();
   const tt = useT();
-  const { lang } = usePrefs();
   const [filter, setFilter] = useState<ScenarioStatus | 'all'>('pending_approval');
   const [type, setType] = useState('');
   const list = useQuery({ queryKey: ['scenarios'], queryFn: () => api.scenarios() });
@@ -64,7 +55,7 @@ export default function Scenarios() {
             <option value="">{tt('scenarioMix')}</option>
             {types.data?.types.map((item) => (
               <option key={item.type} value={item.type}>
-                {tt('scenarioOnly', { label: lang === 'ur' ? TYPE_UR[item.label] ?? item.label : item.label })}
+                {tt('scenarioOnly', { label: typeLabel(item.label) })}
               </option>
             ))}
           </select>
@@ -118,8 +109,10 @@ function ScenarioCard({ s }: { s: Scenario }) {
   const refresh = () => qc.invalidateQueries({ queryKey: ['scenarios'] });
 
   const tt = useT();
-  const approve = useMutation({ mutationFn: () => api.approveScenario(s.id), onSuccess: () => (refresh(), toast(tt('approvedToast', { title: s.title }))) });
-  const reject = useMutation({ mutationFn: () => api.rejectScenario(s.id), onSuccess: () => (refresh(), toast(tt('rejectedToast', { title: s.title }))) });
+  const english = s.type === 'english_conversation';
+  const heading = scenarioHeading(s, english);
+  const approve = useMutation({ mutationFn: () => api.approveScenario(s.id), onSuccess: () => (refresh(), toast(tt('approvedToast', { title: heading }))) });
+  const reject = useMutation({ mutationFn: () => api.rejectScenario(s.id), onSuccess: () => (refresh(), toast(tt('rejectedToast', { title: heading }))) });
   const chip = statusChip[s.status];
 
   return (
@@ -127,25 +120,26 @@ function ScenarioCard({ s }: { s: Scenario }) {
       <div className="space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className={`rounded-full border px-2.5 py-0.5 text-[13px] font-semibold ${chip.cls}`}>{tt(chip.key)}</span>
-          <span className="text-[13px] text-muted">{s.type.replace(/_/g, ' ')}</span>
+          <span className="text-[13px] text-muted">{typeLabel(s.type)}</span>
           {s.is_sample && <SampleDataBadge />}
         </div>
         {editing ? (
           <EditForm s={s} onDone={() => (setEditing(false), refresh())} />
         ) : (
           <>
-            <h3 className="text-[18px] font-semibold leading-snug">{s.title}</h3>
-            <SmartText text={s.situation_ur} className="text-[17px]" />
-            {s.situation_roman && s.situation_roman !== s.situation_ur && <p className="text-[16px] text-ink/80">{s.situation_roman}</p>}
-            <p className="text-[15px] text-muted">{tt('aiPlays', { name: s.persona.name, mood: s.persona.mood, goal: s.persona.goal, difficulty: s.persona.difficulty })}</p>
-            <div>
-              <p className="text-[15px] font-semibold">{tt('goodEmployee')}</p>
-              <ul className="mt-1 list-disc space-y-0.5 ps-5 text-[15px]">
-                {s.expected_behaviour.map((b, i) => (
-                  <li key={i}>{b}</li>
-                ))}
-              </ul>
-            </div>
+            <h3 className="text-[18px] font-semibold leading-snug">{heading}</h3>
+            {scenarioDetail(s, english) && <p className="text-[16px] text-ink/85">{scenarioDetail(s, english)}</p>}
+            <p className="text-[15px] text-muted">{tt('aiPlays', { who: personaLine(s.persona, english) })}</p>
+            {s.expected_behaviour.length > 0 && (
+              <div>
+                <p className="text-[15px] font-semibold">{tt('goodEmployee')}</p>
+                <ul className="mt-1 list-disc space-y-0.5 ps-5 text-[15px]">
+                  {s.expected_behaviour.map((b, i) => (
+                    <li key={i}>{behaviourLine(b, english)}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {s.policy_quotes.length > 0 && (
               <div className="space-y-1">
                 <p className="text-[15px] font-semibold">{tt('fromPolicy')}</p>

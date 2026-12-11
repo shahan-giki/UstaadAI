@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useMutation } from '@tanstack/react-query';
 import { api } from '../api/endpoints';
 import { isUrduScript, t } from '../i18n/strings';
-import { usePrefs } from '../prefs';
+import { UI_LANG } from '../prefs';
 import { SmartText, useToast } from './ui';
 
 interface Turn {
@@ -17,7 +17,7 @@ export function HelpButton({ light = false }: { light?: boolean }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
-  const { lang } = usePrefs();
+  const lang = UI_LANG;
   const openLabel = t('helpOpen', lang);
 
   const ask = useMutation({
@@ -53,10 +53,10 @@ export function HelpButton({ light = false }: { light?: boolean }) {
           >
             <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
               <div>
-                <h2 className={`text-[18px] font-semibold ${lang === 'ur' ? 'urdu' : ''}`}>{t('helpTitle', lang)}</h2>
+                <h2 className="text-[18px] font-semibold">{t('helpTitle', lang)}</h2>
                 <p className="text-[13px] text-muted">{t('helpHint', lang)}</p>
               </div>
-              <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg px-3 font-semibold text-indigo" aria-label="Close">
+              <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg px-3 font-semibold text-indigo" aria-label={t('helpClose', lang)}>
                 {t('helpClose', lang)}
               </button>
             </header>

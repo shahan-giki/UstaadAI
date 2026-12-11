@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Qadam } from './Appearance';
-import { usePrefs, useT } from '../prefs';
+import { useT } from '../prefs';
 
 function useOpen(key: string) {
   const storageKey = `sp-guide-${key}`;
@@ -67,13 +67,12 @@ export function OwnerJourney({
 }) {
   const { open, dismiss, show } = useOpen('owner');
   const tt = useT();
-  const { lang } = usePrefs();
   // Confirm Ready beats approval, approval beats practice, practice beats generating more.
   const current = awaiting > 0 ? 4 : pending > 0 ? 2 : approved > 0 ? 3 : 1;
   const onScenarios = place === 'scenarios';
   if (!open) {
     return (
-      <button type="button" onClick={show} className={`text-[15px] font-semibold text-indigo ${lang === 'ur' ? 'urdu-label min-h-14' : 'min-h-11'}`}>
+      <button type="button" onClick={show} className="min-h-11 text-[15px] font-semibold text-indigo">
         {tt('guideShow')}
       </button>
     );
@@ -118,7 +117,7 @@ export function OwnerJourney({
       </div>
       <ol className="mt-3 flex gap-1" aria-hidden>
         {steps.map((s) => (
-          <li key={s.n} className={`h-1.5 flex-1 rounded-full ${s.n <= current ? 'bg-indigo' : 'bg-ink/25'}`} />
+          <li key={s.n} className={`h-1.5 flex-1 rounded-full ${s.n < current ? 'bg-mehndi' : s.n === current ? 'bg-indigo' : 'bg-ink/25'}`} />
         ))}
       </ol>
       <ol className="mt-3 space-y-2">
@@ -151,31 +150,24 @@ export function OwnerJourney({
 export function StaffJourney() {
   const { open, dismiss, show } = useOpen('staff');
   const tt = useT();
-  const { lang } = usePrefs();
   if (!open) {
     return (
-      <button type="button" onClick={show} className={`text-[15px] font-semibold text-indigo ${lang === 'ur' ? 'urdu-label min-h-14' : 'min-h-11'}`}>
+      <button type="button" onClick={show} className="min-h-11 text-[15px] font-semibold text-indigo">
         {tt('guideShow')}
       </button>
     );
   }
   return (
-    <section aria-labelledby="staff-journey" className="rounded-2xl border border-haldi bg-haldi-soft p-4">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <Qadam n={3} total={3} />
-          <h2 id="staff-journey" className="text-[18px] font-semibold">
-            {tt('staffGuideTitle')}
-          </h2>
-        </div>
+    <section aria-label={tt('staffGuideTitle')} className="rounded-2xl border border-haldi bg-haldi-soft px-4 py-3">
+      <div className="flex items-center justify-between gap-2">
+        <Qadam n={2} total={2} />
         <Hide onClick={dismiss} label={tt('guideHide')} />
       </div>
-      <ol className="mt-3 flex gap-1" aria-hidden>
-        <li className="h-1.5 flex-1 rounded-full bg-indigo" />
-        <li className="h-1.5 flex-1 rounded-full bg-indigo" />
+      <ol className="mt-2 flex gap-1" aria-hidden>
+        <li className="h-1.5 flex-1 rounded-full bg-mehndi" />
         <li className="h-1.5 flex-1 rounded-full bg-indigo" />
       </ol>
-      <p className="mt-3 text-[16px]">{tt('staffGuideBody')}</p>
+      <p className="mt-2 text-[16px]">{tt('staffGuideBody')}</p>
     </section>
   );
 }

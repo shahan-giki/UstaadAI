@@ -1,11 +1,13 @@
+import { useEffect } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/endpoints';
 import { useLogout, useMe } from '../auth';
-import { Appearance } from './Appearance';
+import { NightButton } from './Appearance';
 import { HelpButton } from './HelpChat';
 import { SampleDataBadge } from './ui';
-import { usePrefs, useT } from '../prefs';
+import { shortLabel } from '../i18n/present';
+import { UI_LANG, useT } from '../prefs';
 
 const I = {
   home: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
@@ -36,10 +38,14 @@ export function Shell() {
   const me = useMe().data;
   const business = useQuery({ queryKey: ['business'], queryFn: api.business, enabled: !!me });
   const logout = useLogout();
-  const { lang } = usePrefs();
   const tt = useT();
+  const qc = useQueryClient();
   const nav = me?.role === 'owner' ? ownerNav : employeeNav;
-  const ur = lang === 'ur';
+
+  useEffect(() => {
+    if (!me || me.preferred_language === UI_LANG) return;
+    api.setLanguage(UI_LANG).then((r) => qc.setQueryData(['me'], r.user)).catch(() => {});
+  }, [me, qc]);
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-cotton shadow-[0_0_0_1px_var(--color-line)]">
@@ -47,20 +53,18 @@ export function Shell() {
         <div className="ajrak-band" />
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0" dir="ltr">
-            <p className="truncate text-[17px] font-semibold leading-tight">{business.data?.business.name ?? 'SkillPilot'}</p>
+            <p className="truncate text-[17px] font-semibold leading-tight">{business.data ? shortLabel(business.data.business.name) : 'SkillPilot'}</p>
             <p className="truncate text-[14px] text-white/75">
-              {me?.name} · {me?.role === 'owner' ? tt('roleOwner') : me?.job_title ?? tt('navStaff')}
+              {me ? shortLabel(me.name) : ''} · {me?.role === 'owner' ? tt('roleOwner') : tt('navStaff')}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-1">
+            <NightButton light />
             <HelpButton light />
-            <button onClick={() => logout.mutate()} className={`rounded-lg px-2 text-[15px] text-white/85 hover:bg-white/10 ${ur ? 'urdu-nav min-h-12' : 'min-h-11'}`}>
+            <button onClick={() => logout.mutate()} className="min-h-11 rounded-lg px-2 text-[15px] text-white/85 hover:bg-white/10">
               {tt('logout')}
             </button>
           </div>
-        </div>
-        <div className="flex items-center justify-end px-3 pb-2">
-          <Appearance light />
         </div>
       </header>
       {business.data?.business.is_sample && (
@@ -68,7 +72,7 @@ export function Shell() {
           <SampleDataBadge />
         </div>
       )}
-      <main className="flex-1 px-4 pb-36 pt-4">
+      <main className="flex-1 px-4 pb-28 pt-4">
         <Outlet />
       </main>
       <nav className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[480px] border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
@@ -78,12 +82,12 @@ export function Shell() {
               <NavLink
                 to={n.to}
                 end={n.to === '/owner' || n.to === '/app'}
-                className={({ isActive }) => `flex min-h-20 flex-col items-center justify-center gap-0.5 text-[13px] ${isActive ? 'font-semibold text-indigo' : 'text-muted'}`}
+                className={({ isActive }) => `flex min-h-16 flex-col items-center justify-center gap-0.5 text-[13px] ${isActive ? 'font-semibold text-indigo' : 'text-muted'}`}
               >
                 {({ isActive }) => (
                   <>
                     <span className={`rounded-full px-4 py-0.5 ${isActive ? 'bg-indigo-soft' : ''}`}>{n.icon}</span>
-                    <span className={ur ? 'urdu-nav' : ''}>{tt(n.label)}</span>
+                    {tt(n.label)}
                   </>
                 )}
               </NavLink>

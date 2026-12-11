@@ -5,6 +5,7 @@ import { useLogout } from '../../auth';
 import { OwnerJourney } from '../../components/Guide';
 import { ConfirmReadiness, ReadinessBadge, topicLabel } from '../../components/Readiness';
 import { ErrorNote, Spinner } from '../../components/ui';
+import { shortLabel } from '../../i18n/present';
 import { useT } from '../../prefs';
 
 export default function Dashboard() {
@@ -36,7 +37,7 @@ export default function Dashboard() {
             <div className="flex items-start justify-between gap-2">
               <div>
                 <Link to={`/owner/employees/${e.id}`} className="font-semibold text-indigo underline-offset-2 hover:underline">
-                  {e.name}
+                  {shortLabel(e.name)}
                 </Link>
                 <p className="text-[14px] text-muted">{tt('scoreLine', { last: e.last_score ?? '—', avg: e.avg_score ?? '—', n: e.sessions_evaluated })}</p>
               </div>

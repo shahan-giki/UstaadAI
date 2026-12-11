@@ -4,13 +4,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import type { ChatMessage, Language, SessionStart, TurnResult } from '../../api/types';
 import { useAppConfig } from '../../auth';
+import { moodLabel } from '../../i18n/present';
 import { isUrduScript, situationFor, t } from '../../i18n/strings';
 import { HelpButton } from '../../components/HelpChat';
-import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { MicButton } from '../../components/MicButton';
 import { VideoStage } from '../../components/VideoStage';
 import { Button, SampleDataBadge, SmartText, Spinner, useToast } from '../../components/ui';
-import { usePrefs, useSetUiLang, useT } from '../../prefs';
+import { UI_LANG, useT } from '../../prefs';
 import { speakReply, stopSpeaking } from '../../voice';
 
 export default function Training() {
@@ -30,19 +30,18 @@ export default function Training() {
   const [draft, setDraft] = useState('');
   const [done, setDone] = useState(false);
   const [voiceOn, setVoiceOn] = useState(initial?.session.input_mode === 'voice' || initial?.session.input_mode === 'video');
-  const [lang, setLang] = useState<Language>(initial?.session.language ?? 'roman_ur');
+  const [lang, setLang] = useState<Language>(UI_LANG);
   const [showSituation, setShowSituation] = useState(true);
   const endRef = useRef<HTMLDivElement>(null);
 
-  const { lang: uiLang } = usePrefs();
-  const setUiLang = useSetUiLang();
+  const uiLang = UI_LANG;
   const isEnglish = session?.mode === 'english_practice';
   const voiceLang = isEnglish ? 'en' : 'ur';
 
   useEffect(() => {
     if (state.data) {
       setMessages(state.data.messages);
-      setLang(state.data.session.language);
+      setLang(state.data.session.language === 'ur' ? UI_LANG : state.data.session.language);
       setDone(state.data.session.status !== 'active');
       setVoiceOn(state.data.session.input_mode === 'voice' || state.data.session.input_mode === 'video');
     }
@@ -95,14 +94,10 @@ export default function Training() {
     },
     onError: (e) => toast((e as Error).message, 'error'),
   });
-  const switchLang = useMutation({
-    mutationFn: (l: 'ur' | 'roman_ur') => api.setSessionLanguage(id, l),
-    onMutate: (l) => {
-      setLang(l);
-      setUiLang(l);
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['me'] }),
-  });
+  useEffect(() => {
+    if (!session || session.mode === 'english_practice' || session.language !== 'ur') return;
+    api.setSessionLanguage(id, UI_LANG).catch(() => {});
+  }, [session, id]);
 
   const busy = sendText.isPending || sendAudio.isPending;
   const employeeTurns = messages.filter((m) => m.role === 'employee' && !m.id.startsWith('tmp-')).length;
@@ -119,28 +114,24 @@ export default function Training() {
   };
 
   return (
-    <div className="mx-auto flex h-dvh max-w-[480px] flex-col bg-[#ECEEE8]">
+    <div className="mx-auto flex h-dvh max-w-[480px] flex-col bg-cotton">
       {/* Header: who you're talking to */}
       <header className="bg-indigo text-white">
         <div className="ajrak-band" />
-        <div className="flex items-center gap-2 px-2 pt-2">
-          <Link to="/app" onClick={stopSpeaking} aria-label="Back" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10">
+        <div className="flex items-center gap-2 px-2 py-2">
+          <Link to="/app" onClick={stopSpeaking} aria-label={t('back', uiLang)} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M15 5l-7 7 7 7" /></svg>
           </Link>
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-haldi text-[18px] font-bold text-indigo-deep">{scenario.persona.name[0]}</div>
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold leading-tight">{scenario.persona.name}</p>
             <p className="truncate text-[13px] text-white/75">
-              AI {isEnglish ? 'customer · English' : 'customer'} · {scenario.persona.mood}
+              {t('aiCustomer', uiLang)}
+              {isEnglish ? ` · Angrezi · ${scenario.persona.mood}` : moodLabel(scenario.persona.mood) ? ` · ${moodLabel(scenario.persona.mood)}` : ''}
             </p>
           </div>
           <HelpButton light />
         </div>
-        {!isEnglish && (
-          <div className="px-3 pb-3 pt-2">
-            <LanguageSwitcher tone="onIndigo" value={lang} onChange={(l) => switchLang.mutate(l)} />
-          </div>
-        )}
       </header>
 
       {/* Situation card */}
@@ -211,8 +202,8 @@ export default function Training() {
               rows={1}
               maxLength={1000}
               placeholder={isEnglish ? t('typeEnglish', uiLang) : t('typeReply', uiLang)}
-              aria-label="Your reply"
-              className={`max-h-32 min-h-12 flex-1 resize-none rounded-3xl border border-line bg-cotton px-4 py-3 text-[16px] ${!isEnglish && (lang === 'ur' || isUrduScript(draft)) ? 'urdu py-1' : ''}`}
+              aria-label={t('typeReply', uiLang)}
+              className={`max-h-32 min-h-12 flex-1 resize-none rounded-3xl border border-line bg-cotton px-4 py-3 text-[16px] ${!isEnglish && isUrduScript(draft) ? 'urdu py-1' : ''}`}
             />
             {draft.trim() ? (
               <button onClick={submit} disabled={busy} aria-label={t('send', uiLang)} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-indigo text-white disabled:opacity-50">
@@ -234,7 +225,7 @@ export default function Training() {
             )}
           </div>
         )}
-        {!done && !draft && <p className={`text-center text-[13px] text-muted ${!isEnglish && uiLang === 'ur' ? 'urdu' : ''}`}>{t('holdToTalk', uiLang)}</p>}
+        {!done && !draft && <p className="text-center text-[13px] text-muted">{t('holdToTalk', uiLang)}</p>}
       </footer>
     </div>
   );
@@ -254,7 +245,7 @@ function Bubble({ m, lang }: { m: ChatMessage; lang: 'ur' | 'en' }) {
             className="mt-0.5 min-h-11 text-[13px] font-semibold text-indigo"
             aria-label="Play this message"
           >
-            ▶ {lang === 'en' ? 'Listen' : 'Suniye'}
+            ▶ Suniye
           </button>
         )}
       </div>

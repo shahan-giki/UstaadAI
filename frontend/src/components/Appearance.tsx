@@ -1,4 +1,4 @@
-import { localNum, usePrefs, useSetUiLang, useT } from '../prefs';
+import { usePrefs, useT } from '../prefs';
 
 function Moon() {
   return (
@@ -17,33 +17,18 @@ function Sun() {
   );
 }
 
-/** Night mode, and the control that switches the whole website between Urdu and Roman Urdu. */
-export function Appearance({ light = false }: { light?: boolean }) {
-  const { night, toggleNight, lang } = usePrefs();
-  const setLang = useSetUiLang();
+/** Night mode. The website stays in Roman Urdu. */
+export function NightButton({ light = false }: { light?: boolean }) {
+  const { night, toggleNight } = usePrefs();
   const tt = useT();
-  const toRoman = lang === 'ur';
   const face = light ? 'text-white hover:bg-white/10' : 'text-indigo hover:bg-indigo-soft';
-
   return (
-    <div className="flex items-center gap-1">
-      <button
-        type="button"
-        onClick={() => setLang(toRoman ? 'roman_ur' : 'ur')}
-        aria-label={toRoman ? tt('switchToRoman') : tt('switchToUrdu')}
-        className={`rounded-full px-3 font-semibold ${face} ${toRoman ? 'min-h-11 text-[15px]' : 'min-h-14'}`}
-      >
-        {toRoman ? 'Roman' : <span className="urdu-label">اردو</span>}
-      </button>
-      <button type="button" onClick={toggleNight} aria-pressed={night} aria-label={night ? tt('dayMode') : tt('nightMode')} className={`flex min-h-11 min-w-11 items-center justify-center rounded-full ${face}`}>
-        {night ? <Sun /> : <Moon />}
-      </button>
-    </div>
+    <button type="button" onClick={toggleNight} aria-pressed={night} aria-label={night ? tt('dayMode') : tt('nightMode')} className={`flex min-h-11 min-w-11 items-center justify-center rounded-full ${face}`}>
+      {night ? <Sun /> : <Moon />}
+    </button>
   );
 }
 
 export function Qadam({ n, total }: { n: number; total: number }) {
-  const { lang } = usePrefs();
-  const label = lang === 'ur' ? `قدم ${localNum(n, lang)} / ${localNum(total, lang)}` : `Qadam ${n} / ${total}`;
-  return <p className={`font-semibold text-[#7a5306] ${lang === 'ur' ? 'urdu text-[16px]' : 'text-[14px]'}`}>{label}</p>;
+  return <p className="text-[14px] font-semibold text-[#7a5306]">{`Qadam ${n} / ${total}`}</p>;
 }

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/endpoints';
 import type { Readiness } from '../api/types';
+import { typeLabel } from '../i18n/present';
 import { Button, useToast } from './ui';
 import { useT } from '../prefs';
 
@@ -44,4 +45,4 @@ export function ConfirmReadiness({ employeeId, name, status }: { employeeId: str
   );
 }
 
-export const topicLabel = (t: string) => t.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+export const topicLabel = (topic: string) => typeLabel(topic);

@@ -4,19 +4,16 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import type { Scenario } from '../../api/types';
 import { useMe } from '../../auth';
-import { situationFor, t } from '../../i18n/strings';
+import { personaLine, scenarioDetail, scenarioHeading } from '../../i18n/present';
+import { t } from '../../i18n/strings';
 import { StaffJourney, StepLabel } from '../../components/Guide';
-import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { PracticeModePicker, type InputMode } from '../../components/PracticeMode';
-import { EmptyState, ErrorNote, SampleDataBadge, SmartText, Spinner, useToast } from '../../components/ui';
-import { usePrefs, useSetUiLang, useT } from '../../prefs';
-
-const moodTone = (mood: string) => (/angry|upset|rude|naraz|impatient|annoyed/i.test(mood) ? 'text-lal' : 'text-muted');
+import { EmptyState, ErrorNote, SampleDataBadge, Spinner, useToast } from '../../components/ui';
+import { UI_LANG, useT } from '../../prefs';
 
 export default function EmployeeHome() {
   const me = useMe().data!;
-  const { lang } = usePrefs();
-  const setLang = useSetUiLang();
+  const lang = UI_LANG;
   const tt = useT();
   const nav = useNavigate();
   const toast = useToast();
@@ -32,24 +29,14 @@ export default function EmployeeHome() {
   return (
     <div className="space-y-5">
       <section>
-        <p className="text-muted" dir={lang === 'ur' ? 'rtl' : 'ltr'}>
-          <span className={lang === 'ur' ? 'urdu' : ''}>{t('greeting', lang)}</span>
-          <span>، {me.name.replace(/\s*\(.*\)/, '')}</span>
+        <p className="text-muted">
+          {t('greeting', lang)}, {me.name.replace(/\s*\([^)]*\)/g, '').trim()}
         </p>
-        <h1 className={`text-[24px] font-bold leading-snug ${lang === 'ur' ? 'urdu' : ''}`} dir={lang === 'ur' ? 'rtl' : 'ltr'}>
-          {t('pickScenario', lang)}
-        </h1>
-      </section>
-
-      <StaffJourney />
-
-      <section>
-        <StepLabel n={1}>{tt('stepLanguage')}</StepLabel>
-        <LanguageSwitcher value={lang} onChange={setLang} />
+        <h1 className="text-[24px] font-bold leading-snug">{t('pickScenario', lang)}</h1>
       </section>
 
       <section>
-        <StepLabel n={2}>{tt('stepMethod')}</StepLabel>
+        <StepLabel n={1}>{tt('stepMethod')}</StepLabel>
         <PracticeModePicker
           value={inputMode}
           onChange={setInputMode}
@@ -57,7 +44,7 @@ export default function EmployeeHome() {
         />
       </section>
 
-      <StepLabel n={3}>{tt('stepScenario')}</StepLabel>
+      <StepLabel n={2}>{tt('stepScenario')}</StepLabel>
 
       {list.isLoading && <Spinner />}
       <ErrorNote error={list.error} />
@@ -72,33 +59,31 @@ export default function EmployeeHome() {
               className={`w-full rounded-2xl border bg-surface p-4 text-start transition-colors hover:border-indigo disabled:opacity-60 ${i === 0 ? 'border-haldi' : 'border-line'}`}
             >
               {i === 0 && (
-                <p className={`mb-2 text-[14px] font-semibold text-[#7a5306] ${lang === 'ur' ? 'urdu' : ''}`} dir={lang === 'ur' ? 'rtl' : 'ltr'}>
-                  {tt('startHere')}
-                </p>
+                <p className="mb-2 text-[14px] font-semibold text-[#7a5306]">{tt('startHere')}</p>
               )}
               <div className="flex items-start justify-between gap-3">
-                <h2 className="text-[18px] font-semibold leading-snug">{s.title}</h2>
+                <h2 className="text-[18px] font-semibold leading-snug">{scenarioHeading(s, false)}</h2>
                 {start.isPending && start.variables?.id === s.id ? (
                   <span className="mt-1 h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-indigo/25 border-t-indigo" />
                 ) : (
-                  <span aria-hidden className={`mt-1 shrink-0 rounded-full bg-indigo-soft px-3 text-[14px] font-semibold text-indigo ${lang === 'ur' ? 'urdu-label' : 'py-1'}`}>
+                  <span aria-hidden className="mt-1 shrink-0 rounded-full bg-indigo-soft px-3 py-1 text-[14px] font-semibold text-indigo">
                     {t('start', lang)}
                   </span>
                 )}
               </div>
-              <SmartText text={situationFor(s, lang)} className="mt-1 text-[16px] text-ink/85" />
-              <p className="mt-2 text-[14px]">
-                <span className="font-semibold">{s.persona.name}</span> · <span className={moodTone(s.persona.mood)}>{s.persona.mood}</span> · {s.persona.difficulty}
-              </p>
+              {scenarioDetail(s, false) && <p className="mt-1 text-[16px] text-ink/85">{scenarioDetail(s, false)}</p>}
+              <p className="mt-2 text-[14px] text-muted">{personaLine(s.persona, false)}</p>
               {s.is_sample && <SampleDataBadge className="mt-2" />}
             </button>
           </li>
         ))}
       </ul>
 
+      <StaffJourney />
+
       <Link to="/app/english" className="block rounded-2xl bg-indigo p-4 text-white">
         <p className="text-[18px] font-semibold">{t('englishCardTitle', lang)}</p>
-        <p className={`mt-1 text-white/80 ${lang === 'ur' ? 'urdu' : ''}`} dir={lang === 'ur' ? 'rtl' : 'ltr'}>
+        <p className="mt-1 text-white/80">
           {t('englishCardBody', lang)}
         </p>
       </Link>

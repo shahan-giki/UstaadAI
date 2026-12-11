@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/endpoints';
-import { Appearance } from '../components/Appearance';
+import { NightButton } from '../components/Appearance';
 import { Button, ErrorNote, SampleDataBadge } from '../components/ui';
 import { useT } from '../prefs';
 
@@ -28,55 +28,55 @@ export default function Login() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-cotton">
-      <div className="bg-indigo px-5 pb-8 pt-0 text-white">
-        <div className="-mx-5 ajrak-band" />
-        <div className="flex justify-end pt-2">
-          <Appearance light />
+      <header className="bg-indigo text-white">
+        <div className="ajrak-band" />
+        <div className="flex items-start justify-between gap-3 px-5 py-4">
+          <div className="min-w-0">
+            <p className="text-[15px] text-white/75">SkillPilot</p>
+            <h1 className="mt-1 text-[26px] font-bold leading-tight">{tt('loginTitle')}</h1>
+          </div>
+          <NightButton light />
         </div>
-        <p className="mt-4 text-[15px] text-white/75">SkillPilot</p>
-        <h1 className="mt-1 text-[30px] font-bold leading-tight">{tt('loginTitle')}</h1>
+      </header>
 
-        <section aria-labelledby="how-to-start" className="mt-5">
+      <main className="flex-1 space-y-5 px-4 py-5">
+        <section aria-labelledby="how-to-start">
           <h2 id="how-to-start" className="text-[18px] font-semibold">
             {tt('loginStepsTitle')}
           </h2>
-          <ol className="mt-2 space-y-1 text-[16px] text-white/90">
+          <ol className="mt-2 space-y-1 text-[16px] text-ink">
             <li>{tt('loginStep1')}</li>
             <li>{tt('loginStep2')}</li>
             <li>{tt('loginStep3')}</li>
             <li>{tt('loginStep4')}</li>
           </ol>
-          <div className="mt-4 space-y-3">
-            <Button variant="secondary" className="w-full" onClick={() => login.mutate(SAMPLE.owner)} busy={login.isPending && login.variables?.email === SAMPLE.owner.email}>
-              {tt('loginOwner')}
-            </Button>
-            <p className="-mt-1 text-[14px] text-white/75">{tt('loginOwnerHint')}</p>
-            <Button variant="secondary" className="w-full" onClick={() => login.mutate(SAMPLE.employee)} busy={login.isPending && login.variables?.email === SAMPLE.employee.email}>
-              {tt('loginBilal')}
-            </Button>
-            <p className="-mt-1 text-[14px] text-white/75">{tt('loginBilalHint')}</p>
-            <SampleDataBadge />
-          </div>
         </section>
 
-        {/* The product in one glance: an AI customer, in Urdu, and the shop's own rule it's judged against. */}
-        <div className="mt-6 space-y-2" aria-label="Example conversation">
-          <div className="max-w-[88%] rounded-2xl rounded-tl-sm bg-surface px-4 py-2 text-ink">
-            <p className="urdu text-[18px]" dir="rtl" lang="ur">
-              میں نے یہ سوٹ دس دن پہلے لیا تھا، مجھے پورے پیسے واپس چاہئیں!
-            </p>
+        <div className="space-y-3">
+          <Button className="w-full" onClick={() => login.mutate(SAMPLE.owner)} busy={login.isPending && login.variables?.email === SAMPLE.owner.email}>
+            {tt('loginOwner')}
+          </Button>
+          <p className="-mt-1 text-[14px] text-muted">{tt('loginOwnerHint')}</p>
+          <Button variant="secondary" className="w-full" onClick={() => login.mutate(SAMPLE.employee)} busy={login.isPending && login.variables?.email === SAMPLE.employee.email}>
+            {tt('loginBilal')}
+          </Button>
+          <p className="-mt-1 text-[14px] text-muted">{tt('loginBilalHint')}</p>
+          <SampleDataBadge />
+        </div>
+
+        <div className="space-y-2 rounded-2xl border border-line bg-surface p-3" aria-label={tt('loginExample')}>
+          <div className="max-w-[92%] rounded-2xl rounded-tl-sm bg-cotton px-4 py-2">
+            <p className="text-[16px]">{tt('loginCustomerLine')}</p>
             <p className="text-[13px] text-muted">{tt('loginCustomer')}</p>
           </div>
-          <div className="ms-auto max-w-[88%] rounded-2xl rounded-tr-sm bg-bubble-me px-4 py-2 text-ink">
-            <p className="text-[16px]">Maazrat, 7 din ke baad exchange nahi hota… lekin main aap ke liye store credit dekh leta hoon.</p>
+          <div className="ms-auto max-w-[92%] rounded-2xl rounded-tr-sm bg-bubble-me px-4 py-2">
+            <p className="text-[16px]">{tt('loginReply')}</p>
           </div>
-          <p className="pt-1 text-[14px] text-haldi">{tt('loginPolicy')}</p>
+          <p className="text-[14px] text-[#7a5306]">{tt('loginPolicy')}</p>
         </div>
-      </div>
 
-      <div className="flex-1 space-y-5 px-5 py-6">
         <form
-          className="space-y-3 border-t border-line pt-5"
+          className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault();
             login.mutate({ email, password });
@@ -96,7 +96,7 @@ export default function Login() {
             {tt('loginSubmit')}
           </Button>
         </form>
-      </div>
+      </main>
     </div>
   );
 }

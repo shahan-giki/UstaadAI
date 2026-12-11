@@ -3,7 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import type { Evaluation } from '../../api/types';
 import { t } from '../../i18n/strings';
-import { usePrefs, useT } from '../../prefs';
+import { UI_LANG, useT } from '../../prefs';
 import { Button, ErrorNote, SampleDataBadge, SmartText, Spinner, useToast } from '../../components/ui';
 
 const band = (score: number, word = { good: 'Shabash!', mid: 'Theek hai — thora aur', low: 'Dobara practice karein' }) =>
@@ -13,7 +13,7 @@ export default function Result() {
   const { id = '' } = useParams();
   const nav = useNavigate();
   const toast = useToast();
-  const { lang } = usePrefs();
+  const lang = UI_LANG;
   const tt = useT();
   const q = useQuery({ queryKey: ['result', id], queryFn: () => api.result(id) });
   const retry = useMutation({

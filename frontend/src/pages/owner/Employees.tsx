@@ -6,6 +6,7 @@ import type { EmployeeSummary, Language } from '../../api/types';
 import { ConfirmReadiness, ReadinessBadge, topicLabel } from '../../components/Readiness';
 import { Button, EmptyState, ErrorNote, SampleDataBadge, Spinner, useToast } from '../../components/ui';
 import { Bar } from './Dashboard';
+import { jobLabel, shortLabel } from '../../i18n/present';
 import { useT } from '../../prefs';
 
 export default function Employees() {
@@ -45,8 +46,8 @@ function EmployeeRow({ e }: { e: EmployeeSummary }) {
       <Link to={`/owner/employees/${e.id}`} className="block">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="font-semibold">{e.name}</p>
-            <p className="text-[14px] text-muted">{e.job_title ?? tt('navStaff')}</p>
+            <p className="font-semibold">{shortLabel(e.name)}</p>
+            <p className="text-[14px] text-muted">{jobLabel(e.job_title, tt('navStaff'))}</p>
           </div>
           <span className="text-right">
             <span className="block text-[24px] font-bold leading-none tabular-nums text-indigo">{e.avg_score ?? '—'}</span>
@@ -77,8 +78,8 @@ function EmployeeDetail({ id }: { id: string }) {
       </Link>
       <section className="space-y-3 rounded-2xl border border-line bg-surface p-4">
         <div>
-          <h1 className="text-[22px] font-bold">{employee.name}</h1>
-          <p className="text-muted">{employee.job_title}</p>
+          <h1 className="text-[22px] font-bold">{shortLabel(employee.name)}</h1>
+          <p className="text-muted">{jobLabel(employee.job_title, tt('navStaff'))}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <ReadinessBadge status={employee.readiness_status} />
@@ -134,7 +135,7 @@ function AddEmployee({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient();
   const toast = useToast();
   const tt = useT();
-  const [f, setF] = useState({ name: '', email: '', password: '', jobTitle: '', preferredLanguage: 'ur' as Language });
+  const [f, setF] = useState({ name: '', email: '', password: '', jobTitle: '', preferredLanguage: 'roman_ur' as Language });
   const add = useMutation({
     mutationFn: () => api.addEmployee(f),
     onSuccess: () => {
@@ -173,9 +174,7 @@ function AddEmployee({ onDone }: { onDone: () => void }) {
         <label className="block">
           <span className="text-[15px] text-muted">{tt('language')}</span>
           <select className={`${input} bg-surface`} value={f.preferredLanguage} onChange={set('preferredLanguage')}>
-            <option value="ur">اردو</option>
             <option value="roman_ur">Roman Urdu</option>
-            <option value="en">English</option>
           </select>
         </label>
       </div>
