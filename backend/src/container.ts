@@ -22,6 +22,10 @@ import { PolicyService } from './modules/policy/policy.service';
 import { policyRoutes } from './modules/policy/policy.routes';
 import { requireAuth } from './modules/auth/auth.middleware';
 import { notFound } from './shared/errors';
+import { ScenarioRepository } from './modules/scenario/scenario.repository';
+import { ScenarioService } from './modules/scenario/scenario.service';
+import { scenarioRoutes } from './modules/scenario/scenario.routes';
+import { GeneratedScenarioSchema } from './modules/scenario/scenario.schema';
 
 /**
  * Composition root: the only place that knows concrete classes.
@@ -35,6 +39,7 @@ export function buildContainer(config: Config, db: Db) {
   const businesses = new BusinessRepository(db);
   const reportingRepo = new ReportingRepository(db);
   const policyRepo = new PolicyRepository(db);
+  const scenarioRepo = new ScenarioRepository(db);
 
   // Providers (adapters) — chosen by config, everything else depends only on the interfaces
   const llm: LlmProvider =
@@ -48,6 +53,7 @@ export function buildContainer(config: Config, db: Db) {
   const employeeService = new EmployeeService(users);
   const reporting = new ReportingService(reportingRepo, users);
   const policies = new PolicyService(policyRepo, llm, storage);
+  const scenarios = new ScenarioService(scenarioRepo, policies, businesses, llm);
 
   // Observer wiring
   events.on('session.evaluated', (e) => reporting.onSessionEvaluated(e));
@@ -70,12 +76,13 @@ export function buildContainer(config: Config, db: Db) {
     events,
     llm,
     policies,
-    routers: [publicRouter, authRoutes(authService, users), businessRoutes(businesses), policyRoutes(policies), employeeRoutes(employeeService, reporting), reportingRoutes(reporting)],
+    routers: [publicRouter, authRoutes(authService, users), businessRoutes(businesses), policyRoutes(policies), scenarioRoutes(scenarios), employeeRoutes(employeeService, reporting), reportingRoutes(reporting)],
     seed: () =>
       seedSampleData({
         businesses,
         users,
         addPolicy: (businessId, title, text, isSample) => policies.addTyped(businessId, title, text, isSample),
+        addApprovedScenario: (businessId, ownerId, s) => scenarios.addApproved(businessId, ownerId, GeneratedScenarioSchema.parse(s)),
       }),
   };
 }

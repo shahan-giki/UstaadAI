@@ -1,6 +1,9 @@
 import type { AiTask, ChatRequest } from './llm';
+import { mockScenarioGeneration } from './mock/scenarios.mock';
 
 type Responder = (req: ChatRequest) => unknown;
 
-/** Filled in per feature: scenario generation, role-play, evaluation, English evaluation. */
-export const mockResponders: Partial<Record<AiTask, Responder>> = {};
+/** One offline responder per AI task. Each reads the structured `meta` the calling service passes. */
+export const mockResponders: Partial<Record<AiTask, Responder>> = {
+  scenario_generation: mockScenarioGeneration,
+};
