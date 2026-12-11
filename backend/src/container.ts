@@ -13,6 +13,15 @@ import { ReportingRepository } from './modules/reporting/reporting.repository';
 import { ReportingService } from './modules/reporting/reporting.service';
 import { reportingRoutes } from './modules/reporting/reporting.routes';
 import { seedSampleData } from './seed/seed';
+import { BedrockProvider } from './modules/ai/bedrock.provider';
+import { MockProvider } from './modules/ai/mock.provider';
+import type { LlmProvider } from './modules/ai/llm';
+import { LocalStorage, S3Storage, type FileStorage } from './shared/storage';
+import { PolicyRepository } from './modules/policy/policy.repository';
+import { PolicyService } from './modules/policy/policy.service';
+import { policyRoutes } from './modules/policy/policy.routes';
+import { requireAuth } from './modules/auth/auth.middleware';
+import { notFound } from './shared/errors';
 
 /**
  * Composition root: the only place that knows concrete classes.
@@ -25,11 +34,20 @@ export function buildContainer(config: Config, db: Db) {
   const users = new UserRepository(db);
   const businesses = new BusinessRepository(db);
   const reportingRepo = new ReportingRepository(db);
+  const policyRepo = new PolicyRepository(db);
+
+  // Providers (adapters) — chosen by config, everything else depends only on the interfaces
+  const llm: LlmProvider =
+    config.AI_PROVIDER === 'bedrock'
+      ? new BedrockProvider({ region: config.AWS_REGION, modelId: config.BEDROCK_MODEL_ID, fastModelId: config.BEDROCK_FAST_MODEL_ID, embedModelId: config.BEDROCK_EMBED_MODEL_ID })
+      : new MockProvider();
+  const storage: FileStorage = config.STORAGE === 's3' ? new S3Storage(config.S3_UPLOADS_BUCKET, config.AWS_REGION) : new LocalStorage(config.LOCAL_STORAGE_DIR);
 
   // Services
   const authService = new AuthService(users);
   const employeeService = new EmployeeService(users);
   const reporting = new ReportingService(reportingRepo, users);
+  const policies = new PolicyService(policyRepo, llm, storage);
 
   // Observer wiring
   events.on('session.evaluated', (e) => reporting.onSessionEvaluated(e));
@@ -38,16 +56,26 @@ export function buildContainer(config: Config, db: Db) {
   publicRouter.get('/config', (_req, res) => {
     res.json({ aiProvider: config.AI_PROVIDER, voiceProvider: config.VOICE_PROVIDER });
   });
+  // Local-storage files (STORAGE=local). With S3 the browser gets presigned URLs instead.
+  publicRouter.get(/^\/files\/(.+)$/, requireAuth, async (req, res) => {
+    if (config.STORAGE !== 'local') throw notFound('File');
+    const key = decodeURIComponent((req.params as unknown as string[])[0]);
+    const buf = await storage.read(key).catch(() => {
+      throw notFound('File');
+    });
+    res.type(key.endsWith('.mp3') ? 'audio/mpeg' : key.endsWith('.pdf') ? 'application/pdf' : 'text/plain').send(buf);
+  });
 
   return {
     events,
-    routers: [publicRouter, authRoutes(authService, users), businessRoutes(businesses), employeeRoutes(employeeService, reporting), reportingRoutes(reporting)],
+    llm,
+    policies,
+    routers: [publicRouter, authRoutes(authService, users), businessRoutes(businesses), policyRoutes(policies), employeeRoutes(employeeService, reporting), reportingRoutes(reporting)],
     seed: () =>
       seedSampleData({
         businesses,
         users,
-        addPolicy: (businessId, title, text, isSample) =>
-          db.query(`INSERT INTO policies (business_id, title, source, raw_text, is_sample) VALUES ($1,$2,'typed',$3,$4)`, [businessId, title, text, isSample]),
+        addPolicy: (businessId, title, text, isSample) => policies.addTyped(businessId, title, text, isSample),
       }),
   };
 }

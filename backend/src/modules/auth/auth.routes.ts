@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { unauthorized } from '../../shared/errors';
 import { auth, requireAuth } from './auth.middleware';
