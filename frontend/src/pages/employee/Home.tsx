@@ -5,6 +5,7 @@ import { api } from '../../api/endpoints';
 import type { Scenario } from '../../api/types';
 import { useMe } from '../../auth';
 import { situationFor, t } from '../../i18n/strings';
+import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { PracticeModePicker, type InputMode } from '../../components/PracticeMode';
 import { EmptyState, ErrorNote, SampleDataBadge, SmartText, Spinner, useToast } from '../../components/ui';
 
@@ -41,20 +42,7 @@ export default function EmployeeHome() {
         </h1>
       </section>
 
-      <div role="radiogroup" aria-label="Language" className="grid grid-cols-2 rounded-xl bg-white p-1 shadow-[inset_0_0_0_1px_var(--color-line)]">
-        {(['roman_ur', 'ur'] as const).map((l) => (
-          <button
-            key={l}
-            type="button"
-            role="radio"
-            aria-checked={l === 'ur' ? lang === 'ur' : lang !== 'ur'}
-            onClick={() => setLang.mutate(l)}
-            className={`min-h-12 rounded-lg text-[16px] font-semibold ${ (l === 'ur' ? lang === 'ur' : lang !== 'ur') ? 'bg-indigo text-white' : 'text-muted'} ${l === 'ur' ? 'urdu' : ''}`}
-          >
-            {l === 'ur' ? t('urduChoice', lang) : t('romanChoice', lang)}
-          </button>
-        ))}
-      </div>
+      <LanguageSwitcher value={lang} onChange={(l) => setLang.mutate(l)} />
 
       <PracticeModePicker
         value={inputMode}
@@ -79,7 +67,7 @@ export default function EmployeeHome() {
                 {start.isPending && start.variables?.id === s.id ? (
                   <span className="mt-1 h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-indigo/25 border-t-indigo" />
                 ) : (
-                  <span aria-hidden className="mt-1 shrink-0 rounded-full bg-indigo-soft px-3 py-1 text-[14px] font-semibold text-indigo">
+                  <span aria-hidden className={`mt-1 shrink-0 rounded-full bg-indigo-soft px-3 text-[14px] font-semibold text-indigo ${lang === 'ur' ? 'urdu-label' : 'py-1'}`}>
                     {t('start', lang)}
                   </span>
                 )}

@@ -31,12 +31,23 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Urdu script: Nastaliq needs a tall line box or the descenders collide. */
+/* Urdu script in sentences: Nastaliq needs a tall line box or the descenders collide. */
 .urdu {
   font-family: var(--font-urdu);
   direction: rtl;
   line-height: 2.2;
   font-size: 1.05em;
+}
+
+/* A short Urdu label inside a button. The sentence line-height clips this. */
+.urdu-label {
+  font-family: var(--font-urdu);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-block;
+  padding-top: 0.4em;
+  padding-bottom: 0.35em;
 }
 
 /* The one decorative device: an ajrak-style block-print band (indigo, madder-free, haldi dots). */

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useMutation } from '@tanstack/react-query';
 import { api } from '../api/endpoints';
 import { useMe } from '../auth';
-import { t } from '../i18n/strings';
+import { isUrduScript, t } from '../i18n/strings';
 import { SmartText, useToast } from './ui';
 
 interface Turn {
@@ -19,6 +19,7 @@ export function HelpButton({ light = false }: { light?: boolean }) {
   const [draft, setDraft] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
   const lang = me?.preferred_language === 'ur' ? 'ur' : 'roman_ur';
+  const openLabel = t('helpOpen', lang);
 
   const ask = useMutation({
     mutationFn: (message: string) => api.help(message, turns),
@@ -39,9 +40,9 @@ export function HelpButton({ light = false }: { light?: boolean }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`min-h-11 shrink-0 rounded-full px-3 text-[15px] font-semibold ${light ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-indigo text-white'}`}
+        className={`shrink-0 rounded-full px-3 text-[15px] font-semibold ${isUrduScript(openLabel) ? 'min-h-14' : 'min-h-11'} ${light ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-indigo text-white'}`}
       >
-        {t('helpOpen', lang)}
+        {isUrduScript(openLabel) ? <span className="urdu-label">{openLabel}</span> : openLabel}
       </button>
       {open && createPortal(
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40" role="presentation" onClick={() => setOpen(false)}>
