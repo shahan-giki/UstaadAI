@@ -1,15 +1,18 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import { isUrduScript } from '../i18n/strings';
+import { useT } from '../prefs';
 
 /** Required on every screen that shows seeded content. */
 export function SampleDataBadge({ className = '' }: { className?: string }) {
+  const tt = useT();
+  const label = tt('sampleBadge');
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full border border-haldi/60 bg-haldi-soft px-2.5 py-0.5 text-[13px] font-medium text-[#7a5306] ${className}`}
       title="All names, policies and records here are invented for the demo"
     >
       <svg aria-hidden width="12" height="12" viewBox="0 0 12 12"><path d="M6 1l1.4 3.2L11 4.6 8.3 7l.8 3.5L6 8.7 2.9 10.5 3.7 7 1 4.6l3.6-.4z" fill="currentColor" /></svg>
-      Sample data — made up
+      {isUrduScript(label) ? <span className="urdu-label text-[1rem]">{label}</span> : label}
     </span>
   );
 }
@@ -35,7 +38,7 @@ export function Spinner({ label }: { label?: string }) {
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-line bg-white/60 px-5 py-8 text-center">
+    <div className="rounded-xl border border-dashed border-line bg-surface/80 px-5 py-8 text-center">
       <p className="font-semibold text-ink">{title}</p>
       {children && <div className="mt-2 text-muted">{children}</div>}
     </div>
@@ -50,9 +53,9 @@ export function ErrorNote({ error }: { error: unknown }) {
 type BtnVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
 const variants: Record<BtnVariant, string> = {
   primary: 'bg-indigo text-white hover:bg-indigo-deep',
-  secondary: 'bg-white text-indigo border border-indigo/30 hover:border-indigo',
+  secondary: 'bg-surface text-indigo border border-indigo/30 hover:border-indigo',
   ghost: 'text-indigo hover:bg-indigo-soft',
-  danger: 'bg-white text-lal border border-lal/40 hover:bg-lal-soft',
+  danger: 'bg-surface text-lal border border-lal/40 hover:bg-lal-soft',
   success: 'bg-mehndi text-white hover:brightness-95',
 };
 

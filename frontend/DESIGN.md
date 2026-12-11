@@ -36,7 +36,7 @@ The palette below is the one already on every screen (indigo, haldi, cotton, meh
 | Danger | `--color-lal` | `#B3261E` | Errors, policy violations, low scores |
 | Danger soft | `--color-lal-soft` | `#F8E3E1` | Error notes |
 
-Light mode only. Do not add a dark theme for the demo.
+Light mode is the default. A header button switches the whole site to night mode (`html.night`), which remaps the surface tokens and keeps indigo buttons dark so white labels stay readable.
 
 Score meaning is never colour alone. Every bar prints the number (`72/100`, `55%`) next to the fill. Green / haldi / red only reinforce the same threshold: 75 and above, 50–74, below 50.
 

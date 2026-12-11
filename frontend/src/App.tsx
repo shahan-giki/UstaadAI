@@ -4,6 +4,7 @@ import type { Role } from './api/types';
 import { useMe } from './auth';
 import { Shell } from './components/Shell';
 import { Spinner, ToastProvider } from './components/ui';
+import { useT } from './prefs';
 import Login from './pages/Login';
 
 const Dashboard = lazy(() => import('./pages/owner/Dashboard'));
@@ -17,7 +18,8 @@ const EnglishPractice = lazy(() => import('./pages/employee/EnglishPractice'));
 
 function RequireRole({ role }: { role: Role }) {
   const me = useMe();
-  if (me.isLoading) return <Spinner label="Loading…" />;
+  const tt = useT();
+  if (me.isLoading) return <Spinner label={tt('loading')} />;
   if (!me.data) return <Navigate to="/login" replace />;
   if (me.data.role !== role) return <Navigate to={me.data.role === 'owner' ? '/owner' : '/app'} replace />;
   return <Outlet />;

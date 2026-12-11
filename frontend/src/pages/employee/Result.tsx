@@ -1,18 +1,20 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
-import type { Evaluation, Language } from '../../api/types';
-import { useMe } from '../../auth';
+import type { Evaluation } from '../../api/types';
 import { t } from '../../i18n/strings';
+import { usePrefs, useT } from '../../prefs';
 import { Button, ErrorNote, SampleDataBadge, SmartText, Spinner, useToast } from '../../components/ui';
 
-const band = (score: number) => (score >= 75 ? { color: 'var(--color-mehndi)', word: 'Shabash!' } : score >= 50 ? { color: 'var(--color-haldi)', word: 'Theek hai — thora aur' } : { color: 'var(--color-lal)', word: 'Dobara practice karein' });
+const band = (score: number, word = { good: 'Shabash!', mid: 'Theek hai — thora aur', low: 'Dobara practice karein' }) =>
+  score >= 75 ? { color: 'var(--color-mehndi)', word: word.good } : score >= 50 ? { color: 'var(--color-haldi)', word: word.mid } : { color: 'var(--color-lal)', word: word.low };
 
 export default function Result() {
   const { id = '' } = useParams();
   const nav = useNavigate();
   const toast = useToast();
-  const me = useMe().data!;
+  const { lang } = usePrefs();
+  const tt = useT();
   const q = useQuery({ queryKey: ['result', id], queryFn: () => api.result(id) });
   const retry = useMutation({
     mutationFn: () => {
@@ -23,11 +25,10 @@ export default function Result() {
     onError: (e) => toast((e as Error).message, 'error'),
   });
 
-  if (q.isLoading) return <Spinner label="Loading your feedback…" />;
-  if (q.error || !q.data) return <ErrorNote error={q.error ?? 'Not found'} />;
+  if (q.isLoading) return <Spinner label={tt('loading')} />;
+  if (q.error || !q.data) return <ErrorNote error={q.error ?? tt('notFound')} />;
   const { scenario, evaluation: ev, session } = q.data;
-  if (!ev) return <p className="text-muted">Feedback is not ready yet.</p>;
-  const lang: Language = me.preferred_language === 'en' ? 'roman_ur' : me.preferred_language;
+  if (!ev) return <p className="text-muted">{tt('feedbackWait')}</p>;
 
   return (
     <div className="space-y-5">
@@ -40,7 +41,7 @@ export default function Result() {
             <div key={i} className="space-y-1.5">
               <p className="font-semibold text-lal">✗ {v.what}</p>
               {v.policy_quote && (
-                <blockquote className="border-l-4 border-lal/50 bg-lal-soft px-3 py-2 text-[15px]">
+                <blockquote className="border-s-4 border-lal/50 bg-lal-soft px-3 py-2 text-[15px]">
                   <span className="text-[13px] text-muted">Aap ki dukaan ki policy:</span>
                   <br />“{v.policy_quote}”
                 </blockquote>
@@ -96,7 +97,7 @@ export default function Result() {
         <Button onClick={() => retry.mutate()} busy={retry.isPending}>
           {t('tryAgain', lang)}
         </Button>
-        <Link to={session.mode === 'english_practice' ? '/app/english' : '/app'} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-indigo/30 bg-white font-semibold text-indigo">
+        <Link to={session.mode === 'english_practice' ? '/app/english' : '/app'} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-indigo/30 bg-surface font-semibold text-indigo">
           {t('home', lang)}
         </Link>
       </div>
@@ -106,7 +107,8 @@ export default function Result() {
 
 /** The one celebratory moment: score inside an ajrak-bordered medallion. */
 function ScoreHeader({ ev, title }: { ev: Evaluation; title: string }) {
-  const b = band(ev.overall_score);
+  const tt = useT();
+  const b = band(ev.overall_score, { good: tt('bandGood'), mid: tt('bandMid'), low: tt('bandLow') });
   const deg = (ev.overall_score / 100) * 360;
   return (
     <section className="overflow-hidden rounded-3xl bg-indigo text-white">
@@ -129,14 +131,15 @@ function ScoreHeader({ ev, title }: { ev: Evaluation; title: string }) {
 
 function EnglishFeedbackBlock({ ev }: { ev: Evaluation }) {
   const f = ev.english_feedback!;
+  const tt = useT();
   return (
     <>
-      <Section title={`English level: ${f.cefr_level}`}>
+      <Section title={tt('englishLevel', { level: f.cefr_level })}>
         <p className="text-[15px]">{f.next_step}</p>
         {f.fluency_note && <p className="mt-2 text-[15px] text-muted">{f.fluency_note}</p>}
       </Section>
       {f.corrections.length > 0 && (
-        <Section title="Grammar corrections">
+        <Section title={tt('grammarFixes')}>
           <ul className="space-y-3">
             {f.corrections.map((c, i) => (
               <li key={i} className="space-y-1 rounded-xl bg-cotton p-3 text-[15px]">
@@ -149,7 +152,7 @@ function EnglishFeedbackBlock({ ev }: { ev: Evaluation }) {
         </Section>
       )}
       {f.vocabulary.length > 0 && (
-        <Section title="Useful words">
+        <Section title={tt('usefulWords')}>
           <ul className="space-y-2 text-[15px]">
             {f.vocabulary.map((v, i) => (
               <li key={i}>
@@ -167,7 +170,7 @@ function EnglishFeedbackBlock({ ev }: { ev: Evaluation }) {
 
 function Section({ title, children, tone }: { title: string; children: React.ReactNode; tone?: 'lal' }) {
   return (
-    <section className={`rounded-2xl border bg-white p-4 ${tone === 'lal' ? 'border-lal/40' : 'border-line'}`}>
+    <section className={`rounded-2xl border bg-surface p-4 ${tone === 'lal' ? 'border-lal/40' : 'border-line'}`}>
       <h2 className="mb-2 text-[18px] font-semibold">{title}</h2>
       {children}
     </section>

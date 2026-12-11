@@ -3,10 +3,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import type { Policy } from '../../api/types';
 import { Button, EmptyState, ErrorNote, SampleDataBadge, Spinner, useToast } from '../../components/ui';
+import { useT } from '../../prefs';
 
 export default function Policies() {
   const qc = useQueryClient();
   const toast = useToast();
+  const tt = useT();
   const policies = useQuery({ queryKey: ['policies'], queryFn: api.policies });
   const [mode, setMode] = useState<'type' | 'upload'>('type');
   const [title, setTitle] = useState('');
@@ -16,7 +18,7 @@ export default function Policies() {
 
   const onSaved = (p: Policy) => {
     qc.invalidateQueries({ queryKey: ['policies'] });
-    toast(`Policy saved: ${p.chunk_count} sections ready for training`);
+    toast(tt('policySaved', { n: p.chunk_count }));
     setTitle('');
     setText('');
     setFile(null);
@@ -29,7 +31,7 @@ export default function Policies() {
     mutationFn: api.deletePolicy,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['policies'] });
-      toast('Policy deleted');
+      toast(tt('policyDeleted'));
     },
     onError: (e) => toast((e as Error).message, 'error'),
   });
@@ -39,11 +41,11 @@ export default function Policies() {
   return (
     <div className="space-y-6">
       <section>
-        <h1 className="text-[24px] font-bold text-ink">Dukaan ki policies</h1>
-        <p className="text-muted">SkillPilot sirf inhi qawaid par training aur scoring karta hai. Jo yahan nahi likha, AI us par faisla nahi karega.</p>
+        <h1 className="text-[24px] font-bold text-ink">{tt('policiesTitle')}</h1>
+        <p className="text-muted">{tt('policiesIntro')}</p>
       </section>
 
-      <section className="rounded-2xl border border-line bg-white p-4">
+      <section className="rounded-2xl border border-line bg-surface p-4">
         <div role="tablist" className="mb-4 grid grid-cols-2 rounded-xl bg-cotton p-1">
           {(['type', 'upload'] as const).map((m) => (
             <button
@@ -51,9 +53,9 @@ export default function Policies() {
               role="tab"
               aria-selected={mode === m}
               onClick={() => setMode(m)}
-              className={`min-h-11 rounded-lg text-[15px] font-semibold ${mode === m ? 'bg-white text-indigo shadow-sm' : 'text-muted'}`}
+              className={`min-h-11 rounded-lg text-[15px] font-semibold ${mode === m ? 'bg-surface text-indigo shadow-sm' : 'text-muted'}`}
             >
-              {m === 'type' ? 'Likh kar' : 'PDF / TXT upload'}
+              {m === 'type' ? tt('typeIt') : tt('uploadFile')}
             </button>
           ))}
         </div>
@@ -65,12 +67,12 @@ export default function Policies() {
           }}
         >
           <label className="block">
-            <span className="text-[15px] text-muted">Title</span>
+            <span className="text-[15px] text-muted">{tt('titleLabel')}</span>
             <input className="mt-1 min-h-12 w-full rounded-xl border border-line px-3" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Eid sale rules" required={mode === 'type'} />
           </label>
           {mode === 'type' ? (
             <label className="block">
-              <span className="text-[15px] text-muted">Policy text (English, Roman Urdu ya Urdu)</span>
+              <span className="text-[15px] text-muted">{tt('policyText')}</span>
               <textarea
                 className="mt-1 min-h-40 w-full rounded-xl border border-line p-3 text-[16px]"
                 value={text}
@@ -82,24 +84,24 @@ export default function Policies() {
             </label>
           ) : (
             <label className="block">
-              <span className="text-[15px] text-muted">File (max 5 MB)</span>
+              <span className="text-[15px] text-muted">{tt('fileMax')}</span>
               <input ref={fileRef} type="file" accept=".pdf,.txt,application/pdf,text/plain" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="mt-1 block w-full text-[15px] file:mr-3 file:min-h-11 file:rounded-lg file:border-0 file:bg-indigo-soft file:px-4 file:font-semibold file:text-indigo" required />
             </label>
           )}
           <ErrorNote error={add.error || uploadM.error} />
           <Button type="submit" className="w-full" busy={busy}>
-            {busy ? 'Saving and reading the policy…' : 'Save policy'}
+            {busy ? tt('savingPolicy') : tt('savePolicy')}
           </Button>
         </form>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-[19px] font-semibold">Saved policies</h2>
+        <h2 className="text-[19px] font-semibold">{tt('savedPolicies')}</h2>
         {policies.isLoading && <Spinner />}
         <ErrorNote error={policies.error} />
-        {policies.data?.policies.length === 0 && <EmptyState title="Abhi koi policy nahi">Upar apni dukaan ka pehla qaida likhein — returns, discount ya greeting.</EmptyState>}
+        {policies.data?.policies.length === 0 && <EmptyState title={tt('noPolicy')}>{tt('noPolicyHint')}</EmptyState>}
         {policies.data?.policies.map((p) => (
-          <PolicyItem key={p.id} p={p} onDelete={() => confirm(`Delete "${p.title}"?`) && del.mutate(p.id)} />
+          <PolicyItem key={p.id} p={p} onDelete={() => confirm(tt('deleteAsk', { title: p.title })) && del.mutate(p.id)} />
         ))}
       </section>
     </div>
@@ -108,22 +110,23 @@ export default function Policies() {
 
 function PolicyItem({ p, onDelete }: { p: Policy; onDelete: () => void }) {
   const [open, setOpen] = useState(false);
+  const tt = useT();
   return (
-    <article className="rounded-2xl border border-line bg-white p-4">
+    <article className="rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-semibold leading-snug">{p.title}</h3>
           <p className="text-[14px] text-muted">
-            {p.chunk_count} sections · {p.source === 'upload' ? 'Uploaded file' : 'Typed'} · {new Date(p.created_at).toLocaleDateString()}
+            {tt('sectionsLine', { n: p.chunk_count, source: p.source === 'upload' ? tt('uploaded') : tt('typed'), date: new Date(p.created_at).toLocaleDateString() })}
           </p>
           {p.is_sample && <SampleDataBadge className="mt-2" />}
         </div>
         <button onClick={onDelete} className="min-h-11 shrink-0 rounded-lg px-3 text-[15px] text-lal hover:bg-lal-soft">
-          Delete
+          {tt('delete')}
         </button>
       </div>
       <button onClick={() => setOpen((o) => !o)} className="mt-2 min-h-11 text-[15px] font-semibold text-indigo" aria-expanded={open}>
-        {open ? 'Hide text' : 'Show text'}
+        {open ? tt('hideText') : tt('showText')}
       </button>
       {open && <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded-xl bg-cotton p-3 font-sans text-[15px]">{p.raw_text}</pre>}
     </article>

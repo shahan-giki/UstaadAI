@@ -16,7 +16,7 @@ export function LanguageSwitcher({
   tone?: 'light' | 'onIndigo';
 }) {
   const selected = value === 'ur' ? 'ur' : 'roman_ur';
-  const track = tone === 'onIndigo' ? 'bg-black/15' : 'bg-white shadow-[inset_0_0_0_1px_var(--color-line)]';
+  const track = tone === 'onIndigo' ? 'bg-black/15' : 'bg-surface shadow-[inset_0_0_0_1px_var(--color-line)]';
 
   return (
     <div role="radiogroup" aria-label="Language" className={`grid grid-cols-2 gap-1 rounded-2xl p-1 ${track}`}>
@@ -25,7 +25,7 @@ export function LanguageSwitcher({
         const face =
           tone === 'onIndigo'
             ? on
-              ? 'bg-white text-indigo shadow-sm'
+              ? 'bg-surface text-indigo shadow-sm'
               : 'text-white'
             : on
               ? 'bg-indigo text-white shadow-sm'

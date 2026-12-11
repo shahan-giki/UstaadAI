@@ -5,13 +5,15 @@ import { useLogout } from '../../auth';
 import { OwnerJourney } from '../../components/Guide';
 import { ConfirmReadiness, ReadinessBadge, topicLabel } from '../../components/Readiness';
 import { ErrorNote, Spinner } from '../../components/ui';
+import { useT } from '../../prefs';
 
 export default function Dashboard() {
   const overview = useQuery({ queryKey: ['overview'], queryFn: api.overview });
   const employees = useQuery({ queryKey: ['employees'], queryFn: api.employees });
 
   const logout = useLogout();
-  if (overview.isLoading || employees.isLoading) return <Spinner label="Loading…" />;
+  const tt = useT();
+  if (overview.isLoading || employees.isLoading) return <Spinner label={tt('loading')} />;
   const o = overview.data;
   const awaiting = employees.data?.employees.filter((e) => e.readiness_status === 'suggested_ready') ?? [];
 
@@ -19,29 +21,24 @@ export default function Dashboard() {
     <div className="space-y-6">
       <ErrorNote error={overview.error || employees.error} />
       <OwnerJourney pending={o?.scenarios_pending ?? 0} approved={o?.scenarios_approved ?? 0} awaiting={awaiting.length} onLogout={() => logout.mutate()} />
-      <h1 className="text-[24px] font-bold">Aaj ka hisaab</h1>
+      <h1 className="text-[24px] font-bold">{tt('todayAccount')}</h1>
 
-      {/* Decisions only the owner can make come first */}
       <section className="space-y-3">
-        <h2 className="text-[19px] font-semibold">Aap ke faislay</h2>
+        <h2 className="text-[19px] font-semibold">{tt('yourDecisions')}</h2>
         {o && o.scenarios_pending > 0 ? (
           <Link to="/owner/scenarios" className="flex items-center justify-between rounded-2xl border border-haldi bg-haldi-soft p-4">
-            <span>
-              <b>{o.scenarios_pending} scenarios</b> need your approval before staff can practise them
-            </span>
-            <span className="font-semibold text-indigo">Review</span>
+            <span>{tt('pendingBanner', { n: o.scenarios_pending })}</span>
+            <span className="font-semibold text-indigo">{tt('review')}</span>
           </Link>
         ) : null}
         {awaiting.map((e) => (
-          <div key={e.id} className="space-y-3 rounded-2xl border border-haldi bg-white p-4">
+          <div key={e.id} className="space-y-3 rounded-2xl border border-haldi bg-surface p-4">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <Link to={`/owner/employees/${e.id}`} className="font-semibold text-indigo underline-offset-2 hover:underline">
                   {e.name}
                 </Link>
-                <p className="text-[14px] text-muted">
-                  Last score {e.last_score ?? '—'} · average {e.avg_score ?? '—'} · {e.sessions_evaluated} sessions
-                </p>
+                <p className="text-[14px] text-muted">{tt('scoreLine', { last: e.last_score ?? '—', avg: e.avg_score ?? '—', n: e.sessions_evaluated })}</p>
               </div>
               <ReadinessBadge status={e.readiness_status} />
             </div>
@@ -49,26 +46,26 @@ export default function Dashboard() {
           </div>
         ))}
         {o && o.scenarios_pending === 0 && awaiting.length === 0 && (
-          <p className="rounded-2xl bg-white p-4 text-muted">
-            {o.scenarios_approved > 0 ? 'Approve ka faisla baqi nahi. Upar qadam 3: Bilal se practice karwayein.' : 'Pehle scenarios generate karein, phir approve.'}
+          <p className="rounded-2xl bg-surface p-4 text-muted">
+            {o.scenarios_approved > 0 ? tt('noDecisionPractice') : tt('noDecisionGenerate')}
           </p>
         )}
       </section>
 
       {o && (
-        <section className="space-y-3 rounded-2xl border border-line bg-white p-4">
-          <h2 className="text-[19px] font-semibold">Training progress</h2>
+        <section className="space-y-3 rounded-2xl border border-line bg-surface p-4">
+          <h2 className="text-[19px] font-semibold">{tt('trainingProgress')}</h2>
           <dl className="grid grid-cols-3 gap-3 text-center">
-            <Stat label="Staff trained" value={`${o.employees_trained}/${o.employees}`} />
-            <Stat label="Average score" value={o.avg_score ?? '—'} />
-            <Stat label="Sessions" value={o.sessions_evaluated} />
+            <Stat label={tt('staffTrained')} value={`${o.employees_trained}/${o.employees}`} />
+            <Stat label={tt('averageScore')} value={o.avg_score ?? '—'} />
+            <Stat label={tt('sessionsWord')} value={o.sessions_evaluated} />
           </dl>
           <div>
             <div className="flex justify-between text-[14px] text-muted">
-              <span>Completion</span>
+              <span>{tt('completion')}</span>
               <span>{o.completion_pct}%</span>
             </div>
-            <div className="mt-1 h-2.5 rounded-full bg-cotton" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={o.completion_pct} aria-label="Completion">
+            <div className="mt-1 h-2.5 rounded-full bg-cotton" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={o.completion_pct} aria-label={tt('completion')}>
               <div className="h-full rounded-full bg-indigo" style={{ width: `${o.completion_pct}%` }} />
             </div>
           </div>
@@ -76,15 +73,15 @@ export default function Dashboard() {
       )}
 
       {o && (o.weakest_topics.length > 0 || o.weakest_criteria.length > 0) && (
-        <section className="space-y-3 rounded-2xl border border-line bg-white p-4">
-          <h2 className="text-[19px] font-semibold">Kahan kamzori hai</h2>
-          <p className="text-[14px] text-muted">Lowest average first — train these next.</p>
+        <section className="space-y-3 rounded-2xl border border-line bg-surface p-4">
+          <h2 className="text-[19px] font-semibold">{tt('weakness')}</h2>
+          <p className="text-[14px] text-muted">{tt('weaknessHint')}</p>
           <ul className="space-y-2.5">
-            {o.weakest_topics.map((t) => (
-              <Bar key={t.topic} label={topicLabel(t.topic)} pct={t.avg_score} note={`${t.n} sessions`} />
+            {o.weakest_topics.map((topic) => (
+              <Bar key={topic.topic} label={topicLabel(topic.topic)} pct={topic.avg_score} note={tt('sessionsNote', { n: topic.n })} />
             ))}
             {o.weakest_criteria.map((c) => (
-              <Bar key={c.criterion} label={c.criterion} pct={c.pct} note="all staff" />
+              <Bar key={c.criterion} label={c.criterion} pct={c.pct} note={tt('allStaffNote')} />
             ))}
           </ul>
         </section>

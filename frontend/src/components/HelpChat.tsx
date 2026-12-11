@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation } from '@tanstack/react-query';
 import { api } from '../api/endpoints';
-import { useMe } from '../auth';
 import { isUrduScript, t } from '../i18n/strings';
+import { usePrefs } from '../prefs';
 import { SmartText, useToast } from './ui';
 
 interface Turn {
@@ -13,12 +13,11 @@ interface Turn {
 
 /** Shop-policy and how-to helper. It cannot approve a scenario or mark anyone ready. */
 export function HelpButton({ light = false }: { light?: boolean }) {
-  const me = useMe().data;
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
-  const lang = me?.preferred_language === 'ur' ? 'ur' : 'roman_ur';
+  const { lang } = usePrefs();
   const openLabel = t('helpOpen', lang);
 
   const ask = useMutation({
@@ -49,7 +48,7 @@ export function HelpButton({ light = false }: { light?: boolean }) {
           <section
             role="dialog"
             aria-label={t('helpTitle', lang)}
-            className="flex max-h-[80dvh] w-full max-w-[480px] flex-col rounded-t-2xl bg-white shadow-lg"
+            className="flex max-h-[80dvh] w-full max-w-[480px] flex-col rounded-t-2xl bg-surface shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
             <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">

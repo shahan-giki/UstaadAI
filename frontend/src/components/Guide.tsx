@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Qadam } from './Appearance';
+import { usePrefs, useT } from '../prefs';
 
 function useOpen(key: string) {
   const storageKey = `sp-guide-${key}`;
@@ -64,13 +66,15 @@ export function OwnerJourney({
   place?: 'home' | 'scenarios';
 }) {
   const { open, dismiss, show } = useOpen('owner');
+  const tt = useT();
+  const { lang } = usePrefs();
   // Confirm Ready beats approval, approval beats practice, practice beats generating more.
   const current = awaiting > 0 ? 4 : pending > 0 ? 2 : approved > 0 ? 3 : 1;
   const onScenarios = place === 'scenarios';
   if (!open) {
     return (
-      <button type="button" onClick={show} className="min-h-11 text-[15px] font-semibold text-indigo">
-        Guide dikhayein
+      <button type="button" onClick={show} className={`text-[15px] font-semibold text-indigo ${lang === 'ur' ? 'urdu-label min-h-14' : 'min-h-11'}`}>
+        {tt('guideShow')}
       </button>
     );
   }
@@ -78,26 +82,26 @@ export function OwnerJourney({
   const steps = [
     {
       n: 1,
-      title: 'Naye scenarios banayein',
-      body: onScenarios ? 'Neeche Generate 5 scenarios dabayein.' : 'Sample practice pehle se maujood hai. Demo ke liye 5 naye scenarios generate karein.',
-      action: onScenarios ? undefined : { label: 'Scenarios kholein', to: '/owner/scenarios' as const },
+      title: tt('stepGenerate'),
+      body: onScenarios ? tt('stepGenerateHere') : tt('stepGenerateHome'),
+      action: onScenarios ? undefined : { label: tt('openScenarios'), to: '/owner/scenarios' as const },
     },
     {
       n: 2,
-      title: 'Approve karein',
-      body: pending > 0 ? `${pending} scenarios staff ko abhi nazar nahi aa rahe. ${onScenarios ? 'Neeche har card par Approve dabayein.' : 'Har card par Approve dabayein.'}` : 'Jo scenario theek ho us par Approve. Galat ho to Reject.',
-      action: onScenarios ? undefined : { label: 'Approve karein', to: '/owner/scenarios' as const },
+      title: tt('stepApprove'),
+      body: pending > 0 ? tt('stepApprovePending', { n: pending, where: onScenarios ? tt('approveWhereHere') : tt('approveWhereLink') }) : tt('stepApproveEmpty'),
+      action: onScenarios ? undefined : { label: tt('stepApprove'), to: '/owner/scenarios' as const },
     },
     {
       n: 3,
-      title: 'Bilal se practice',
-      body: 'Log out karein, Bilal se login karein, ek scenario kholein, jawab dein, phir feedback lein.',
-      action: { label: 'Log out, phir Bilal', onClick: onLogout },
+      title: tt('stepPractice'),
+      body: tt('stepPracticeBody'),
+      action: { label: tt('stepPracticeAction'), onClick: onLogout },
     },
     {
       n: 4,
-      title: 'Confirm Ready',
-      body: awaiting > 0 ? 'AI ne ready kaha hai. Neeche Confirm Ready dabayein. Sirf owner yeh kar sakta hai.' : 'Jab AI ready kahe, yahin Confirm Ready dabayein.',
+      title: tt('stepReady'),
+      body: awaiting > 0 ? tt('stepReadyNow') : tt('stepReadyLater'),
     },
   ];
 
@@ -105,23 +109,23 @@ export function OwnerJourney({
     <section aria-labelledby="owner-journey" className="rounded-2xl border border-haldi bg-haldi-soft p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-[14px] font-semibold text-[#7a5306]">Qadam {current} / 4</p>
+          <Qadam n={current} total={4} />
           <h2 id="owner-journey" className="text-[18px] font-semibold">
-            Login ke baad yeh karein
+            {tt('ownerGuideTitle')}
           </h2>
         </div>
-        <Hide onClick={dismiss} label="Chhupayein" />
+        <Hide onClick={dismiss} label={tt('guideHide')} />
       </div>
       <ol className="mt-3 flex gap-1" aria-hidden>
         {steps.map((s) => (
-          <li key={s.n} className={`h-1.5 flex-1 rounded-full ${s.n <= current ? 'bg-indigo' : 'bg-white'}`} />
+          <li key={s.n} className={`h-1.5 flex-1 rounded-full ${s.n <= current ? 'bg-indigo' : 'bg-ink/25'}`} />
         ))}
       </ol>
       <ol className="mt-3 space-y-2">
         {steps.map((s) => {
           const on = s.n === current;
           return (
-            <li key={s.n} className={`rounded-xl p-3 ${on ? 'bg-white' : ''}`} aria-current={on ? 'step' : undefined}>
+            <li key={s.n} className={`rounded-xl p-3 ${on ? 'bg-surface' : ''}`} aria-current={on ? 'step' : undefined}>
               <p className={`font-semibold ${on ? 'text-ink' : 'text-muted'}`}>
                 {s.n}. {s.title}
               </p>
@@ -144,13 +148,14 @@ export function OwnerJourney({
   );
 }
 
-export function StaffJourney({ lang }: { lang: 'ur' | 'roman_ur' | 'en' }) {
+export function StaffJourney() {
   const { open, dismiss, show } = useOpen('staff');
-  const ur = lang === 'ur';
+  const tt = useT();
+  const { lang } = usePrefs();
   if (!open) {
     return (
-      <button type="button" onClick={show} className={`min-h-11 text-[15px] font-semibold text-indigo ${ur ? 'urdu-label' : ''}`}>
-        {ur ? 'رہنمائی دکھائیں' : 'Guide dikhayein'}
+      <button type="button" onClick={show} className={`text-[15px] font-semibold text-indigo ${lang === 'ur' ? 'urdu-label min-h-14' : 'min-h-11'}`}>
+        {tt('guideShow')}
       </button>
     );
   }
@@ -158,23 +163,19 @@ export function StaffJourney({ lang }: { lang: 'ur' | 'roman_ur' | 'en' }) {
     <section aria-labelledby="staff-journey" className="rounded-2xl border border-haldi bg-haldi-soft p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className={`font-semibold text-[#7a5306] ${ur ? 'urdu text-[16px]' : 'text-[14px]'}`}>{ur ? 'قدم ۳ / ۳' : 'Qadam 3 / 3'}</p>
-          <h2 id="staff-journey" className={`text-[18px] font-semibold ${ur ? 'urdu' : ''}`}>
-            {ur ? 'مشق کیسے شروع کریں' : 'Practice kaise shuru karein'}
+          <Qadam n={3} total={3} />
+          <h2 id="staff-journey" className="text-[18px] font-semibold">
+            {tt('staffGuideTitle')}
           </h2>
         </div>
-        <Hide onClick={dismiss} label={ur ? 'چھپائیں' : 'Chhupayein'} />
+        <Hide onClick={dismiss} label={tt('guideHide')} />
       </div>
       <ol className="mt-3 flex gap-1" aria-hidden>
         <li className="h-1.5 flex-1 rounded-full bg-indigo" />
         <li className="h-1.5 flex-1 rounded-full bg-indigo" />
         <li className="h-1.5 flex-1 rounded-full bg-indigo" />
       </ol>
-      <p className={`mt-3 text-[16px] ${ur ? 'urdu' : ''}`} dir={ur ? 'rtl' : 'ltr'}>
-        {ur
-          ? 'زبان اور طریقہ نیچے سیٹ ہیں۔ اب پیلی سرحد والے کارڈ پر ٹیپ کریں۔ جواب کے بعد فیڈبیک لیں۔'
-          : 'Zubaan aur tareeqa neeche set hain. Ab peele border wale card par tap karein. Jawab ke baad feedback lein.'}
-      </p>
+      <p className="mt-3 text-[16px]">{tt('staffGuideBody')}</p>
     </section>
   );
 }

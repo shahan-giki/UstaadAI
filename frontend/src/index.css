@@ -16,6 +16,7 @@
   --color-lal-soft: #f8e3e1;
   --color-bubble-ai: #ffffff;
   --color-bubble-me: #dfe7d6;
+  --color-surface: #ffffff;
 
   --font-sans: 'Hind', system-ui, sans-serif;
   --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
@@ -29,6 +30,59 @@ body {
   font-size: 17px;
   line-height: 1.5;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Night mode remaps surfaces. Indigo buttons stay dark so white labels keep contrast. */
+html.night {
+  color-scheme: dark;
+  --color-cotton: #101218;
+  --color-ink: #f4f5f7;
+  --color-muted: #c5cad6;
+  --color-line: #3a4156;
+  --color-surface: #1b1e2a;
+  --color-bubble-ai: #1b1e2a;
+  --color-bubble-me: #24352c;
+  --color-indigo-soft: #2a3154;
+  --color-haldi-soft: #3d3014;
+  --color-mehndi-soft: #163028;
+  --color-lal-soft: #3a2220;
+}
+html.night .text-indigo {
+  color: #d5dcfb;
+}
+html.night .text-\[\#7a5306\] {
+  color: #f6d48a;
+}
+html.night .text-mehndi {
+  color: #8fd4ae;
+}
+html.night .text-lal {
+  color: #f3b4b0;
+}
+
+html[lang='ur'] body {
+  font-family: var(--font-urdu), var(--font-sans);
+}
+html[lang='ur'] p,
+html[lang='ur'] li,
+html[lang='ur'] h1,
+html[lang='ur'] h2,
+html[lang='ur'] h3,
+html[lang='ur'] label,
+html[lang='ur'] dd,
+html[lang='ur'] dt {
+  line-height: 2.15;
+}
+
+input,
+textarea,
+select {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-muted);
 }
 
 /* Urdu script in sentences: Nastaliq needs a tall line box or the descenders collide. */
@@ -47,6 +101,16 @@ body {
   line-height: 1;
   display: inline-block;
   padding-top: 0.4em;
+  padding-bottom: 0.35em;
+}
+
+.urdu-nav {
+  font-family: var(--font-urdu);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-block;
+  padding-top: 0.45em;
   padding-bottom: 0.35em;
 }
 

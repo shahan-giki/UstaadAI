@@ -6,6 +6,7 @@ import type { EmployeeSummary, Language } from '../../api/types';
 import { ConfirmReadiness, ReadinessBadge, topicLabel } from '../../components/Readiness';
 import { Button, EmptyState, ErrorNote, SampleDataBadge, Spinner, useToast } from '../../components/ui';
 import { Bar } from './Dashboard';
+import { useT } from '../../prefs';
 
 export default function Employees() {
   const { id } = useParams();
@@ -15,18 +16,19 @@ export default function Employees() {
 function EmployeeList() {
   const list = useQuery({ queryKey: ['employees'], queryFn: api.employees });
   const [adding, setAdding] = useState(false);
+  const tt = useT();
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h1 className="text-[24px] font-bold">Staff</h1>
+        <h1 className="text-[24px] font-bold">{tt('staffTitle')}</h1>
         <Button variant="secondary" onClick={() => setAdding((a) => !a)} aria-expanded={adding}>
-          {adding ? 'Close' : 'Add staff'}
+          {adding ? tt('close') : tt('addStaff')}
         </Button>
       </div>
       {adding && <AddEmployee onDone={() => setAdding(false)} />}
       {list.isLoading && <Spinner />}
       <ErrorNote error={list.error} />
-      {list.data?.employees.length === 0 && <EmptyState title="Abhi koi staff nahi">“Add staff” se pehla salesman add karein.</EmptyState>}
+      {list.data?.employees.length === 0 && <EmptyState title={tt('noStaff')}>{tt('noStaffHint')}</EmptyState>}
       <ul className="space-y-3">
         {list.data?.employees.map((e) => (
           <EmployeeRow key={e.id} e={e} />
@@ -37,22 +39,23 @@ function EmployeeList() {
 }
 
 function EmployeeRow({ e }: { e: EmployeeSummary }) {
+  const tt = useT();
   return (
-    <li className="space-y-3 rounded-2xl border border-line bg-white p-4">
+    <li className="space-y-3 rounded-2xl border border-line bg-surface p-4">
       <Link to={`/owner/employees/${e.id}`} className="block">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="font-semibold">{e.name}</p>
-            <p className="text-[14px] text-muted">{e.job_title ?? 'Staff'}</p>
+            <p className="text-[14px] text-muted">{e.job_title ?? tt('navStaff')}</p>
           </div>
           <span className="text-right">
             <span className="block text-[24px] font-bold leading-none tabular-nums text-indigo">{e.avg_score ?? '—'}</span>
-            <span className="text-[12px] text-muted">avg score</span>
+            <span className="text-[12px] text-muted">{tt('avgScore')}</span>
           </span>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <ReadinessBadge status={e.readiness_status} />
-          <span className="text-[13px] text-muted">{e.sessions_evaluated} sessions scored</span>
+          <span className="text-[13px] text-muted">{tt('sessionsScored', { n: e.sessions_evaluated })}</span>
           {e.is_sample && <SampleDataBadge />}
         </div>
       </Link>
@@ -63,15 +66,16 @@ function EmployeeRow({ e }: { e: EmployeeSummary }) {
 
 function EmployeeDetail({ id }: { id: string }) {
   const p = useQuery({ queryKey: ['progress', id], queryFn: () => api.employeeProgress(id) });
+  const tt = useT();
   if (p.isLoading) return <Spinner />;
-  if (p.error || !p.data) return <ErrorNote error={p.error ?? 'Not found'} />;
+  if (p.error || !p.data) return <ErrorNote error={p.error ?? tt('notFound')} />;
   const { employee, sessions, weakestCriteria, topics } = p.data;
   return (
     <div className="space-y-5">
       <Link to="/owner/employees" className="inline-flex min-h-11 items-center font-semibold text-indigo">
-        ← All staff
+        ← {tt('allStaffLink')}
       </Link>
-      <section className="space-y-3 rounded-2xl border border-line bg-white p-4">
+      <section className="space-y-3 rounded-2xl border border-line bg-surface p-4">
         <div>
           <h1 className="text-[22px] font-bold">{employee.name}</h1>
           <p className="text-muted">{employee.job_title}</p>
@@ -80,13 +84,13 @@ function EmployeeDetail({ id }: { id: string }) {
           <ReadinessBadge status={employee.readiness_status} />
           {employee.is_sample && <SampleDataBadge />}
         </div>
-        <p className="text-[14px] text-muted">AI sirf mashwara deta hai. “Ready” ka faisla aap karte hain.</p>
+        <p className="text-[14px] text-muted">{tt('aiAdvice')}</p>
         <ConfirmReadiness employeeId={employee.id} name={employee.name} status={employee.readiness_status} />
       </section>
 
       {(weakestCriteria.length > 0 || topics.length > 0) && (
-        <section className="space-y-3 rounded-2xl border border-line bg-white p-4">
-          <h2 className="text-[19px] font-semibold">Weakest areas</h2>
+        <section className="space-y-3 rounded-2xl border border-line bg-surface p-4">
+          <h2 className="text-[19px] font-semibold">{tt('weakestAreas')}</h2>
           <ul className="space-y-2.5">
             {topics.slice(0, 3).map((t) => (
               <Bar key={t.topic} label={topicLabel(t.topic)} pct={t.avg_score} note={`${t.n}×`} />
@@ -99,16 +103,16 @@ function EmployeeDetail({ id }: { id: string }) {
       )}
 
       <section className="space-y-2">
-        <h2 className="text-[19px] font-semibold">Sessions</h2>
-        {sessions.length === 0 && <EmptyState title="Abhi tak koi practice nahi" />}
+        <h2 className="text-[19px] font-semibold">{tt('sessionsHeading')}</h2>
+        {sessions.length === 0 && <EmptyState title={tt('noPracticeYet')} />}
         <ul className="space-y-2">
           {sessions.map((s) => (
-            <li key={s.id} className="rounded-2xl border border-line bg-white p-3">
+            <li key={s.id} className="rounded-2xl border border-line bg-surface p-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-semibold leading-snug">{s.scenario_title}</p>
                   <p className="text-[13px] text-muted">
-                    {s.mode === 'english_practice' ? 'English' : 'Urdu role-play'} · {s.input_mode} · {new Date(s.started_at).toLocaleString()}
+                    {s.mode === 'english_practice' ? tt('englishMode') : tt('urduRole')} · {s.input_mode} · {new Date(s.started_at).toLocaleString()}
                   </p>
                 </div>
                 <span className="text-[20px] font-bold tabular-nums text-indigo">{s.overall_score ?? (s.status === 'active' ? '…' : '—')}</span>
@@ -129,12 +133,13 @@ function EmployeeDetail({ id }: { id: string }) {
 function AddEmployee({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient();
   const toast = useToast();
-  const [f, setF] = useState({ name: '', email: '', password: '', jobTitle: '', preferredLanguage: 'roman_ur' as Language });
+  const tt = useT();
+  const [f, setF] = useState({ name: '', email: '', password: '', jobTitle: '', preferredLanguage: 'ur' as Language });
   const add = useMutation({
     mutationFn: () => api.addEmployee(f),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['employees'] });
-      toast(`${f.name} added. Share the email and password with them.`);
+      toast(tt('staffAdded', { name: f.name }));
       onDone();
     },
   });
@@ -142,41 +147,41 @@ function AddEmployee({ onDone }: { onDone: () => void }) {
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <form
-      className="space-y-3 rounded-2xl border border-line bg-white p-4"
+      className="space-y-3 rounded-2xl border border-line bg-surface p-4"
       onSubmit={(e) => {
         e.preventDefault();
         add.mutate();
       }}
     >
       <label className="block">
-        <span className="text-[15px] text-muted">Name</span>
+        <span className="text-[15px] text-muted">{tt('name')}</span>
         <input className={input} value={f.name} onChange={set('name')} required minLength={2} />
       </label>
       <label className="block">
-        <span className="text-[15px] text-muted">Email (login)</span>
+        <span className="text-[15px] text-muted">{tt('emailLogin')}</span>
         <input className={input} type="email" value={f.email} onChange={set('email')} required />
       </label>
       <label className="block">
-        <span className="text-[15px] text-muted">Temporary password</span>
+        <span className="text-[15px] text-muted">{tt('tempPassword')}</span>
         <input className={input} type="text" value={f.password} onChange={set('password')} required minLength={6} />
       </label>
       <div className="grid grid-cols-2 gap-2">
         <label className="block">
-          <span className="text-[15px] text-muted">Job</span>
+          <span className="text-[15px] text-muted">{tt('job')}</span>
           <input className={input} value={f.jobTitle} onChange={set('jobTitle')} placeholder="Salesman" />
         </label>
         <label className="block">
-          <span className="text-[15px] text-muted">Language</span>
-          <select className={`${input} bg-white`} value={f.preferredLanguage} onChange={set('preferredLanguage')}>
-            <option value="roman_ur">Roman Urdu</option>
+          <span className="text-[15px] text-muted">{tt('language')}</span>
+          <select className={`${input} bg-surface`} value={f.preferredLanguage} onChange={set('preferredLanguage')}>
             <option value="ur">اردو</option>
+            <option value="roman_ur">Roman Urdu</option>
             <option value="en">English</option>
           </select>
         </label>
       </div>
       <ErrorNote error={add.error} />
       <Button type="submit" className="w-full" busy={add.isPending}>
-        Add staff member
+        {tt('addStaffMember')}
       </Button>
     </form>
   );

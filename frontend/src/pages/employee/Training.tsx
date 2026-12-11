@@ -3,13 +3,14 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import type { ChatMessage, Language, SessionStart, TurnResult } from '../../api/types';
-import { useAppConfig, useMe } from '../../auth';
+import { useAppConfig } from '../../auth';
 import { isUrduScript, situationFor, t } from '../../i18n/strings';
 import { HelpButton } from '../../components/HelpChat';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { MicButton } from '../../components/MicButton';
 import { VideoStage } from '../../components/VideoStage';
 import { Button, SampleDataBadge, SmartText, Spinner, useToast } from '../../components/ui';
+import { usePrefs, useSetUiLang, useT } from '../../prefs';
 import { speakReply, stopSpeaking } from '../../voice';
 
 export default function Training() {
@@ -18,7 +19,6 @@ export default function Training() {
   const nav = useNavigate();
   const qc = useQueryClient();
   const toast = useToast();
-  const me = useMe().data!;
   const config = useAppConfig().data;
   const initial = location.state as SessionStart | undefined;
 
@@ -34,8 +34,9 @@ export default function Training() {
   const [showSituation, setShowSituation] = useState(true);
   const endRef = useRef<HTMLDivElement>(null);
 
+  const { lang: uiLang } = usePrefs();
+  const setUiLang = useSetUiLang();
   const isEnglish = session?.mode === 'english_practice';
-  const uiLang: Language = isEnglish ? 'roman_ur' : me.preferred_language;
   const voiceLang = isEnglish ? 'en' : 'ur';
 
   useEffect(() => {
@@ -96,7 +97,10 @@ export default function Training() {
   });
   const switchLang = useMutation({
     mutationFn: (l: 'ur' | 'roman_ur') => api.setSessionLanguage(id, l),
-    onMutate: (l) => setLang(l),
+    onMutate: (l) => {
+      setLang(l);
+      setUiLang(l);
+    },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['me'] }),
   });
 
@@ -140,7 +144,7 @@ export default function Training() {
       </header>
 
       {/* Situation card */}
-      <div className="border-b border-line bg-white px-4 py-2">
+      <div className="border-b border-line bg-surface px-4 py-2">
         <button className="flex min-h-11 w-full items-center justify-between text-[15px] font-semibold text-indigo" onClick={() => setShowSituation((s) => !s)} aria-expanded={showSituation}>
           <span>
             {t('yourSituation', uiLang)}: {scenario.title}
@@ -180,7 +184,7 @@ export default function Training() {
           <Bubble key={m.id} m={m} lang={voiceLang} />
         ))}
         {busy && (
-          <div className="flex w-16 items-center justify-center gap-1 rounded-2xl rounded-tl-sm bg-white px-3 py-3" aria-label="Customer is typing">
+          <div className="flex w-16 items-center justify-center gap-1 rounded-2xl rounded-tl-sm bg-surface px-3 py-3" aria-label="Customer is typing">
             {[0, 1, 2].map((i) => (
               <span key={i} className="typing-dot h-2 w-2 rounded-full bg-muted" />
             ))}
@@ -191,7 +195,7 @@ export default function Training() {
       </div>
 
       {/* Composer */}
-      <footer className="space-y-2 border-t border-line bg-white px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
+      <footer className="space-y-2 border-t border-line bg-surface px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
         {(done || employeeTurns >= 1) && (
           <Button variant={done ? 'primary' : 'secondary'} className="w-full" onClick={() => finish.mutate()} busy={finish.isPending} disabled={busy || employeeTurns === 0}>
             {finish.isPending ? t('checking', uiLang) : t('endAndFeedback', uiLang)}
@@ -206,7 +210,7 @@ export default function Training() {
               dir="auto"
               rows={1}
               maxLength={1000}
-              placeholder={isEnglish ? 'Type your reply in English…' : t('typeReply', uiLang)}
+              placeholder={isEnglish ? t('typeEnglish', uiLang) : t('typeReply', uiLang)}
               aria-label="Your reply"
               className={`max-h-32 min-h-12 flex-1 resize-none rounded-3xl border border-line bg-cotton px-4 py-3 text-[16px] ${!isEnglish && (lang === 'ur' || isUrduScript(draft)) ? 'urdu py-1' : ''}`}
             />

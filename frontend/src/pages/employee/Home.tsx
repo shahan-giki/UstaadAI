@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import type { Scenario } from '../../api/types';
 import { useMe } from '../../auth';
@@ -9,21 +9,18 @@ import { StaffJourney, StepLabel } from '../../components/Guide';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { PracticeModePicker, type InputMode } from '../../components/PracticeMode';
 import { EmptyState, ErrorNote, SampleDataBadge, SmartText, Spinner, useToast } from '../../components/ui';
+import { usePrefs, useSetUiLang, useT } from '../../prefs';
 
 const moodTone = (mood: string) => (/angry|upset|rude|naraz|impatient|annoyed/i.test(mood) ? 'text-lal' : 'text-muted');
 
 export default function EmployeeHome() {
   const me = useMe().data!;
-  const lang = me.preferred_language;
+  const { lang } = usePrefs();
+  const setLang = useSetUiLang();
+  const tt = useT();
   const nav = useNavigate();
   const toast = useToast();
-  const qc = useQueryClient();
   const [inputMode, setInputMode] = useState<InputMode>('text');
-  const setLang = useMutation({
-    mutationFn: (l: 'ur' | 'roman_ur') => api.setLanguage(l),
-    onSuccess: (r) => qc.setQueryData(['me'], r.user),
-    onError: (e) => toast((e as Error).message, 'error'),
-  });
   const list = useQuery({ queryKey: ['training-scenarios'], queryFn: api.trainingScenarios });
   const start = useMutation({
     mutationFn: (s: Scenario) => api.startSession(s.id, inputMode),
@@ -36,23 +33,23 @@ export default function EmployeeHome() {
     <div className="space-y-5">
       <section>
         <p className="text-muted" dir={lang === 'ur' ? 'rtl' : 'ltr'}>
-          {lang === 'ur' ? <span className="urdu">{t('greeting', lang)}</span> : t('greeting', lang)}
-          <span dir="ltr">, {me.name.replace(/\s*\(.*\)/, '')}</span>
+          <span className={lang === 'ur' ? 'urdu' : ''}>{t('greeting', lang)}</span>
+          <span>، {me.name.replace(/\s*\(.*\)/, '')}</span>
         </p>
         <h1 className={`text-[24px] font-bold leading-snug ${lang === 'ur' ? 'urdu' : ''}`} dir={lang === 'ur' ? 'rtl' : 'ltr'}>
           {t('pickScenario', lang)}
         </h1>
       </section>
 
-      <StaffJourney lang={lang} />
+      <StaffJourney />
 
       <section>
-        <StepLabel n={1}>{lang === 'ur' ? 'زبان' : 'Zubaan'}</StepLabel>
-        <LanguageSwitcher value={lang} onChange={(l) => setLang.mutate(l)} />
+        <StepLabel n={1}>{tt('stepLanguage')}</StepLabel>
+        <LanguageSwitcher value={lang} onChange={setLang} />
       </section>
 
       <section>
-        <StepLabel n={2}>{lang === 'ur' ? 'جواب کا طریقہ' : 'Jawab kaise denge'}</StepLabel>
+        <StepLabel n={2}>{tt('stepMethod')}</StepLabel>
         <PracticeModePicker
           value={inputMode}
           onChange={setInputMode}
@@ -60,7 +57,7 @@ export default function EmployeeHome() {
         />
       </section>
 
-      <StepLabel n={3}>{lang === 'ur' ? 'صورتحال چنیں' : 'Scenario chunein'}</StepLabel>
+      <StepLabel n={3}>{tt('stepScenario')}</StepLabel>
 
       {list.isLoading && <Spinner />}
       <ErrorNote error={list.error} />
@@ -72,11 +69,11 @@ export default function EmployeeHome() {
             <button
               onClick={() => start.mutate(s)}
               disabled={start.isPending}
-              className={`w-full rounded-2xl border bg-white p-4 text-left transition-colors hover:border-indigo disabled:opacity-60 ${i === 0 ? 'border-haldi' : 'border-line'}`}
+              className={`w-full rounded-2xl border bg-surface p-4 text-start transition-colors hover:border-indigo disabled:opacity-60 ${i === 0 ? 'border-haldi' : 'border-line'}`}
             >
               {i === 0 && (
                 <p className={`mb-2 text-[14px] font-semibold text-[#7a5306] ${lang === 'ur' ? 'urdu' : ''}`} dir={lang === 'ur' ? 'rtl' : 'ltr'}>
-                  {lang === 'ur' ? 'یہاں سے شروع کریں' : 'Yahan se shuru karein'}
+                  {tt('startHere')}
                 </p>
               )}
               <div className="flex items-start justify-between gap-3">

@@ -2,10 +2,10 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/endpoints';
 import { useLogout, useMe } from '../auth';
+import { Appearance } from './Appearance';
 import { HelpButton } from './HelpChat';
 import { SampleDataBadge } from './ui';
-
-type NavItem = { to: string; label: string; icon: React.ReactNode };
+import { usePrefs, useT } from '../prefs';
 
 const I = {
   home: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
@@ -21,63 +21,69 @@ const Icon = ({ d }: { d: React.ReactNode }) => (
   </svg>
 );
 
-const ownerNav: NavItem[] = [
-  { to: '/owner', label: 'Faislay', icon: <Icon d={I.home} /> },
-  { to: '/owner/policies', label: 'Qawaid', icon: <Icon d={I.doc} /> },
-  { to: '/owner/scenarios', label: 'Scenarios', icon: <Icon d={I.cards} /> },
-  { to: '/owner/employees', label: 'Staff', icon: <Icon d={I.people} /> },
+const ownerNav = [
+  { to: '/owner', label: 'navDecisions' as const, icon: <Icon d={I.home} /> },
+  { to: '/owner/policies', label: 'navRules' as const, icon: <Icon d={I.doc} /> },
+  { to: '/owner/scenarios', label: 'navScenarios' as const, icon: <Icon d={I.cards} /> },
+  { to: '/owner/employees', label: 'navStaff' as const, icon: <Icon d={I.people} /> },
 ];
-const employeeNav: NavItem[] = [
-  { to: '/app', label: 'Practice', icon: <Icon d={I.chat} /> },
-  { to: '/app/english', label: 'English', icon: <Icon d={I.globe} /> },
+const employeeNav = [
+  { to: '/app', label: 'navPractice' as const, icon: <Icon d={I.chat} /> },
+  { to: '/app/english', label: 'navEnglish' as const, icon: <Icon d={I.globe} /> },
 ];
 
 export function Shell() {
   const me = useMe().data;
   const business = useQuery({ queryKey: ['business'], queryFn: api.business, enabled: !!me });
   const logout = useLogout();
+  const { lang } = usePrefs();
+  const tt = useT();
   const nav = me?.role === 'owner' ? ownerNav : employeeNav;
+  const ur = lang === 'ur';
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-cotton shadow-[0_0_0_1px_var(--color-line)]">
       <header className="sticky top-0 z-20 bg-indigo text-white">
         <div className="ajrak-band" />
         <div className="flex items-center justify-between gap-3 px-4 py-3">
-          <div className="min-w-0">
+          <div className="min-w-0" dir="ltr">
             <p className="truncate text-[17px] font-semibold leading-tight">{business.data?.business.name ?? 'SkillPilot'}</p>
             <p className="truncate text-[14px] text-white/75">
-              {me?.name} · {me?.role === 'owner' ? 'Owner' : me?.job_title ?? 'Staff'}
+              {me?.name} · {me?.role === 'owner' ? tt('roleOwner') : me?.job_title ?? tt('navStaff')}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <HelpButton light />
-            <button onClick={() => logout.mutate()} className="min-h-11 rounded-lg px-3 text-[15px] text-white/85 hover:bg-white/10">
-              Log out
+            <button onClick={() => logout.mutate()} className={`rounded-lg px-2 text-[15px] text-white/85 hover:bg-white/10 ${ur ? 'urdu-nav min-h-12' : 'min-h-11'}`}>
+              {tt('logout')}
             </button>
           </div>
         </div>
+        <div className="flex items-center justify-end px-3 pb-2">
+          <Appearance light />
+        </div>
       </header>
       {business.data?.business.is_sample && (
-        <div className="border-b border-line bg-white px-4 py-2">
+        <div className="border-b border-line bg-surface px-4 py-2">
           <SampleDataBadge />
         </div>
       )}
-      <main className="flex-1 px-4 pb-28 pt-4">
+      <main className="flex-1 px-4 pb-36 pt-4">
         <Outlet />
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[480px] border-t border-line bg-white pb-[env(safe-area-inset-bottom)]">
+      <nav className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[480px] border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
         <ul className="flex">
           {nav.map((n) => (
             <li key={n.to} className="flex-1">
               <NavLink
                 to={n.to}
                 end={n.to === '/owner' || n.to === '/app'}
-                className={({ isActive }) => `flex min-h-16 flex-col items-center justify-center gap-0.5 text-[13px] ${isActive ? 'font-semibold text-indigo' : 'text-muted'}`}
+                className={({ isActive }) => `flex min-h-20 flex-col items-center justify-center gap-0.5 text-[13px] ${isActive ? 'font-semibold text-indigo' : 'text-muted'}`}
               >
                 {({ isActive }) => (
                   <>
                     <span className={`rounded-full px-4 py-0.5 ${isActive ? 'bg-indigo-soft' : ''}`}>{n.icon}</span>
-                    {n.label}
+                    <span className={ur ? 'urdu-nav' : ''}>{tt(n.label)}</span>
                   </>
                 )}
               </NavLink>
