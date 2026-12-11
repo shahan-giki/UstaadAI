@@ -53,6 +53,15 @@ describe('RAG retrieval', () => {
     expect(hits[0].content).toContain('DISCOUNTS');
   });
 
+  it('re-embeds the same policy with the current adapter', async () => {
+    const before = await db.query<{ n: number }>('SELECT COUNT(*)::int AS n FROM policy_chunks WHERE business_id = $1', [businessId]);
+    expect(await service.reembedAll()).toBeGreaterThanOrEqual(1);
+    const after = await db.query<{ n: number }>('SELECT COUNT(*)::int AS n FROM policy_chunks WHERE business_id = $1', [businessId]);
+    expect(after.rows[0].n).toBe(before.rows[0].n);
+    const hits = await service.search(businessId, 'customer wants refund after 10 days', 1);
+    expect(hits[0].content).toContain('RETURNS AND EXCHANGE');
+  });
+
   it('never returns another business’s chunks', async () => {
     const other = (await db.query(`INSERT INTO businesses (name, industry) VALUES ('Other (Sample)', 'general') RETURNING id`)).rows[0].id;
     expect(await service.search(other, 'refund after 10 days', 3)).toEqual([]);

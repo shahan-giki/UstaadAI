@@ -30,6 +30,29 @@ export class PolicyRepository {
     return r.rows[0];
   }
 
+  async all(): Promise<PolicyRow[]> {
+    const r = await this.db.query<PolicyRow>('SELECT * FROM policies ORDER BY created_at');
+    return r.rows;
+  }
+
+  async replaceChunks(policyId: string, businessId: string, chunks: { content: string; embedding: number[] }[]) {
+    await this.db.query('DELETE FROM policy_chunks WHERE policy_id = $1', [policyId]);
+    await this.addChunks(policyId, businessId, chunks);
+  }
+
+  async meta(key: string): Promise<string | null> {
+    const r = await this.db.query<{ value: string }>('SELECT value FROM app_meta WHERE key = $1', [key]);
+    return r.rows[0]?.value ?? null;
+  }
+
+  async setMeta(key: string, value: string): Promise<void> {
+    await this.db.query(
+      `INSERT INTO app_meta (key, value) VALUES ($1, $2)
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+      [key, value],
+    );
+  }
+
   async addChunks(policyId: string, businessId: string, chunks: { content: string; embedding: number[] }[]) {
     for (const [i, c] of chunks.entries()) {
       await this.db.query(`INSERT INTO policy_chunks (policy_id, business_id, chunk_index, content, embedding) VALUES ($1,$2,$3,$4,$5::vector)`, [

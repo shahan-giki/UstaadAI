@@ -13,7 +13,8 @@ async function main() {
   if (config.RUN_MIGRATIONS) await runMigrations(db);
 
   const container = buildContainer(config, db);
-  if (config.SEED_ON_START) await container.seed();
+  const justSeeded = config.SEED_ON_START ? await container.seed() : false;
+  await container.ensureEmbeddings(justSeeded);
 
   const app = createApp({ config, db, routers: container.routers });
   const server = app.listen(config.PORT, () =>

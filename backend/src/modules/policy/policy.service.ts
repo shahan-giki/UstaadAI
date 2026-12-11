@@ -21,7 +21,7 @@ export class PolicyService {
     if (clean.length < 20) throw badRequest('Policy text is too short');
     if (clean.length > MAX_POLICY_CHARS) throw badRequest('Policy text is too long (max ~60,000 characters)');
     const policy = await this.repo.create({ businessId, title, source: 'typed', rawText: clean, isSample });
-    const chunk_count = await this.ingest(policy.id, businessId, clean);
+    const chunk_count = await this.ingest(policy.id, businessId, clean, false);
     return { ...policy, chunk_count };
   }
 
@@ -32,15 +32,16 @@ export class PolicyService {
     const key = `policies/${businessId}/${randomUUID()}.${ext}`;
     await this.storage.put(key, file.buffer, file.mimetype || 'application/octet-stream');
     const policy = await this.repo.create({ businessId, title, source: 'upload', s3Key: key, rawText: text.slice(0, MAX_POLICY_CHARS), isSample: false });
-    const chunk_count = await this.ingest(policy.id, businessId, policy.raw_text);
+    const chunk_count = await this.ingest(policy.id, businessId, policy.raw_text, false);
     return { ...policy, chunk_count };
   }
 
-  private async ingest(policyId: string, businessId: string, text: string): Promise<number> {
+  private async ingest(policyId: string, businessId: string, text: string, replace: boolean): Promise<number> {
     const pieces = chunkPolicy(text);
     const embedded = [];
     for (const content of pieces) embedded.push({ content, embedding: await this.llm.embed(content) });
-    await this.repo.addChunks(policyId, businessId, embedded);
+    if (replace) await this.repo.replaceChunks(policyId, businessId, embedded);
+    else await this.repo.addChunks(policyId, businessId, embedded);
     logger.info('Policy ingested', { policyId, chunks: pieces.length });
     return pieces.length;
   }
@@ -51,6 +52,14 @@ export class PolicyService {
 
   async delete(businessId: string, id: string) {
     if (!(await this.repo.delete(businessId, id))) throw notFound('Policy');
+  }
+
+  /** Replace every policy's vectors with the current adapter. One-time cost when switching mock ↔ Bedrock. */
+  async reembedAll(): Promise<number> {
+    const policies = await this.repo.all();
+    for (const policy of policies) await this.ingest(policy.id, policy.business_id, policy.raw_text, true);
+    logger.info('Policies re-embedded', { count: policies.length, adapter: this.llm.name });
+    return policies.length;
   }
 
   /** RAG retrieval: embed the query and return the k nearest policy chunks for this business. */

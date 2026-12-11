@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import type { Config } from './config';
+import { logger } from './shared/logger';
 import type { Db } from './shared/db';
 import { EventBus } from './shared/eventBus';
 import { UserRepository } from './modules/auth/user.repository';
@@ -112,5 +113,21 @@ export function buildContainer(config: Config, db: Db) {
         addPolicy: (businessId, title, text, isSample) => policies.addTyped(businessId, title, text, isSample),
         addApprovedScenario: (businessId, ownerId, s) => scenarios.addApproved(businessId, ownerId, GeneratedScenarioSchema.parse(s)),
       }),
+    /**
+     * Mock vectors and Titan vectors are not interchangeable.
+     * After a fresh seed the current adapter already embedded the policy, so this is a no-op.
+     * After switching AI_PROVIDER, the next boot re-embeds every policy once.
+     */
+    ensureEmbeddings: async (justSeeded: boolean) => {
+      const fingerprint = llm.name === 'bedrock' ? `bedrock:${config.BEDROCK_EMBED_MODEL_ID}` : 'mock';
+      const stored = await policyRepo.meta('embedding_fingerprint');
+      if (justSeeded || stored === fingerprint) {
+        if (stored !== fingerprint) await policyRepo.setMeta('embedding_fingerprint', fingerprint);
+        return;
+      }
+      logger.info('Embedding adapter changed; re-embedding policies', { from: stored, to: fingerprint });
+      await policies.reembedAll();
+      await policyRepo.setMeta('embedding_fingerprint', fingerprint);
+    },
   };
 }

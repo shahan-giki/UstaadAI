@@ -56,7 +56,18 @@ Open http://localhost:5173.
 
 The login screen also has one-tap buttons for the owner and for Bilal.
 
-`AI_PROVIDER=mock` returns fixed, policy-grounded replies so the UI can be demoed without Bedrock. Set `AI_PROVIDER=bedrock` and a `BEDROCK_MODEL_ID` only when AWS credentials work.
+`AI_PROVIDER=mock` returns fixed, policy-grounded replies so the UI can be demoed without Bedrock.
+
+### Bedrock on this laptop
+
+Voice stays in the browser. Files stay on disk. The only AWS calls are Bedrock chat and Titan embeddings.
+
+1. `aws sts get-caller-identity` must succeed (run `aws configure` or `aws login` first).
+2. In Bedrock, region `us-east-1`, enable one chat model and `amazon.titan-embed-text-v2:0`.
+3. `aws bedrock list-inference-profiles --region us-east-1` and put a `us.` profile id in `BEDROCK_MODEL_ID`. Leave `BEDROCK_FAST_MODEL_ID` empty.
+4. Set `AI_PROVIDER=bedrock` and `VOICE_PROVIDER=browser`, then restart the API.
+
+The first boot after that switch re-embeds the shop policy with Titan. Mock vectors and Titan vectors are not interchangeable. Later boots skip the re-embed. Generation, each chat turn, and the score are the Bedrock calls. The microphone never leaves the browser.
 
 ## Run with Docker
 

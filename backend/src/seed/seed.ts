@@ -14,10 +14,11 @@ export interface SeedDeps {
 }
 
 /** Idempotent: does nothing if the sample business already exists. Every row is is_sample = true. */
-export async function seedSampleData(d: SeedDeps): Promise<void> {
+/** Returns true when this call inserted the sample shop. False means it was already there. */
+export async function seedSampleData(d: SeedDeps): Promise<boolean> {
   if (await d.businesses.findByName(SAMPLE_BUSINESS.name)) {
     logger.debug('Sample data already present');
-    return;
+    return false;
   }
   logger.info('Seeding sample data (made up)');
   const biz = await d.businesses.create({ ...SAMPLE_BUSINESS, isSample: true });
@@ -46,4 +47,5 @@ export async function seedSampleData(d: SeedDeps): Promise<void> {
   await d.addPolicy(biz.id, SAMPLE_POLICY_TITLE, SAMPLE_POLICY_TEXT, true);
   if (d.addApprovedScenario) for (const s of SAMPLE_SCENARIOS) await d.addApprovedScenario(biz.id, owner.id, s);
   logger.info('Sample data seeded', { business: biz.name });
+  return true;
 }
