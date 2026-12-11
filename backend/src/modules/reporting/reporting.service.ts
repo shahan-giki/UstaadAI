@@ -1,4 +1,5 @@
 import { notFound } from '../../shared/errors';
+import type { FileStorage } from '../../shared/storage';
 import type { AppEvents } from '../../shared/eventBus';
 import { logger } from '../../shared/logger';
 import type { UserRepository } from '../auth/user.repository';
@@ -12,7 +13,13 @@ export class ReportingService {
   constructor(
     private repo: ReportingRepository,
     private users: UserRepository,
+    private storage: FileStorage,
   ) {}
+
+  private async withPhoto<T extends { photo_key: string | null }>(row: T) {
+    const { photo_key, ...rest } = row;
+    return { ...rest, photo_url: photo_key ? await this.storage.url(photo_key) : null };
+  }
 
   /** Observer: runs on 'session.evaluated'. Records the AI *suggestion* only. */
   async onSessionEvaluated(e: AppEvents['session.evaluated']) {
@@ -26,8 +33,9 @@ export class ReportingService {
     }
   }
 
-  employeeSummaries(businessId: string) {
-    return this.repo.employeeSummaries(businessId);
+  async employeeSummaries(businessId: string) {
+    const rows = await this.repo.employeeSummaries(businessId);
+    return Promise.all(rows.map((row) => this.withPhoto(row)));
   }
 
   async employeeProgress(businessId: string, employeeId: string) {
@@ -38,7 +46,13 @@ export class ReportingService {
       this.repo.criterionAverages(businessId, employeeId),
       this.repo.topicAverages(businessId, employeeId),
     ]);
-    return { employee, sessions, weakestCriteria: criteria.slice(0, 3), topics };
+    const shown = await Promise.all(
+      sessions.map(async (s) => {
+        const { video_key, ...rest } = s;
+        return { ...rest, video_url: video_key ? await this.storage.url(video_key) : null };
+      }),
+    );
+    return { employee: await this.withPhoto(employee), sessions: shown, weakestCriteria: criteria.slice(0, 3), topics };
   }
 
   async overview(businessId: string) {

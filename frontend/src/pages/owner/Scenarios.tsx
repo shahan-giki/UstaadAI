@@ -88,7 +88,7 @@ export default function Scenarios() {
           {filter === 'pending_approval' ? tt('emptyPendingHint') : null}
         </EmptyState>
       )}
-      <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {shown.map((s) => (
           <ScenarioCard key={s.id} s={s} />
         ))}

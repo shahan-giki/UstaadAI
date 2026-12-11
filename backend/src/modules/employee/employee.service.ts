@@ -10,7 +10,7 @@ export class EmployeeService {
     return this.users.listEmployees(businessId);
   }
 
-  async create(businessId: string, input: { name: string; email: string; password: string; jobTitle?: string; preferredLanguage: Language }) {
+  async create(businessId: string, input: { name: string; email: string; password: string; jobTitle?: string; preferredLanguage: Language; phone?: string | null }) {
     if (await this.users.findByEmail(input.email)) throw conflict('That email is already used');
     return this.users.create({
       businessId,
@@ -20,6 +20,7 @@ export class EmployeeService {
       role: 'employee',
       preferredLanguage: input.preferredLanguage,
       jobTitle: input.jobTitle,
+      phone: input.phone,
       isSample: false,
     });
   }

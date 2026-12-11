@@ -14,6 +14,7 @@ export interface SessionRow {
   input_mode: InputMode;
   language: Language;
   status: 'active' | 'completed' | 'evaluated';
+  video_key: string | null;
   started_at: string;
   ended_at: string | null;
 }
@@ -73,5 +74,9 @@ export class TrainingRepository {
 
   async setInputMode(id: string, inputMode: InputMode): Promise<void> {
     await this.db.query('UPDATE training_sessions SET input_mode = $2 WHERE id = $1', [id, inputMode]);
+  }
+
+  async setVideoKey(id: string, key: string): Promise<void> {
+    await this.db.query('UPDATE training_sessions SET video_key = $2 WHERE id = $1', [id, key]);
   }
 }

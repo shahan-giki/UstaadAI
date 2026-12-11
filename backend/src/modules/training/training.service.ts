@@ -1,4 +1,6 @@
 import { badRequest, notFound } from '../../shared/errors';
+import type { FileStorage } from '../../shared/storage';
+import { storeClip } from '../media/store';
 import type { Language, UserRepository } from '../auth/user.repository';
 import type { BusinessRepository } from '../business/business.repository';
 import type { EvaluationService } from '../evaluation/evaluation.service';
@@ -21,11 +23,17 @@ export class TrainingService {
     private evaluations: EvaluationService,
     private workflows: Record<SessionMode, TrainingWorkflow>,
     private speech: SpeechOutput,
+    private storage: FileStorage | null,
   ) {}
 
   /** Employees only ever see approved scenarios. */
   listApproved(businessId: string) {
     return this.scenarios.list(businessId, 'approved');
+  }
+
+  /** Same list, one row per title, with this person's score and video flag. */
+  listForPractice(businessId: string, employeeId: string) {
+    return this.scenarios.listForPractice(businessId, employeeId);
   }
 
   private async load(employeeId: string, sessionId: string) {
@@ -61,7 +69,16 @@ export class TrainingService {
 
   async state(employeeId: string, sessionId: string) {
     const { session, scenario } = await this.load(employeeId, sessionId);
-    return { session, scenario, messages: await this.repo.messages(session.id), evaluation: await this.evaluations.get(session.id) };
+    const video_url = session.video_key && this.storage ? await this.storage.url(session.video_key) : null;
+    return { session: { ...session, video_url }, scenario, messages: await this.repo.messages(session.id), evaluation: await this.evaluations.get(session.id) };
+  }
+
+  async attachVideo(employeeId: string, sessionId: string, file: { buffer: Buffer; mimetype: string; size: number }) {
+    const { session, business } = await this.load(employeeId, sessionId);
+    if (!this.storage) throw badRequest('Video storage is not configured');
+    const key = await storeClip(this.storage, `practice/${business.id}/${session.id}`, file);
+    await this.repo.setVideoKey(session.id, key);
+    return { videoUrl: await this.storage.url(key) };
   }
 
   async turn(employeeId: string, sessionId: string, text: string, opts: { transcriptRaw?: string | null; voice?: boolean } = {}) {

@@ -47,6 +47,34 @@ export class ScenarioRepository {
     return r.rows[0];
   }
 
+  /** Approved scenarios for one employee, one row per title, with their best score. */
+  async listForPractice(businessId: string, employeeId: string): Promise<(ScenarioRow & { best_score: number | null; video_completed: boolean })[]> {
+    const r = await this.db.query<ScenarioRow & { best_score: number | null; video_completed: boolean }>(
+      `SELECT * FROM (
+         SELECT DISTINCT ON (lower(btrim(s.title))) s.*,
+                stats.best_score,
+                COALESCE(stats.video_completed, false) AS video_completed
+           FROM scenarios s
+           LEFT JOIN LATERAL (
+             SELECT MAX(ev.overall_score)::int AS best_score,
+                    BOOL_OR(ts.input_mode = 'video' AND ts.video_key IS NOT NULL) AS video_completed
+               FROM training_sessions ts
+               LEFT JOIN evaluations ev ON ev.session_id = ts.id
+              WHERE ts.scenario_id = s.id AND ts.employee_id = $2
+           ) stats ON true
+          WHERE s.business_id = $1 AND s.status = 'approved'
+          ORDER BY lower(btrim(s.title)), s.created_at DESC
+       ) deduped
+       ORDER BY created_at DESC`,
+      [businessId, employeeId],
+    );
+    return r.rows.map((row) => ({
+      ...row,
+      best_score: row.best_score == null ? null : Number(row.best_score),
+      video_completed: row.video_completed === true,
+    }));
+  }
+
   async list(businessId: string, status?: ScenarioStatus): Promise<ScenarioRow[]> {
     const r = await this.db.query<ScenarioRow>(
       `SELECT * FROM scenarios WHERE business_id = $1 AND ($2::text IS NULL OR status = $2)

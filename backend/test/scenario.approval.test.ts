@@ -41,7 +41,7 @@ beforeAll(async () => {
   await policies.addTyped(businessId, 'Shop rules', SAMPLE_POLICY_TEXT, true);
   const scenarioRepo = new ScenarioRepository(db);
   scenarios = new ScenarioService(scenarioRepo, policies, businesses, new MockProvider());
-  practice = new TrainingService(null!, scenarioRepo, null!, null!, null!, null!, { speak: async () => null });
+  practice = new TrainingService(null!, scenarioRepo, null!, null!, null!, null!, { speak: async () => null }, null);
 });
 
 afterAll(async () => {

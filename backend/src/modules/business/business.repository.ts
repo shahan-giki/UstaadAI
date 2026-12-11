@@ -1,12 +1,14 @@
 import type { Db } from '../../shared/db';
 
-export type Industry = 'retail_clothing' | 'restaurant' | 'pharmacy' | 'general';
+export const INDUSTRIES = ['retail_clothing', 'electronics', 'restaurant', 'pharmacy', 'salon', 'general'] as const;
+export type Industry = (typeof INDUSTRIES)[number];
 
 export interface BusinessRow {
   id: string;
   name: string;
   industry: Industry;
   city: string | null;
+  logo_key: string | null;
   is_sample: boolean;
   created_at: string;
 }
@@ -34,6 +36,11 @@ export class BusinessRepository {
       `UPDATE businesses SET name = COALESCE($2, name), industry = COALESCE($3, industry), city = COALESCE($4, city) WHERE id = $1 RETURNING *`,
       [id, patch.name ?? null, patch.industry ?? null, patch.city ?? null],
     );
+    return r.rows[0];
+  }
+
+  async setLogo(id: string, key: string): Promise<BusinessRow> {
+    const r = await this.db.query<BusinessRow>('UPDATE businesses SET logo_key = $2 WHERE id = $1 RETURNING *', [id, key]);
     return r.rows[0];
   }
 }

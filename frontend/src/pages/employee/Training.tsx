@@ -5,6 +5,7 @@ import { api } from '../../api/endpoints';
 import type { ChatMessage, SessionStart, TurnResult } from '../../api/types';
 import { useAppConfig } from '../../auth';
 import { isUrduScript, t } from '../../i18n/strings';
+import { PersonaFace } from '../../components/Avatar';
 import { HelpButton } from '../../components/HelpChat';
 import { MicButton } from '../../components/MicButton';
 import { VideoStage } from '../../components/VideoStage';
@@ -75,6 +76,15 @@ export default function Training() {
     onSuccess: (r, v) => onTurn(r, v.voice),
     onError: rollback,
   });
+  const sendVideo = useMutation({
+    mutationFn: async (clip: { blob: Blob; text: string }) => {
+      await api.attachVideo(id, clip.blob);
+      return api.sendTurn(id, clip.text, true);
+    },
+    onMutate: (clip) => optimistic(clip.text),
+    onSuccess: (r) => onTurn(r, true),
+    onError: rollback,
+  });
   const sendAudio = useMutation({
     mutationFn: (blob: Blob) => api.sendAudio(id, blob),
     onMutate: () => optimistic('🎙 …'),
@@ -91,7 +101,7 @@ export default function Training() {
     },
     onError: (e) => toast((e as Error).message, 'error'),
   });
-  const busy = sendText.isPending || sendAudio.isPending;
+  const busy = sendText.isPending || sendAudio.isPending || sendVideo.isPending;
   const employeeTurns = messages.filter((m) => m.role === 'employee' && !m.id.startsWith('tmp-')).length;
 
   if (!session || !scenario) {
@@ -106,14 +116,14 @@ export default function Training() {
   };
 
   return (
-    <div className="mx-auto flex h-dvh max-w-[480px] flex-col bg-cotton">
+    <div className="mx-auto flex h-dvh w-full max-w-5xl flex-col bg-cotton">
       {/* Header: who you're talking to */}
       <header className="bg-[#1c1917] text-[#f3efe6]">
         <div className="flex items-center gap-2 px-2 py-2">
           <Link to="/app" onClick={stopSpeaking} aria-label={t('back', uiLang)} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M15 5l-7 7 7 7" /></svg>
           </Link>
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f3efe6] text-[18px] font-bold text-[#1c1917]">{scenario.persona.name[0]}</div>
+          <PersonaFace name={scenario.persona.name} className="h-10 w-10" />
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold leading-tight">{scenario.persona.name}</p>
             <p className="truncate text-[13px] text-white/75">
@@ -151,7 +161,13 @@ export default function Training() {
           stopLabel={t('stopRecording', uiLang)}
           cameraLabel={t('yourCamera', uiLang)}
           customerLabel={t('customerVideo', uiLang)}
-          onSpoken={(text) => (setVoiceOn(true), sendText.mutate({ text, voice: true }))}
+          fallbackLabel={t('videoFallback', uiLang)}
+          sendLabel={t('useThisTake', uiLang)}
+          againLabel={t('recordAgain', uiLang)}
+          onSubmit={(clip) => {
+            setVoiceOn(true);
+            sendVideo.mutate(clip);
+          }}
           onListen={() => {
             const last = [...messages].reverse().find((m) => m.role === 'ai');
             if (last) speakReply({ displayText: last.display_text, speakText: last.speak_text, lang: voiceLang });

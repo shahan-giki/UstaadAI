@@ -1,11 +1,40 @@
 import type { Db } from '../../shared/db';
 
+export interface StaffSummaryRow {
+  id: string;
+  name: string;
+  email: string;
+  job_title: string | null;
+  preferred_language: string;
+  readiness_status: string;
+  is_sample: boolean;
+  photo_key: string | null;
+  sessions_total: number;
+  sessions_evaluated: number;
+  avg_score: number | null;
+  last_score: number | null;
+}
+
+export interface SessionHistoryRow {
+  id: string;
+  mode: string;
+  input_mode: string;
+  status: string;
+  started_at: string;
+  video_key: string | null;
+  scenario_title: string;
+  scenario_type: string;
+  overall_score: number | null;
+  policy_violations: { what: string; policy_quote: string }[] | null;
+  readiness_suggestion: string | null;
+}
+
 export class ReportingRepository {
   constructor(private db: Db) {}
 
-  async employeeSummaries(businessId: string) {
-    const r = await this.db.query(
-      `SELECT u.id, u.name, u.email, u.job_title, u.preferred_language, u.readiness_status, u.is_sample,
+  async employeeSummaries(businessId: string): Promise<StaffSummaryRow[]> {
+    const r = await this.db.query<StaffSummaryRow>(
+      `SELECT u.id, u.name, u.email, u.job_title, u.preferred_language, u.readiness_status, u.is_sample, u.photo_key,
               COUNT(ts.id)::int AS sessions_total,
               COUNT(ev.id)::int AS sessions_evaluated,
               ROUND(AVG(ev.overall_score))::int AS avg_score,
@@ -22,9 +51,9 @@ export class ReportingRepository {
     return r.rows;
   }
 
-  async sessionsForEmployee(employeeId: string) {
-    const r = await this.db.query(
-      `SELECT ts.id, ts.mode, ts.input_mode, ts.status, ts.started_at, sc.title AS scenario_title, sc.type AS scenario_type,
+  async sessionsForEmployee(employeeId: string): Promise<SessionHistoryRow[]> {
+    const r = await this.db.query<SessionHistoryRow>(
+      `SELECT ts.id, ts.mode, ts.input_mode, ts.status, ts.started_at, ts.video_key, sc.title AS scenario_title, sc.type AS scenario_type,
               ev.overall_score, ev.policy_violations, ev.readiness_suggestion
          FROM training_sessions ts
          JOIN scenarios sc ON sc.id = ts.scenario_id

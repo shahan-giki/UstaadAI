@@ -12,13 +12,18 @@ export interface User {
   job_title: string | null;
   readiness_status: Readiness;
   is_sample: boolean;
+  photo_url: string | null;
+  phone: string | null;
 }
+
+export type Industry = 'retail_clothing' | 'electronics' | 'restaurant' | 'pharmacy' | 'salon' | 'general';
 
 export interface Business {
   id: string;
   name: string;
-  industry: 'retail_clothing' | 'restaurant' | 'pharmacy' | 'general';
+  industry: Industry;
   city: string | null;
+  logo_url: string | null;
   is_sample: boolean;
 }
 
@@ -54,6 +59,8 @@ export interface Scenario {
   is_sample: boolean;
   approved_at: string | null;
   created_at: string;
+  best_score?: number | null;
+  video_completed?: boolean;
 }
 
 export interface ScenarioType {
@@ -78,6 +85,7 @@ export interface TrainingSession {
   input_mode: 'text' | 'voice' | 'video';
   language: Language;
   status: 'active' | 'completed' | 'evaluated';
+  video_url?: string | null;
 }
 
 export interface SessionStart {
@@ -137,6 +145,7 @@ export interface EmployeeSummary {
   preferred_language: Language;
   readiness_status: Readiness;
   is_sample: boolean;
+  photo_url: string | null;
   sessions_total: number;
   sessions_evaluated: number;
   avg_score: number | null;
@@ -156,6 +165,7 @@ export interface EmployeeProgress {
     overall_score: number | null;
     policy_violations: { what: string; policy_quote: string }[] | null;
     readiness_suggestion: string | null;
+    video_url: string | null;
   }[];
   weakestCriteria: { criterion: string; pct: number; n: number }[];
   topics: { topic: string; avg_score: number; n: number }[];

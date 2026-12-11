@@ -39,6 +39,7 @@ import { VoiceService } from './modules/voice/voice.service';
 import { voiceRoutes } from './modules/voice/voice.routes';
 import { HelpService } from './modules/help/help.service';
 import { helpRoutes } from './modules/help/help.routes';
+import { OnboardingService } from './modules/auth/onboarding.service';
 
 /**
  * Composition root: the only place that knows concrete classes.
@@ -66,8 +67,9 @@ export function buildContainer(config: Config, db: Db) {
   // Services
   const authService = new AuthService(users);
   const employeeService = new EmployeeService(users);
-  const reporting = new ReportingService(reportingRepo, users);
+  const reporting = new ReportingService(reportingRepo, users, storage);
   const policies = new PolicyService(policyRepo, llm, storage);
+  const onboarding = new OnboardingService(businesses, users, employeeService, policies, storage);
   const scenarios = new ScenarioService(scenarioRepo, policies, businesses, llm);
   const evaluations = new EvaluationService(evaluationRepo, trainingRepo, scenarioRepo, businesses, users, policies, llm, events);
   const workflowDeps = { repo: trainingRepo, policies, llm, events };
@@ -83,7 +85,7 @@ export function buildContainer(config: Config, db: Db) {
       : null;
   const speech: SpeechOutput = voice ?? { speak: async () => null };
   const stt: AudioTurnHandler | null = voice;
-  const training = new TrainingService(trainingRepo, scenarioRepo, businesses, users, evaluations, workflows, speech);
+  const training = new TrainingService(trainingRepo, scenarioRepo, businesses, users, evaluations, workflows, speech, storage);
   const help = new HelpService(policies, llm);
 
   // Observer wiring: finish → session.completed → evaluation → session.evaluated → reporting
@@ -101,14 +103,29 @@ export function buildContainer(config: Config, db: Db) {
     const buf = await storage.read(key).catch(() => {
       throw notFound('File');
     });
-    res.type(key.endsWith('.mp3') ? 'audio/mpeg' : key.endsWith('.pdf') ? 'application/pdf' : 'text/plain').send(buf);
+    const type = key.endsWith('.mp3')
+      ? 'audio/mpeg'
+      : key.endsWith('.webm')
+        ? 'video/webm'
+        : key.endsWith('.mp4')
+          ? 'video/mp4'
+          : key.endsWith('.png')
+            ? 'image/png'
+            : key.endsWith('.jpg') || key.endsWith('.jpeg')
+              ? 'image/jpeg'
+              : key.endsWith('.webp')
+                ? 'image/webp'
+                : key.endsWith('.pdf')
+                  ? 'application/pdf'
+                  : 'application/octet-stream';
+    res.type(type).send(buf);
   });
 
   return {
     events,
     llm,
     policies,
-    routers: [publicRouter, authRoutes(authService, users), businessRoutes(businesses), policyRoutes(policies), scenarioRoutes(scenarios), trainingRoutes(training, stt), voiceRoutes(voice), helpRoutes(help, users, businesses), employeeRoutes(employeeService, reporting), reportingRoutes(reporting)],
+    routers: [publicRouter, authRoutes(authService, users, onboarding, storage), businessRoutes(businesses, onboarding, storage), policyRoutes(policies), scenarioRoutes(scenarios), trainingRoutes(training, stt), voiceRoutes(voice), helpRoutes(help, users, businesses), employeeRoutes(employeeService, reporting, users, onboarding), reportingRoutes(reporting)],
     seed: () =>
       seedSampleData({
         businesses,

@@ -3,8 +3,9 @@ import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import type { EmployeeSummary, Language } from '../../api/types';
+import { Avatar } from '../../components/Avatar';
 import { ConfirmReadiness, ReadinessBadge, topicLabel } from '../../components/Readiness';
-import { Button, EmptyState, ErrorNote, SampleDataBadge, Spinner, useToast } from '../../components/ui';
+import { Button, EmptyState, ErrorNote, Spinner, useToast } from '../../components/ui';
 import { Bar } from './Dashboard';
 import { jobLabel, shortLabel } from '../../i18n/present';
 import { useT, useUiLang } from '../../prefs';
@@ -30,7 +31,7 @@ function EmployeeList() {
       {list.isLoading && <Spinner />}
       <ErrorNote error={list.error} />
       {list.data?.employees.length === 0 && <EmptyState title={tt('noStaff')}>{tt('noStaffHint')}</EmptyState>}
-      <ul className="space-y-3">
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {list.data?.employees.map((e) => (
           <EmployeeRow key={e.id} e={e} />
         ))}
@@ -43,12 +44,15 @@ function EmployeeRow({ e }: { e: EmployeeSummary }) {
   const tt = useT();
   const lang = useUiLang();
   return (
-    <li className="space-y-3 rounded-2xl border border-line bg-surface p-4">
+    <li className="flex h-full flex-col space-y-3 rounded-lg border border-line bg-surface p-6">
       <Link to={`/owner/employees/${e.id}`} className="block">
         <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="font-semibold">{shortLabel(e.name)}</p>
-            <p className="text-[14px] text-muted">{jobLabel(e.job_title, tt('navStaff'), lang)}</p>
+          <div className="flex min-w-0 items-center gap-3">
+            <Avatar name={e.name} src={e.photo_url} />
+            <div className="min-w-0">
+              <p className="font-semibold">{shortLabel(e.name)}</p>
+              <p className="text-[14px] text-muted">{jobLabel(e.job_title, tt('navStaff'), lang)}</p>
+            </div>
           </div>
           <span className="text-right">
             <span className="block text-[24px] font-bold leading-none tabular-nums text-indigo">{e.avg_score ?? '—'}</span>
@@ -58,7 +62,6 @@ function EmployeeRow({ e }: { e: EmployeeSummary }) {
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <ReadinessBadge status={e.readiness_status} />
           <span className="text-[13px] text-muted">{tt('sessionsScored', { n: e.sessions_evaluated })}</span>
-          {e.is_sample && <SampleDataBadge />}
         </div>
       </Link>
       {e.readiness_status === 'suggested_ready' && <ConfirmReadiness employeeId={e.id} name={e.name} status={e.readiness_status} />}
@@ -78,14 +81,16 @@ function EmployeeDetail({ id }: { id: string }) {
       <Link to="/owner/employees" className="inline-flex min-h-11 items-center font-semibold text-indigo">
         ← {tt('allStaffLink')}
       </Link>
-      <section className="space-y-3 rounded-2xl border border-line bg-surface p-4">
-        <div>
-          <h1 className="text-[22px] font-bold">{shortLabel(employee.name)}</h1>
-          <p className="text-muted">{jobLabel(employee.job_title, tt('navStaff'), lang)}</p>
+      <section className="space-y-3 rounded-lg border border-line bg-surface p-6">
+        <div className="flex items-center gap-3">
+          <Avatar name={employee.name} src={employee.photo_url} className="h-16 w-16" />
+          <div>
+            <h1 className="text-[22px] font-bold">{shortLabel(employee.name)}</h1>
+            <p className="text-muted">{jobLabel(employee.job_title, tt('navStaff'), lang)}</p>
+          </div>
         </div>
         <div className="flex flex-wrap gap-2">
           <ReadinessBadge status={employee.readiness_status} />
-          {employee.is_sample && <SampleDataBadge />}
         </div>
         <p className="text-[14px] text-muted">{tt('aiAdvice')}</p>
         <ConfirmReadiness employeeId={employee.id} name={employee.name} status={employee.readiness_status} />
@@ -117,9 +122,11 @@ function EmployeeDetail({ id }: { id: string }) {
                   <p className="text-[13px] text-muted">
                     {s.mode === 'english_practice' ? tt('englishMode') : tt('urduRole')} · {s.input_mode} · {new Date(s.started_at).toLocaleString()}
                   </p>
+                  {s.input_mode === 'video' && <span className="mt-1 inline-flex rounded-full border border-ink px-2 py-0.5 text-[12px] font-semibold">{tt('watchVideo')}</span>}
                 </div>
                 <span className="text-[20px] font-bold tabular-nums text-indigo">{s.overall_score ?? (s.status === 'active' ? '…' : '—')}</span>
               </div>
+              {s.video_url && <video src={s.video_url} controls className="mt-3 w-full rounded-lg bg-black" />}
               {s.policy_violations?.map((v, i) => (
                 <p key={i} className="mt-1 text-[14px] text-lal">
                   ✗ {v.what}

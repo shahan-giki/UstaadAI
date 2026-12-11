@@ -15,12 +15,14 @@ export interface UserRow {
   job_title: string | null;
   readiness_status: Readiness;
   is_sample: boolean;
+  photo_key: string | null;
+  phone: string | null;
   created_at: string;
 }
 
 export type PublicUser = Omit<UserRow, 'password_hash'>;
 
-const PUBLIC_COLS = 'id, business_id, name, email, role, preferred_language, job_title, readiness_status, is_sample, created_at';
+const PUBLIC_COLS = 'id, business_id, name, email, role, preferred_language, job_title, readiness_status, is_sample, photo_key, phone, created_at';
 
 export class UserRepository {
   constructor(private db: Db) {}
@@ -45,11 +47,11 @@ export class UserRepository {
     return r.rows;
   }
 
-  async create(u: { businessId: string; name: string; email: string; passwordHash: string; role: Role; preferredLanguage: Language; jobTitle?: string | null; isSample: boolean }): Promise<PublicUser> {
+  async create(u: { businessId: string; name: string; email: string; passwordHash: string; role: Role; preferredLanguage: Language; jobTitle?: string | null; isSample: boolean; phone?: string | null }): Promise<PublicUser> {
     const r = await this.db.query<PublicUser>(
-      `INSERT INTO users (business_id, name, email, password_hash, role, preferred_language, job_title, is_sample)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING ${PUBLIC_COLS}`,
-      [u.businessId, u.name, u.email, u.passwordHash, u.role, u.preferredLanguage, u.jobTitle ?? null, u.isSample],
+      `INSERT INTO users (business_id, name, email, password_hash, role, preferred_language, job_title, is_sample, phone)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING ${PUBLIC_COLS}`,
+      [u.businessId, u.name, u.email, u.passwordHash, u.role, u.preferredLanguage, u.jobTitle ?? null, u.isSample, u.phone ?? null],
     );
     return r.rows[0];
   }
@@ -60,5 +62,9 @@ export class UserRepository {
 
   async setLanguage(id: string, lang: Language): Promise<void> {
     await this.db.query('UPDATE users SET preferred_language = $2 WHERE id = $1', [id, lang]);
+  }
+
+  async setPhoto(id: string, key: string): Promise<void> {
+    await this.db.query('UPDATE users SET photo_key = $2 WHERE id = $1', [id, key]);
   }
 }

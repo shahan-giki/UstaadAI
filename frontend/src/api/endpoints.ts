@@ -4,6 +4,7 @@ import type {
   Business,
   EmployeeProgress,
   EmployeeSummary,
+  Industry,
   Language,
   Overview,
   Policy,
@@ -21,12 +22,24 @@ export const api = {
 
   // auth
   login: (email: string, password: string) => http.post<{ user: User }>('/auth/login', { email, password }),
+  register: (body: FormData) => http.post<{ user: User; staff: User[] }>('/auth/register', body),
+  uploadMyPhoto: (file: File) => {
+    const fd = new FormData();
+    fd.append('photo', file);
+    return http.post<{ user: User }>('/auth/me/photo', fd);
+  },
   logout: () => http.post<null>('/auth/logout'),
   me: () => http.get<{ user: User }>('/auth/me'),
   setLanguage: (preferredLanguage: Language) => http.patch<{ user: User }>('/auth/me', { preferredLanguage }),
 
   // owner
   business: () => http.get<{ business: Business }>('/business'),
+  updateBusiness: (patch: { name?: string; industry?: Industry; city?: string }) => http.patch<{ business: Business }>('/business', patch),
+  uploadLogo: (file: File) => {
+    const fd = new FormData();
+    fd.append('logo', file);
+    return http.post<{ business: Business }>('/business/logo', fd);
+  },
   policies: () => http.get<{ policies: Policy[] }>('/policies'),
   addPolicy: (title: string, text: string) => http.post<{ policy: Policy }>('/policies', { title, text }),
   uploadPolicy: (file: File, title: string) => {
@@ -47,6 +60,11 @@ export const api = {
 
   employees: () => http.get<{ employees: EmployeeSummary[] }>('/employees'),
   addEmployee: (body: { name: string; email: string; password: string; jobTitle?: string; preferredLanguage: Language }) => http.post<{ employee: User }>('/employees', body),
+  uploadStaffPhoto: (id: string, file: File) => {
+    const fd = new FormData();
+    fd.append('photo', file);
+    return http.post<{ employee: User }>(`/employees/${id}/photo`, fd);
+  },
   employeeProgress: (id: string) => http.get<EmployeeProgress>(`/employees/${id}/progress`),
   confirmReadiness: (id: string, status: 'ready' | 'needs_more_training') => http.post<{ employee: User }>(`/employees/${id}/readiness`, { status }),
   overview: () => http.get<Overview>('/reports/overview'),
@@ -65,6 +83,11 @@ export const api = {
     return http.post<TurnResult>(`/training/sessions/${id}/turn`, fd);
   },
   setSessionLanguage: (id: string, language: 'ur' | 'roman_ur') => http.patch<null>(`/training/sessions/${id}/language`, { language }),
+  attachVideo: (id: string, video: Blob) => {
+    const fd = new FormData();
+    fd.append('video', video, 'practice.webm');
+    return http.post<{ videoUrl: string }>(`/training/sessions/${id}/video`, fd);
+  },
   finish: (id: string) => http.post<SessionResult>(`/training/sessions/${id}/finish`),
   result: (id: string) => http.get<SessionResult>(`/training/sessions/${id}/result`),
   tts: (text: string, lang: 'ur' | 'en') => http.post<{ audioUrl: string }>('/voice/tts', { text, lang }),

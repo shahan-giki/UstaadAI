@@ -33,7 +33,12 @@ export default function Result() {
   return (
     <div className="space-y-5">
       <ScoreHeader ev={ev} title={scenario.title} />
-      {scenario.is_sample && <SampleDataBadge />}
+      {session.video_url && (
+        <section className="space-y-2">
+          <h2 className="text-[19px] font-semibold">{tt('yourRecording')}</h2>
+          <video src={session.video_url} controls className="w-full rounded-lg bg-black" />
+        </section>
+      )}
 
       {ev.policy_violations.length > 0 && (
         <Section title={t('violations', lang)} tone="lal">

@@ -7,8 +7,14 @@ import { useMe } from '../../auth';
 import { personaLine, scenarioHeading } from '../../i18n/present';
 import { Banner } from '../../components/Banner';
 import { PracticeModePicker, type InputMode } from '../../components/PracticeMode';
-import { Button, EmptyState, ErrorNote, SampleDataBadge, Spinner, useToast } from '../../components/ui';
+import { Button, EmptyState, ErrorNote, Spinner, useToast } from '../../components/ui';
 import { useT, useUiLang } from '../../prefs';
+
+function practiceLabel(s: Scenario, tt: (key: 'videoDone' | 'bestScore' | 'notStarted', vars?: Record<string, string | number>) => string) {
+  if (s.video_completed) return tt('videoDone');
+  if (s.best_score != null) return tt('bestScore', { n: s.best_score });
+  return tt('notStarted');
+}
 
 export default function EmployeeHome() {
   const me = useMe().data!;
@@ -44,7 +50,7 @@ export default function EmployeeHome() {
           <p className="text-[13px] font-semibold text-muted">{tt('startHere')}</p>
           <h2 className="tight-urdu mt-1 text-[20px] font-semibold leading-snug">{scenarioHeading(today, lang)}</h2>
           <p className="mt-1 text-[14px] text-muted">{personaLine(today.persona, lang)}</p>
-          {today.is_sample && <SampleDataBadge className="mt-2" />}
+          <p className="mt-2 inline-flex rounded-full border border-line px-2.5 py-0.5 text-[13px] font-semibold">{practiceLabel(today, tt)}</p>
           <Button className="mt-4 w-full" onClick={() => start.mutate(today)} busy={start.isPending && start.variables?.id === today.id} disabled={start.isPending}>
             {tt('start')}
           </Button>
@@ -71,6 +77,7 @@ export default function EmployeeHome() {
                   <span>
                     <span className="block font-medium leading-snug">{scenarioHeading(s, lang)}</span>
                     <span className="block text-[14px] text-muted">{personaLine(s.persona, lang)}</span>
+                    <span className="mt-1 inline-flex rounded-full border border-line px-2 py-0.5 text-[12px] font-semibold">{practiceLabel(s, tt)}</span>
                   </span>
                   <span className="shrink-0 text-[14px] font-semibold text-ink">{tt('openLesson')}</span>
                 </button>

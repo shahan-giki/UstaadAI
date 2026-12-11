@@ -22,6 +22,7 @@ export interface AudioTurnHandler {
 }
 
 const audioUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 } });
+const videoUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024, files: 1 } });
 
 export function trainingRoutes(service: TrainingService, stt: AudioTurnHandler | null) {
   const r = Router();
@@ -30,7 +31,7 @@ export function trainingRoutes(service: TrainingService, stt: AudioTurnHandler |
   const id = (p: unknown) => z.uuid().parse(p);
 
   r.get('/training/scenarios', requireEmployee, async (req, res) => {
-    res.json({ scenarios: await service.listApproved(auth(req).businessId) });
+    res.json({ scenarios: await service.listForPractice(auth(req).businessId, auth(req).userId) });
   });
 
   r.post('/training/sessions', requireEmployee, aiLimiter, async (req, res) => {
@@ -72,6 +73,11 @@ export function trainingRoutes(service: TrainingService, stt: AudioTurnHandler |
     r.post(`${base}/:id/turn`, requireEmployee, aiLimiter, audioUpload.single('audio'), turn);
     r.post(`${base}/:id/finish`, requireEmployee, aiLimiter, finish);
   }
+
+  r.post('/training/sessions/:id/video', requireEmployee, videoUpload.single('video'), async (req, res) => {
+    if (!req.file) throw badRequest('No video was recorded');
+    res.json(await service.attachVideo(auth(req).userId, id(req.params.id), req.file));
+  });
 
   r.patch('/training/sessions/:id/language', requireEmployee, async (req, res) => {
     await service.setLanguage(auth(req).userId, id(req.params.id), LangBody.parse(req.body).language);
