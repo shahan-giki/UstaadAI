@@ -6,3 +6,5 @@ dist/
 _run.log
 .DS_Store
 infra/.state/
+__pycache__/
+*.pyc

@@ -60,7 +60,7 @@ export default function Dashboard() {
               <span>Completion</span>
               <span>{o.completion_pct}%</span>
             </div>
-            <div className="mt-1 h-2.5 rounded-full bg-cotton">
+            <div className="mt-1 h-2.5 rounded-full bg-cotton" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={o.completion_pct} aria-label="Completion">
               <div className="h-full rounded-full bg-indigo" style={{ width: `${o.completion_pct}%` }} />
             </div>
           </div>
@@ -104,7 +104,7 @@ export function Bar({ label, pct, note }: { label: string; pct: number; note?: s
           {pct}%{note ? ` · ${note}` : ''}
         </span>
       </div>
-      <div className="mt-1 h-2 rounded-full bg-cotton">
+      <div className="mt-1 h-2 rounded-full bg-cotton" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={label}>
         <div className="h-full rounded-full" style={{ width: `${pct}%`, background: color }} />
       </div>
     </li>

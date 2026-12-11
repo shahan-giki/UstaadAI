@@ -128,7 +128,7 @@ export default function Training() {
           {!isEnglish && (
             <div role="radiogroup" aria-label="Chat language" className="flex rounded-full bg-white/10 p-0.5 text-[13px]">
               {(['ur', 'roman_ur'] as const).map((l) => (
-                <button key={l} role="radio" aria-checked={lang === l} onClick={() => switchLang.mutate(l)} className={`min-h-9 rounded-full px-2.5 ${lang === l ? 'bg-white font-semibold text-indigo' : 'text-white/85'}`}>
+                <button key={l} role="radio" aria-checked={lang === l} onClick={() => switchLang.mutate(l)} className={`min-h-11 rounded-full px-2.5 ${lang === l ? 'bg-white font-semibold text-indigo' : 'text-white/85'}`}>
                   {l === 'ur' ? 'اردو' : 'Roman'}
                 </button>
               ))}
@@ -139,7 +139,7 @@ export default function Training() {
 
       {/* Situation card */}
       <div className="border-b border-line bg-white px-4 py-2">
-        <button className="flex min-h-10 w-full items-center justify-between text-[15px] font-semibold text-indigo" onClick={() => setShowSituation((s) => !s)} aria-expanded={showSituation}>
+        <button className="flex min-h-11 w-full items-center justify-between text-[15px] font-semibold text-indigo" onClick={() => setShowSituation((s) => !s)} aria-expanded={showSituation}>
           <span>
             {t('yourSituation', uiLang)}: {scenario.title}
           </span>
@@ -209,7 +209,7 @@ export default function Training() {
             )}
           </div>
         )}
-        {!done && !draft && <p className="text-center text-[12px] text-muted">{t('holdToTalk', uiLang)} 🎙</p>}
+        {!done && !draft && <p className="text-center text-[12px] text-muted">{t('holdToTalk', uiLang)}</p>}
       </footer>
     </div>
   );
@@ -226,7 +226,7 @@ function Bubble({ m, lang }: { m: ChatMessage; lang: 'ur' | 'en' }) {
         {!mine && (
           <button
             onClick={() => speakReply({ displayText: m.display_text, speakText: m.speak_text, lang })}
-            className="mt-0.5 min-h-8 text-[13px] font-semibold text-indigo"
+            className="mt-0.5 min-h-11 text-[13px] font-semibold text-indigo"
             aria-label="Play this message"
           >
             ▶ {lang === 'en' ? 'Listen' : 'Suniye'}

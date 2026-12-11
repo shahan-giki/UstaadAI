@@ -50,6 +50,20 @@ body {
   background-size: 10px 10px, 20px 10px, 20px 10px;
 }
 
+a,
+button,
+summary,
+[role='button'],
+[role='radio'],
+[role='tab'] {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
 :focus-visible {
   outline: 3px solid var(--color-haldi);
   outline-offset: 2px;

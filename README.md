@@ -1,0 +1,133 @@
+# SkillPilot
+
+AI trainer for new staff at a Pakistani shop. The owner writes the shop's own rules. SkillPilot turns them into workplace scenarios, role-plays the customer in Urdu (text or voice), and scores the reply against those rules. The owner approves every scenario before staff see it, and the owner confirms when someone is ready. The AI only suggests.
+
+All seeded records are invented. Screens that show them carry the badge **Sample data — made up**.
+
+Hackathon: AWSome Build (GIKI), track People & Teams. Demo deadline 09:00 PKT, 12 Dec 2026.
+
+## Status
+
+Phases 1–8 are in the repo and run locally with mock AI (no AWS tokens): auth, policies and RAG, scenario approval, Urdu role-play, evaluation, voice with a browser fallback, English practice, and the owner dashboard.
+
+Still open:
+
+- **AWS deploy (phase 9).** The AWS CLI is not installed here and there are no credentials, so nothing in the cloud has been created. The steps are at the bottom of this file.
+- **Demo video.** Record the script below on a phone-sized window.
+
+## Architecture
+
+```
+Browser (phone-width web app)
+        |
+        v
+CloudFront (one HTTPS domain — cookies stay first-party)
+  /*      -> S3 (Vite build, private, Origin Access Control)
+  /api/*  -> EC2 free tier (Node + Express in Docker)
+                |
+                +-- RDS PostgreSQL 16 + pgvector (private, same VPC)
+                +-- Amazon Bedrock (role-play, evaluation, Titan embeddings)
+                +-- S3 (policy files, short-lived voice clips)
+                +-- Transcribe / Polly, behind VOICE_PROVIDER
+                +-- SSM Parameter Store, CloudWatch
+```
+
+Locally there is no cloud. `AI_PROVIDER=mock` and `VOICE_PROVIDER=browser`. The database is either in-process PGlite or Postgres from Docker.
+
+## Run locally (no Docker)
+
+Needs Node 20+.
+
+```bash
+cp .env.example .env
+npm install --prefix backend
+npm install --prefix frontend
+npm --prefix backend run dev          # http://localhost:8080  (PGlite, migrations, seed)
+npm --prefix frontend run dev         # http://localhost:5173  (proxies /api)
+```
+
+Open http://localhost:5173.
+
+| Who | Email | Password |
+|---|---|---|
+| Owner (sample) | owner@sample.pk | Owner@123 |
+| Bilal, salesman | bilal@sample.pk | Staff@123 |
+| Sana, cashier | sana@sample.pk | Staff@123 |
+
+The login screen also has one-tap buttons for the owner and for Bilal.
+
+`AI_PROVIDER=mock` returns fixed, policy-grounded replies so the UI can be demoed without Bedrock. Set `AI_PROVIDER=bedrock` and a `BEDROCK_MODEL_ID` only when AWS credentials work.
+
+## Run with Docker
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+API on http://localhost:8080, Postgres (pgvector) on localhost:5432. The frontend is still `npm --prefix frontend run dev` unless you build it and point the API at the `frontend/dist` folder with `FRONTEND_DIST`.
+
+## Demo script (about 2 minutes)
+
+1. Log in as owner. Policies already shows the made-up Noor Fabrics rules. Generate scenarios. Cards appear as **Needs your approval**. Approve two. That is the human check.
+2. Log out. Log in as Bilal. Open **Customer wants refund after 10 days**. The AI customer is angry, in Urdu. Answer in Urdu and wrongly promise a cash refund.
+3. End and get feedback. Expect a mid score, the policy quote (exchange within 7 days, no cash refund), tips in Roman Urdu, and a better reply. Try again and answer correctly (exchange or store credit, no cash).
+4. English practice: answer a foreign customer in broken English. Grammar notes come back in Roman Urdu.
+5. Owner dashboard: if the AI badge says ready, tap **Confirm Ready**. The AI never sets "ready" by itself.
+
+Voice uses the browser mic unless `VOICE_PROVIDER=aws`. Amazon Transcribe has no Urdu, so the AWS path transcribes with Hindi (`hi-IN`) and the model rewrites it. Polly uses a Hindi neural voice (default `Kajal`) with Devanagari `speak_text` and Urdu `display_text`.
+
+## Design
+
+`frontend/DESIGN.md` is the locked palette, type, and checklist. Urdu uses Noto Nastaliq Urdu. UI skills live in `.cursor/skills/ui-ux-pro-max`. Engineering skills (Matt Pocock) live in `.agents/skills/`.
+
+## Tests
+
+```bash
+npm --prefix backend test
+npm --prefix backend run typecheck
+npm --prefix frontend run typecheck
+```
+
+## AWS deploy (not done yet)
+
+Do this only after `aws sts get-caller-identity` works in `us-east-1`.
+
+What would be created, and the rough cost if it is left running after the demo:
+
+- EC2 `t3.micro` or `t2.micro` for the API (free tier if the account still has it; otherwise about US$8/month)
+- RDS PostgreSQL `db.t4g.micro`, 20 GB, single-AZ, 1-day backups (free tier or credits; otherwise about US$15/month). If RDS is not free, stop and ask before creating it. Fallback: Postgres in Docker on the same EC2
+- S3 for the frontend build and for uploads (cents)
+- CloudFront (inside the always-free allowance at this size)
+- SSM Parameter Store for `DATABASE_URL` and `SESSION_SECRET` (free)
+- Bedrock tokens only while someone clicks through the demo (Haiku-class or Nova Lite for turns, a stronger model only for scenarios and scoring, Titan embeddings)
+- CloudWatch logs kept 3 days
+
+Not created, on purpose: NAT Gateway, WAF, App Runner, a custom domain, Secrets Manager. Those bill by the hour or add an account charge for no demo benefit.
+
+Before any of that, a person has to:
+
+1. Install the AWS CLI v2.
+2. Configure credentials (`aws configure`, or export a temporary access key and session token).
+3. Run `aws sts get-caller-identity` and confirm the account.
+4. In Bedrock, us-east-1, enable a small chat model and `amazon.titan-embed-text-v2:0`.
+5. Put the model id in `BEDROCK_MODEL_ID`. Check `aws bedrock list-inference-profiles` if the region wants a `us.` profile id.
+
+Region is `us-east-1`. Free path: EC2 in the same VPC as a private RDS, so no NAT Gateway. CloudFront serves the site and proxies `/api/*` to EC2 so the session cookie stays first-party.
+
+### Tear-down (do not run until the demo is over)
+
+```bash
+# Stop compute first so the hourly bill stops.
+aws ec2 stop-instances --instance-ids <ec2-id> --region us-east-1
+aws rds stop-db-instance --db-instance-identifier skillpilot --region us-east-1
+
+# Delete when the demo is finished and you do not need the data.
+aws cloudfront delete-distribution --id <distribution-id> --if-match <etag>
+aws s3 rb s3://<frontend-bucket> --force
+aws s3 rb s3://<uploads-bucket> --force
+aws rds delete-db-instance --db-instance-identifier skillpilot --skip-final-snapshot --region us-east-1
+aws ec2 terminate-instances --instance-ids <ec2-id> --region us-east-1
+```
+
+Replace the ids with the ones from the deploy. Stopping is enough overnight. Deleting is for when the hackathon is over.
