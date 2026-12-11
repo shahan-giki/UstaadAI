@@ -1,0 +1,38 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: skillpilot
+      POSTGRES_PASSWORD: skillpilot
+      POSTGRES_DB: skillpilot
+    ports: ["5432:5432"]
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skillpilot"]
+      interval: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+      COOKIE_SECURE: "false"            # plain http://localhost
+      SESSION_SECRET: ${SESSION_SECRET:-local-docker-secret-change-me}
+      DATABASE_URL: postgres://skillpilot:skillpilot@db:5432/skillpilot
+      # AWS credentials for Bedrock/Polly/Transcribe when AI_PROVIDER=bedrock (mounted read-only)
+      AWS_PROFILE: ${AWS_PROFILE:-default}
+    volumes:
+      - ${HOME:-~}/.aws:/home/node/.aws:ro
+      - appfiles:/app/.data
+    ports: ["8080:8080"]
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  dbdata:
+  appfiles:
