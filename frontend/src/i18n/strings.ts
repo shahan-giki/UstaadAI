@@ -31,6 +31,20 @@ const strings = {
   yourSituation: { ur: 'صورتحال', roman_ur: 'Situation', en: 'Situation' },
   textMode: { ur: 'لکھ کر', roman_ur: 'Likh kar', en: 'Type' },
   voiceMode: { ur: 'بول کر', roman_ur: 'Bol kar', en: 'Speak' },
+  videoMode: { ur: 'ویڈیو', roman_ur: 'Video', en: 'Video' },
+  romanChoice: { ur: 'رومن اردو', roman_ur: 'Roman Urdu', en: 'Roman Urdu' },
+  urduChoice: { ur: 'اردو', roman_ur: 'اردو', en: 'اردو' },
+  helpOpen: { ur: 'مدد', roman_ur: 'Madad', en: 'Help' },
+  helpTitle: { ur: 'مدد', roman_ur: 'Madad', en: 'Help' },
+  helpHint: { ur: 'تیار صرف مالک کرتا ہے۔', roman_ur: 'Ready sirf owner karta hai.', en: 'Only the owner can mark someone ready.' },
+  helpEmpty: { ur: 'پالیسی یا مشق کے بارے میں پوچھیں۔', roman_ur: 'Policy ya practice ke bare mein poochein. Maslan: cash refund?', en: 'Ask about the shop policy or how to practise.' },
+  helpPlaceholder: { ur: 'اپنا سوال لکھیں…', roman_ur: 'Apna sawal likhein…', en: 'Type your question…' },
+  helpThinking: { ur: 'سوچ رہے ہیں…', roman_ur: 'Soch rahe hain…', en: 'Thinking…' },
+  helpClose: { ur: 'بند', roman_ur: 'Band', en: 'Close' },
+  record: { ur: 'ریکارڈ', roman_ur: 'Record', en: 'Record' },
+  stopRecording: { ur: 'روکیں', roman_ur: 'Rok dein', en: 'Stop' },
+  yourCamera: { ur: 'آپ کا کیمرہ', roman_ur: 'Aap ka camera', en: 'Your camera' },
+  customerVideo: { ur: 'گاہک کی ویڈیو', roman_ur: 'Customer ki video', en: 'Customer video' },
   home: { ur: 'ہوم', roman_ur: 'Home', en: 'Home' },
   logout: { ur: 'لاگ آؤٹ', roman_ur: 'Logout', en: 'Log out' },
 } satisfies Record<string, Record<Language, string>>;
@@ -39,6 +53,12 @@ export type StringKey = keyof typeof strings;
 
 export function t(key: StringKey, lang: Language): string {
   return strings[key][lang];
+}
+
+/** Situation line for the language the employee is reading in. */
+export function situationFor(s: { situation_ur: string; situation_roman?: string }, lang: Language): string {
+  if (lang !== 'ur' && s.situation_roman?.trim()) return s.situation_roman;
+  return s.situation_ur;
 }
 
 /** True if the text is mostly Arabic-script (Urdu), so it should render RTL in Nastaliq. */

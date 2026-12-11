@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
+import { PracticeModePicker, type InputMode } from '../../components/PracticeMode';
 import { EmptyState, ErrorNote, SampleDataBadge, Spinner, useToast } from '../../components/ui';
 
 export default function EnglishPractice() {
   const nav = useNavigate();
   const toast = useToast();
-  const [inputMode, setInputMode] = useState<'text' | 'voice'>('text');
+  const [inputMode, setInputMode] = useState<InputMode>('text');
   const list = useQuery({ queryKey: ['training-scenarios'], queryFn: api.trainingScenarios });
   const start = useMutation({
     mutationFn: (id: string) => api.startEnglish(id, inputMode),
@@ -23,13 +24,7 @@ export default function EnglishPractice() {
         <p className="text-muted">Foreign ya overseas customer se English mein baat karein. Baad mein har ghalti Roman Urdu mein samjhai jayegi — grammar, behtar alfaaz aur aap ka level.</p>
       </section>
 
-      <div role="radiogroup" aria-label="Reply mode" className="grid grid-cols-2 rounded-xl bg-white p-1 shadow-[inset_0_0_0_1px_var(--color-line)]">
-        {(['text', 'voice'] as const).map((m) => (
-          <button key={m} role="radio" aria-checked={inputMode === m} onClick={() => setInputMode(m)} className={`min-h-12 rounded-lg text-[16px] font-semibold ${inputMode === m ? 'bg-indigo text-white' : 'text-muted'}`}>
-            {m === 'text' ? '⌨ Type' : '🎙 Speak'}
-          </button>
-        ))}
-      </div>
+      <PracticeModePicker value={inputMode} onChange={setInputMode} labels={{ text: 'Type', voice: 'Speak', video: 'Video' }} />
 
       {list.isLoading && <Spinner />}
       <ErrorNote error={list.error} />

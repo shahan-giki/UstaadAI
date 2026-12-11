@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import type { Scenario } from '../../api/types';
 import { useMe } from '../../auth';
-import { t } from '../../i18n/strings';
+import { situationFor, t } from '../../i18n/strings';
+import { PracticeModePicker, type InputMode } from '../../components/PracticeMode';
 import { EmptyState, ErrorNote, SampleDataBadge, SmartText, Spinner, useToast } from '../../components/ui';
 
 const moodTone = (mood: string) => (/angry|upset|rude|naraz|impatient|annoyed/i.test(mood) ? 'text-lal' : 'text-muted');
@@ -14,7 +15,13 @@ export default function EmployeeHome() {
   const lang = me.preferred_language;
   const nav = useNavigate();
   const toast = useToast();
-  const [inputMode, setInputMode] = useState<'text' | 'voice'>('text');
+  const qc = useQueryClient();
+  const [inputMode, setInputMode] = useState<InputMode>('text');
+  const setLang = useMutation({
+    mutationFn: (l: 'ur' | 'roman_ur') => api.setLanguage(l),
+    onSuccess: (r) => qc.setQueryData(['me'], r.user),
+    onError: (e) => toast((e as Error).message, 'error'),
+  });
   const list = useQuery({ queryKey: ['training-scenarios'], queryFn: api.trainingScenarios });
   const start = useMutation({
     mutationFn: (s: Scenario) => api.startSession(s.id, inputMode),
@@ -34,19 +41,26 @@ export default function EmployeeHome() {
         </h1>
       </section>
 
-      <div role="radiogroup" aria-label="Reply mode" className="grid grid-cols-2 rounded-xl bg-white p-1 shadow-[inset_0_0_0_1px_var(--color-line)]">
-        {(['text', 'voice'] as const).map((m) => (
+      <div role="radiogroup" aria-label="Language" className="grid grid-cols-2 rounded-xl bg-white p-1 shadow-[inset_0_0_0_1px_var(--color-line)]">
+        {(['roman_ur', 'ur'] as const).map((l) => (
           <button
-            key={m}
+            key={l}
+            type="button"
             role="radio"
-            aria-checked={inputMode === m}
-            onClick={() => setInputMode(m)}
-            className={`min-h-12 rounded-lg text-[16px] font-semibold ${inputMode === m ? 'bg-indigo text-white' : 'text-muted'}`}
+            aria-checked={l === 'ur' ? lang === 'ur' : lang !== 'ur'}
+            onClick={() => setLang.mutate(l)}
+            className={`min-h-12 rounded-lg text-[16px] font-semibold ${ (l === 'ur' ? lang === 'ur' : lang !== 'ur') ? 'bg-indigo text-white' : 'text-muted'} ${l === 'ur' ? 'urdu' : ''}`}
           >
-            {m === 'text' ? `⌨ ${t('textMode', lang)}` : `🎙 ${t('voiceMode', lang)}`}
+            {l === 'ur' ? t('urduChoice', lang) : t('romanChoice', lang)}
           </button>
         ))}
       </div>
+
+      <PracticeModePicker
+        value={inputMode}
+        onChange={setInputMode}
+        labels={{ text: t('textMode', lang), voice: t('voiceMode', lang), video: t('videoMode', lang) }}
+      />
 
       {list.isLoading && <Spinner />}
       <ErrorNote error={list.error} />
@@ -70,7 +84,7 @@ export default function EmployeeHome() {
                   </span>
                 )}
               </div>
-              <SmartText text={s.situation_ur} className="mt-1 text-[16px] text-ink/85" />
+              <SmartText text={situationFor(s, lang)} className="mt-1 text-[16px] text-ink/85" />
               <p className="mt-2 text-[14px]">
                 <span className="font-semibold">{s.persona.name}</span> · <span className={moodTone(s.persona.mood)}>{s.persona.mood}</span> · {s.persona.difficulty}
               </p>

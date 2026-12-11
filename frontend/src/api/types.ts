@@ -46,6 +46,7 @@ export interface Scenario {
   type: string;
   title: string;
   situation_ur: string;
+  situation_roman: string;
   persona: Persona;
   expected_behaviour: string[];
   policy_quotes: string[];
@@ -74,7 +75,7 @@ export interface TrainingSession {
   id: string;
   scenario_id: string;
   mode: 'urdu_roleplay' | 'english_practice';
-  input_mode: 'text' | 'voice';
+  input_mode: 'text' | 'voice' | 'video';
   language: Language;
   status: 'active' | 'completed' | 'evaluated';
 }

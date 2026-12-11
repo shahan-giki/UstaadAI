@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/endpoints';
 import { useLogout, useMe } from '../auth';
+import { HelpButton } from './HelpChat';
 import { SampleDataBadge } from './ui';
 
 type NavItem = { to: string; label: string; icon: React.ReactNode };
@@ -48,9 +49,12 @@ export function Shell() {
               {me?.name} · {me?.role === 'owner' ? 'Owner' : me?.job_title ?? 'Staff'}
             </p>
           </div>
-          <button onClick={() => logout.mutate()} className="min-h-11 rounded-lg px-3 text-[15px] text-white/85 hover:bg-white/10">
-            Log out
-          </button>
+          <div className="flex shrink-0 items-center gap-1">
+            <HelpButton light />
+            <button onClick={() => logout.mutate()} className="min-h-11 rounded-lg px-3 text-[15px] text-white/85 hover:bg-white/10">
+              Log out
+            </button>
+          </div>
         </div>
       </header>
       {business.data?.business.is_sample && (

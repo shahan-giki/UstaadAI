@@ -79,7 +79,7 @@ export class ScenarioService {
     return this.repo.list(businessId, status);
   }
 
-  async edit(businessId: string, id: string, patch: { title?: string; situation_ur?: string; persona?: Persona; expected_behaviour?: string[] }) {
+  async edit(businessId: string, id: string, patch: { title?: string; situation_ur?: string; situation_roman?: string; persona?: Persona; expected_behaviour?: string[] }) {
     const s = await this.repo.update(businessId, id, patch);
     if (!s) throw notFound('Scenario');
     return s;

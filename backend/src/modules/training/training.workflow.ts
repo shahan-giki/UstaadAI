@@ -9,7 +9,7 @@ import type { PolicyChunk } from '../policy/policy.repository';
 import type { PolicyService } from '../policy/policy.service';
 import { ScenarioFactory, type ScenarioType } from '../scenario/scenario.factory';
 import type { ScenarioRow } from '../scenario/scenario.repository';
-import type { MessageRow, SessionMode, SessionRow, TrainingRepository } from './training.repository';
+import type { InputMode, MessageRow, SessionMode, SessionRow, TrainingRepository } from './training.repository';
 
 /** Contract for every AI role-play turn (section 8.3). */
 export const RoleplayTurnSchema = z.object({
@@ -69,7 +69,7 @@ export abstract class TrainingWorkflow {
 
   // ---- fixed algorithm -----------------------------------------------------
   /** Create the session and let the AI character open the conversation. */
-  async start(input: { scenario: ScenarioRow; business: BusinessRow; employee: PublicUser; inputMode: 'text' | 'voice' }) {
+  async start(input: { scenario: ScenarioRow; business: BusinessRow; employee: PublicUser; inputMode: InputMode }) {
     const session = await this.deps.repo.create({
       scenarioId: input.scenario.id,
       employeeId: input.employee.id,

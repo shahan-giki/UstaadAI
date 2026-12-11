@@ -4,8 +4,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import type { ChatMessage, Language, SessionStart, TurnResult } from '../../api/types';
 import { useAppConfig, useMe } from '../../auth';
-import { isUrduScript, t } from '../../i18n/strings';
+import { isUrduScript, situationFor, t } from '../../i18n/strings';
+import { HelpButton } from '../../components/HelpChat';
 import { MicButton } from '../../components/MicButton';
+import { VideoStage } from '../../components/VideoStage';
 import { Button, SampleDataBadge, SmartText, Spinner, useToast } from '../../components/ui';
 import { speakReply, stopSpeaking } from '../../voice';
 
@@ -26,7 +28,7 @@ export default function Training() {
   const [messages, setMessages] = useState<ChatMessage[]>(initial?.messages ?? []);
   const [draft, setDraft] = useState('');
   const [done, setDone] = useState(false);
-  const [voiceOn, setVoiceOn] = useState(initial?.session.input_mode === 'voice');
+  const [voiceOn, setVoiceOn] = useState(initial?.session.input_mode === 'voice' || initial?.session.input_mode === 'video');
   const [lang, setLang] = useState<Language>(initial?.session.language ?? 'roman_ur');
   const [showSituation, setShowSituation] = useState(true);
   const endRef = useRef<HTMLDivElement>(null);
@@ -40,25 +42,27 @@ export default function Training() {
       setMessages(state.data.messages);
       setLang(state.data.session.language);
       setDone(state.data.session.status !== 'active');
-      setVoiceOn(state.data.session.input_mode === 'voice');
+      setVoiceOn(state.data.session.input_mode === 'voice' || state.data.session.input_mode === 'video');
     }
   }, [state.data]);
 
   // Auto-play the AI's opening line in voice mode.
   useEffect(() => {
-    if (initial?.session.input_mode === 'voice' && initial.messages[0]) {
+    if ((initial?.session.input_mode === 'voice' || initial?.session.input_mode === 'video') && initial.messages[0]) {
       speakReply({ audioUrl: initial.audioUrl, displayText: initial.messages[0].display_text, speakText: initial.messages[0].speak_text, lang: voiceLang });
     }
     return stopSpeaking;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), [messages.length]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [messages.length]);
 
   const onTurn = (r: TurnResult, spoken: boolean) => {
     setMessages((m) => [...m.filter((x) => !x.id.startsWith('tmp-')), r.employeeMessage, r.aiMessage]);
     setDone(r.done);
-    if (spoken || voiceOn) speakReply({ audioUrl: r.audioUrl, displayText: r.aiReply.display_text, speakText: r.aiReply.speak_text, lang: voiceLang });
+    if (spoken || voiceOn || session?.input_mode === 'video') speakReply({ audioUrl: r.audioUrl, displayText: r.aiReply.display_text, speakText: r.aiReply.speak_text, lang: voiceLang });
   };
   const optimistic = (text: string) =>
     setMessages((m) => [...m, { id: `tmp-${Date.now()}`, role: 'employee', display_text: text, created_at: new Date().toISOString() }]);
@@ -114,7 +118,7 @@ export default function Training() {
       {/* Header: who you're talking to */}
       <header className="bg-indigo text-white">
         <div className="ajrak-band" />
-        <div className="flex items-center gap-2 px-2 py-2">
+        <div className="flex flex-wrap items-center gap-2 px-2 py-2">
           <Link to="/app" onClick={stopSpeaking} aria-label="Back" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M15 5l-7 7 7 7" /></svg>
           </Link>
@@ -126,14 +130,15 @@ export default function Training() {
             </p>
           </div>
           {!isEnglish && (
-            <div role="radiogroup" aria-label="Chat language" className="flex rounded-full bg-white/10 p-0.5 text-[13px]">
+            <div role="radiogroup" aria-label="Chat language" className="flex shrink-0 rounded-full bg-white/10 p-0.5 text-[13px]">
               {(['ur', 'roman_ur'] as const).map((l) => (
-                <button key={l} role="radio" aria-checked={lang === l} onClick={() => switchLang.mutate(l)} className={`min-h-11 rounded-full px-2.5 ${lang === l ? 'bg-white font-semibold text-indigo' : 'text-white/85'}`}>
+                <button key={l} type="button" role="radio" aria-checked={lang === l} onClick={() => switchLang.mutate(l)} className={`min-h-11 rounded-full px-2.5 ${lang === l ? 'bg-white font-semibold text-indigo' : 'text-white/85'} ${l === 'ur' ? 'urdu' : ''}`}>
                   {l === 'ur' ? 'اردو' : 'Roman'}
                 </button>
               ))}
             </div>
           )}
+          <HelpButton light />
         </div>
       </header>
 
@@ -147,11 +152,30 @@ export default function Training() {
         </button>
         {showSituation && (
           <div className="pb-2">
-            <SmartText text={scenario.situation_ur} className="text-[16px]" />
+            <SmartText text={situationFor(scenario, isEnglish ? 'en' : lang)} className="text-[16px]" />
             {scenario.is_sample && <SampleDataBadge className="mt-1" />}
           </div>
         )}
       </div>
+
+      {session.input_mode === 'video' && (
+        <VideoStage
+          personaName={scenario.persona.name}
+          caption={[...messages].reverse().find((m) => m.role === 'ai')?.display_text ?? situationFor(scenario, isEnglish ? 'en' : lang)}
+          speechLang={voiceLang}
+          disabled={busy || done}
+          recordLabel={t('record', uiLang)}
+          stopLabel={t('stopRecording', uiLang)}
+          cameraLabel={t('yourCamera', uiLang)}
+          customerLabel={t('customerVideo', uiLang)}
+          onSpoken={(text) => (setVoiceOn(true), sendText.mutate({ text, voice: true }))}
+          onListen={() => {
+            const last = [...messages].reverse().find((m) => m.role === 'ai');
+            if (last) speakReply({ displayText: last.display_text, speakText: last.speak_text, lang: voiceLang });
+          }}
+          onError={(msg) => toast(msg, 'error')}
+        />
+      )}
 
       {/* Messages */}
       <div className="flex-1 space-y-2 overflow-y-auto px-3 py-4" aria-live="polite">

@@ -9,9 +9,9 @@ import type { TrainingService } from './training.service';
 const StartBody = z.object({
   scenarioId: z.uuid().optional(),
   mode: z.enum(['urdu_roleplay', 'english_practice']).default('urdu_roleplay'),
-  inputMode: z.enum(['text', 'voice']).default('text'),
+  inputMode: z.enum(['text', 'voice', 'video']).default('text'),
 });
-const EnglishStartBody = z.object({ scenarioId: z.uuid().optional(), inputMode: z.enum(['text', 'voice']).default('text') });
+const EnglishStartBody = z.object({ scenarioId: z.uuid().optional(), inputMode: z.enum(['text', 'voice', 'video']).default('text') });
 const TurnBody = z.object({ text: z.string().min(1).max(1000), voice: z.boolean().optional() });
 const LangBody = z.object({ language: z.enum(['ur', 'roman_ur']) });
 

@@ -9,6 +9,7 @@ export interface ScenarioRow {
   type: string;
   title: string;
   situation_ur: string;
+  situation_roman: string;
   persona: Persona;
   expected_behaviour: string[];
   policy_quotes: string[];
@@ -26,13 +27,14 @@ export class ScenarioRepository {
   async insert(businessId: string, s: GeneratedScenario, opts: { policyRefs: string[]; status?: ScenarioStatus; approvedBy?: string; isSample?: boolean }): Promise<ScenarioRow> {
     const approved = opts.status === 'approved';
     const r = await this.db.query<ScenarioRow>(
-      `INSERT INTO scenarios (business_id, type, title, situation_ur, persona, expected_behaviour, policy_quotes, policy_refs, status, approved_by, approved_at, is_sample)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8::uuid[],$9,$10,${approved ? 'now()' : 'NULL'},$11) RETURNING *`,
+      `INSERT INTO scenarios (business_id, type, title, situation_ur, situation_roman, persona, expected_behaviour, policy_quotes, policy_refs, status, approved_by, approved_at, is_sample)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::uuid[],$10,$11,${approved ? 'now()' : 'NULL'},$12) RETURNING *`,
       [
         businessId,
         s.type,
         s.title,
         s.situation_ur,
+        s.situation_roman,
         JSON.stringify(s.persona),
         JSON.stringify(s.expected_behaviour),
         JSON.stringify(s.policy_quotes),
@@ -59,15 +61,16 @@ export class ScenarioRepository {
     return r.rows[0] ?? null;
   }
 
-  async update(businessId: string, id: string, patch: { title?: string; situation_ur?: string; persona?: Persona; expected_behaviour?: string[] }): Promise<ScenarioRow | null> {
+  async update(businessId: string, id: string, patch: { title?: string; situation_ur?: string; situation_roman?: string; persona?: Persona; expected_behaviour?: string[] }): Promise<ScenarioRow | null> {
     const r = await this.db.query<ScenarioRow>(
       `UPDATE scenarios SET
          title = COALESCE($3, title),
          situation_ur = COALESCE($4, situation_ur),
-         persona = COALESCE($5::jsonb, persona),
-         expected_behaviour = COALESCE($6::jsonb, expected_behaviour)
+         situation_roman = COALESCE($5, situation_roman),
+         persona = COALESCE($6::jsonb, persona),
+         expected_behaviour = COALESCE($7::jsonb, expected_behaviour)
        WHERE id = $1 AND business_id = $2 RETURNING *`,
-      [id, businessId, patch.title ?? null, patch.situation_ur ?? null, patch.persona ? JSON.stringify(patch.persona) : null, patch.expected_behaviour ? JSON.stringify(patch.expected_behaviour) : null],
+      [id, businessId, patch.title ?? null, patch.situation_ur ?? null, patch.situation_roman ?? null, patch.persona ? JSON.stringify(patch.persona) : null, patch.expected_behaviour ? JSON.stringify(patch.expected_behaviour) : null],
     );
     return r.rows[0] ?? null;
   }

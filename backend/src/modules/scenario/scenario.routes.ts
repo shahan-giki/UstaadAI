@@ -12,6 +12,7 @@ const EditBody = z
   .object({
     title: z.string().trim().min(3).max(140),
     situation_ur: z.string().trim().min(10).max(1200),
+    situation_roman: z.string().trim().min(10).max(1200),
     persona: PersonaSchema,
     expected_behaviour: z.array(z.string().trim().min(2).max(300)).min(1).max(8),
   })

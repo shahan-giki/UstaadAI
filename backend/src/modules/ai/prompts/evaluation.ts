@@ -12,7 +12,7 @@ export interface EvaluationPromptInput {
   expectedBehaviour: string[];
   personaName: string;
   transcript: string;
-  inputMode: 'text' | 'voice';
+  inputMode: 'text' | 'voice' | 'video';
 }
 
 /** Stable part: role, rubric, rules, output contract, policy (cacheable). */
@@ -23,7 +23,7 @@ export function evaluationSystem(i: EvaluationPromptInput): string {
 Also fill "english_feedback":
 {"corrections":[{"original":"exact employee words","corrected":"natural correct English","why":"short reason in Roman Urdu"}],
  "vocabulary":[{"word":"useful shop word/phrase","meaning":"meaning in Roman Urdu","example":"short English example"}],
- "fluency_note":"one note on fluency${i.inputMode === 'voice' ? '/pronunciation (input was voice; the transcript may contain recognition errors — judge fluency, not spelling)' : ''} in Roman Urdu, or null",
+ "fluency_note":"one note on fluency${i.inputMode === 'text' ? '' : '/pronunciation (input was spoken; the transcript may contain recognition errors — judge fluency, not spelling)'} in Roman Urdu, or null",
  "cefr_level":"A1|A2|B1|B2|C1","next_step":"one concrete next practice tip in Roman Urdu"}
 Only list real mistakes the employee made (max 6), most important first.`
     : '\n"english_feedback" must be null.';
@@ -55,7 +55,7 @@ export function evaluationUser(i: EvaluationPromptInput): string {
 Situation: ${i.situation}
 Expected behaviour (from the owner-approved scenario):
 ${i.expectedBehaviour.map((b) => `- ${b}`).join('\n')}
-Employee answered by ${i.inputMode === 'voice' ? 'voice (speech-to-text transcript; ignore spelling/script errors caused by recognition)' : 'typing'}.
+Employee answered by ${i.inputMode === 'video' ? 'video (camera plus speech-to-text; ignore spelling errors from recognition)' : i.inputMode === 'voice' ? 'voice (speech-to-text transcript; ignore spelling/script errors caused by recognition)' : 'typing'}.
 
 Transcript (${i.personaName} is the AI ${'customer'}):
 ${i.transcript}

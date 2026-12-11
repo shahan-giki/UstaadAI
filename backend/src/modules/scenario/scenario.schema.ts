@@ -13,6 +13,8 @@ export const GeneratedScenarioSchema = z.object({
   type: z.enum(SCENARIO_TYPES),
   title: z.string().min(3).max(140),
   situation_ur: z.string().min(10).max(1200),
+  /** Same situation in Roman Urdu (English letters). English scenarios repeat the English text. */
+  situation_roman: z.string().min(10).max(1200),
   persona: PersonaSchema,
   expected_behaviour: z.array(z.string().min(2).max(300)).min(2).max(8),
   policy_quotes: z.array(z.string().min(3).max(600)).max(6).default([]),

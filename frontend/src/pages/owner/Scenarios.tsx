@@ -118,6 +118,7 @@ function ScenarioCard({ s }: { s: Scenario }) {
           <>
             <h3 className="text-[18px] font-semibold leading-snug">{s.title}</h3>
             <SmartText text={s.situation_ur} className="text-[17px]" />
+            {s.situation_roman && s.situation_roman !== s.situation_ur && <p className="text-[16px] text-ink/80">{s.situation_roman}</p>}
             <p className="text-[15px] text-muted">
               AI plays <b className="text-ink">{s.persona.name}</b> — {s.persona.mood}, wants: {s.persona.goal} ({s.persona.difficulty})
             </p>
@@ -163,6 +164,7 @@ function EditForm({ s, onDone }: { s: Scenario; onDone: () => void }) {
   const toast = useToast();
   const [title, setTitle] = useState(s.title);
   const [situation, setSituation] = useState(s.situation_ur);
+  const [roman, setRoman] = useState(s.situation_roman ?? '');
   const [mood, setMood] = useState(s.persona.mood);
   const [goal, setGoal] = useState(s.persona.goal);
   const [expected, setExpected] = useState(s.expected_behaviour.join('\n'));
@@ -171,6 +173,7 @@ function EditForm({ s, onDone }: { s: Scenario; onDone: () => void }) {
       api.editScenario(s.id, {
         title,
         situation_ur: situation,
+        ...(roman.trim() ? { situation_roman: roman.trim() } : {}),
         persona: { ...s.persona, mood, goal },
         expected_behaviour: expected.split('\n').map((x) => x.trim()).filter(Boolean),
       }),
@@ -190,8 +193,12 @@ function EditForm({ s, onDone }: { s: Scenario; onDone: () => void }) {
         <input className={input} value={title} onChange={(e) => setTitle(e.target.value)} />
       </label>
       <label className="block">
-        <span className="text-[15px] text-muted">Situation (shown to staff)</span>
+        <span className="text-[15px] text-muted">Situation in Urdu script</span>
         <textarea dir="auto" className={`${input} min-h-28 py-2`} value={situation} onChange={(e) => setSituation(e.target.value)} />
+      </label>
+      <label className="block">
+        <span className="text-[15px] text-muted">Situation in Roman Urdu</span>
+        <textarea className={`${input} min-h-24 py-2`} value={roman} onChange={(e) => setRoman(e.target.value)} />
       </label>
       <div className="grid grid-cols-2 gap-2">
         <label className="block">

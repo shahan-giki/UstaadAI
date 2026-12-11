@@ -4,7 +4,7 @@ import type { BusinessRepository } from '../business/business.repository';
 import type { EvaluationService } from '../evaluation/evaluation.service';
 import type { ScenarioRepository, ScenarioRow } from '../scenario/scenario.repository';
 import { ScenarioFactory } from '../scenario/scenario.factory';
-import type { SessionMode, TrainingRepository } from './training.repository';
+import { isSpoken, type InputMode, type SessionMode, type TrainingRepository } from './training.repository';
 import type { TrainingWorkflow } from './training.workflow';
 
 /** Optional voice output: turns AI text into a playable URL (Polly). Null when voice is off / browser TTS. */
@@ -49,13 +49,13 @@ export class TrainingService {
     return mode === 'english_practice' ? 'en' : 'ur';
   }
 
-  async start(employeeId: string, mode: SessionMode, inputMode: 'text' | 'voice', scenarioId?: string) {
+  async start(employeeId: string, mode: SessionMode, inputMode: InputMode, scenarioId?: string) {
     const employee = await this.users.findById(employeeId);
     if (!employee) throw notFound('Employee');
     const business = (await this.businesses.findById(employee.business_id))!;
     const scenario = await this.pickScenario(business.id, mode, scenarioId);
     const { session, opening } = await this.workflows[mode].start({ scenario, business, employee, inputMode });
-    const audioUrl = inputMode === 'voice' ? await this.speech.speak(opening.speak_text || opening.display_text, this.voiceLang(mode)) : null;
+    const audioUrl = isSpoken(inputMode) ? await this.speech.speak(opening.speak_text || opening.display_text, this.voiceLang(mode)) : null;
     return { session, scenario, messages: [opening], audioUrl };
   }
 
@@ -69,12 +69,12 @@ export class TrainingService {
     if (!clean) throw badRequest('Say or type something first');
     if (clean.length > 1000) throw badRequest('Please keep each reply under 1000 characters');
     const ctx = await this.load(employeeId, sessionId);
-    if (opts.voice && ctx.session.input_mode !== 'voice') {
+    if (opts.voice && ctx.session.input_mode === 'text') {
       await this.repo.setInputMode(ctx.session.id, 'voice');
       ctx.session.input_mode = 'voice';
     }
     const r = await this.workflows[ctx.session.mode].handleTurn(ctx, clean, opts.transcriptRaw);
-    const audioUrl = opts.voice ? await this.speech.speak(r.aiReply.speak_text || r.aiReply.display_text, this.voiceLang(ctx.session.mode)) : null;
+    const audioUrl = opts.voice || ctx.session.input_mode === 'video' ? await this.speech.speak(r.aiReply.speak_text || r.aiReply.display_text, this.voiceLang(ctx.session.mode)) : null;
     return { employeeTranscript: clean, employeeMessage: r.employeeMessage, aiReply: { display_text: r.aiReply.display_text, speak_text: r.aiReply.speak_text }, aiMessage: r.aiMessage, audioUrl, done: r.done };
   }
 

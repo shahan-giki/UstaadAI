@@ -40,7 +40,7 @@ export const api = {
   scenarioTypes: () => http.get<{ types: ScenarioType[] }>('/scenarios/types'),
   scenarios: (status?: ScenarioStatus) => http.get<{ scenarios: Scenario[] }>(`/scenarios${status ? `?status=${status}` : ''}`),
   generateScenarios: (count: number, type?: string) => http.post<{ scenarios: Scenario[] }>('/scenarios/generate', { count, type }),
-  editScenario: (id: string, patch: Partial<Pick<Scenario, 'title' | 'situation_ur' | 'expected_behaviour'>> & { persona?: Scenario['persona'] }) =>
+  editScenario: (id: string, patch: Partial<Pick<Scenario, 'title' | 'situation_ur' | 'situation_roman' | 'expected_behaviour'>> & { persona?: Scenario['persona'] }) =>
     http.patch<{ scenario: Scenario }>(`/scenarios/${id}`, patch),
   approveScenario: (id: string) => http.post<{ scenario: Scenario }>(`/scenarios/${id}/approve`),
   rejectScenario: (id: string) => http.post<{ scenario: Scenario }>(`/scenarios/${id}/reject`),
@@ -53,8 +53,10 @@ export const api = {
 
   // employee
   trainingScenarios: () => http.get<{ scenarios: Scenario[] }>('/training/scenarios'),
-  startSession: (scenarioId: string, inputMode: 'text' | 'voice') => http.post<SessionStart>('/training/sessions', { scenarioId, mode: 'urdu_roleplay', inputMode }),
-  startEnglish: (scenarioId: string | undefined, inputMode: 'text' | 'voice') => http.post<SessionStart>('/english/sessions', { scenarioId, inputMode }),
+  startSession: (scenarioId: string, inputMode: 'text' | 'voice' | 'video') => http.post<SessionStart>('/training/sessions', { scenarioId, mode: 'urdu_roleplay', inputMode }),
+  startEnglish: (scenarioId: string | undefined, inputMode: 'text' | 'voice' | 'video') => http.post<SessionStart>('/english/sessions', { scenarioId, inputMode }),
+  help: (message: string, history: { role: 'user' | 'assistant'; text: string }[]) =>
+    http.post<{ reply: { display_text: string; speak_text: string } }>('/help/chat', { message, history }),
   sessionState: (id: string) => http.get<SessionResult>(`/training/sessions/${id}`),
   sendTurn: (id: string, text: string, voice?: boolean) => http.post<TurnResult>(`/training/sessions/${id}/turn`, { text, voice }),
   sendAudio: (id: string, audio: Blob) => {

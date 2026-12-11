@@ -2,13 +2,16 @@ import type { Db } from '../../shared/db';
 import type { Language } from '../auth/user.repository';
 
 export type SessionMode = 'urdu_roleplay' | 'english_practice';
+export type InputMode = 'text' | 'voice' | 'video';
+
+export const isSpoken = (mode: InputMode) => mode === 'voice' || mode === 'video';
 
 export interface SessionRow {
   id: string;
   scenario_id: string;
   employee_id: string;
   mode: SessionMode;
-  input_mode: 'text' | 'voice';
+  input_mode: InputMode;
   language: Language;
   status: 'active' | 'completed' | 'evaluated';
   started_at: string;
@@ -28,7 +31,7 @@ export interface MessageRow {
 export class TrainingRepository {
   constructor(private db: Db) {}
 
-  async create(s: { scenarioId: string; employeeId: string; mode: SessionMode; inputMode: 'text' | 'voice'; language: Language }): Promise<SessionRow> {
+  async create(s: { scenarioId: string; employeeId: string; mode: SessionMode; inputMode: InputMode; language: Language }): Promise<SessionRow> {
     const r = await this.db.query<SessionRow>(
       `INSERT INTO training_sessions (scenario_id, employee_id, mode, input_mode, language) VALUES ($1,$2,$3,$4,$5) RETURNING *`,
       [s.scenarioId, s.employeeId, s.mode, s.inputMode, s.language],
@@ -68,7 +71,7 @@ export class TrainingRepository {
     await this.db.query('UPDATE training_sessions SET language = $2 WHERE id = $1', [id, language]);
   }
 
-  async setInputMode(id: string, inputMode: 'text' | 'voice'): Promise<void> {
+  async setInputMode(id: string, inputMode: InputMode): Promise<void> {
     await this.db.query('UPDATE training_sessions SET input_mode = $2 WHERE id = $1', [id, inputMode]);
   }
 }

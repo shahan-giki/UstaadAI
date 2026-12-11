@@ -37,6 +37,8 @@ import { EvaluationService } from './modules/evaluation/evaluation.service';
 import { PollyAdapter, TranscribeAdapter } from './modules/voice/speech.adapters';
 import { VoiceService } from './modules/voice/voice.service';
 import { voiceRoutes } from './modules/voice/voice.routes';
+import { HelpService } from './modules/help/help.service';
+import { helpRoutes } from './modules/help/help.routes';
 
 /**
  * Composition root: the only place that knows concrete classes.
@@ -82,6 +84,7 @@ export function buildContainer(config: Config, db: Db) {
   const speech: SpeechOutput = voice ?? { speak: async () => null };
   const stt: AudioTurnHandler | null = voice;
   const training = new TrainingService(trainingRepo, scenarioRepo, businesses, users, evaluations, workflows, speech);
+  const help = new HelpService(policies, llm);
 
   // Observer wiring: finish → session.completed → evaluation → session.evaluated → reporting
   events.on('session.completed', (e) => evaluations.onSessionCompleted(e));
@@ -105,7 +108,7 @@ export function buildContainer(config: Config, db: Db) {
     events,
     llm,
     policies,
-    routers: [publicRouter, authRoutes(authService, users), businessRoutes(businesses), policyRoutes(policies), scenarioRoutes(scenarios), trainingRoutes(training, stt), voiceRoutes(voice), employeeRoutes(employeeService, reporting), reportingRoutes(reporting)],
+    routers: [publicRouter, authRoutes(authService, users), businessRoutes(businesses), policyRoutes(policies), scenarioRoutes(scenarios), trainingRoutes(training, stt), voiceRoutes(voice), helpRoutes(help, users, businesses), employeeRoutes(employeeService, reporting), reportingRoutes(reporting)],
     seed: () =>
       seedSampleData({
         businesses,

@@ -65,7 +65,7 @@ export function mockEnglishEvaluation(req: ChatRequest) {
     english_feedback: {
       corrections,
       vocabulary: VOCAB.slice(0, 3),
-      fluency_note: m.inputMode === 'voice' ? 'Aap ki awaz saaf thi; har sentence ke baad thora ruk kar bolein taake customer samajh sake.' : null,
+      fluency_note: m.inputMode === 'voice' || m.inputMode === 'video' ? 'Aap ki awaz saaf thi; har sentence ke baad thora ruk kar bolein taake customer samajh sake.' : null,
       cefr_level: level,
       next_step: level === 'A1' || level === 'A2' ? 'Roz 5 minute dukaan ke 10 common sentences (price, delivery, exchange) English mein bol kar practice karein.' : 'Ab mushkil customer wale English scenarios try karein, jaise polite complaint handling.',
     },

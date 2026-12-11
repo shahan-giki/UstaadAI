@@ -86,6 +86,12 @@ API on http://localhost:8080, Postgres (pgvector) on localhost:5432. The fronten
 4. English practice: answer a foreign customer in broken English. Grammar notes come back in Roman Urdu.
 5. Owner dashboard: if the AI badge says ready, tap **Confirm Ready**. The AI never sets "ready" by itself.
 
+Roman Urdu, help, and video are on the same screens:
+
+- On Bilal's home, **Roman Urdu** shows the situation in English letters. **اردو** switches it to Urdu script. The same switch sits in the chat header.
+- **Madad** (top of the owner and employee screens, and in the chat header) answers shop-policy questions and how to practise. It cannot approve a scenario or mark anyone ready.
+- **Video** on the practice home opens a camera session. The customer line plays on a video tile. Tap **Record**, say the reply, then **Rok dein**. The words are scored the same way as a typed answer. The clip stays in the browser.
+
 Voice uses the browser mic unless `VOICE_PROVIDER=aws`. Amazon Transcribe has no Urdu, so the AWS path transcribes with Hindi (`hi-IN`) and the model rewrites it. Polly uses a Hindi neural voice (default `Kajal`) with Devanagari `speak_text` and Urdu `display_text`.
 
 ## Design
