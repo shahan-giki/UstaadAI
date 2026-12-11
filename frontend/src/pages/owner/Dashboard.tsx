@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
-import { useLogout } from '../../auth';
-import { OwnerJourney } from '../../components/Guide';
+import { Banner } from '../../components/Banner';
 import { ConfirmReadiness, ReadinessBadge, topicLabel } from '../../components/Readiness';
-import { ErrorNote, Spinner } from '../../components/ui';
+import { Button, ErrorNote, Spinner } from '../../components/ui';
 import { shortLabel } from '../../i18n/present';
 import { useT, useUiLang } from '../../prefs';
 
@@ -12,7 +11,6 @@ export default function Dashboard() {
   const overview = useQuery({ queryKey: ['overview'], queryFn: api.overview });
   const employees = useQuery({ queryKey: ['employees'], queryFn: api.employees });
 
-  const logout = useLogout();
   const tt = useT();
   const lang = useUiLang();
   if (overview.isLoading || employees.isLoading) return <Spinner label={tt('loading')} />;
@@ -22,19 +20,26 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       <ErrorNote error={overview.error || employees.error} />
-      <OwnerJourney pending={o?.scenarios_pending ?? 0} approved={o?.scenarios_approved ?? 0} awaiting={awaiting.length} onLogout={() => logout.mutate()} />
-      <h1 className="text-[24px] font-bold">{tt('todayAccount')}</h1>
+      <Banner
+        kicker={tt('bannerToday')}
+        title={
+          o && o.scenarios_pending > 0
+            ? tt('bannerWaiting', { n: o.scenarios_pending })
+            : awaiting.length > 0
+              ? tt('stepReady')
+              : tt('bannerClear')
+        }
+        line={o && o.scenarios_pending === 0 && awaiting.length === 0 ? (o.scenarios_approved > 0 ? tt('noDecisionPractice') : tt('noDecisionGenerate')) : ''}
+      />
+      {o && o.scenarios_pending > 0 && (
+        <Link to="/owner/scenarios" className="block">
+          <Button className="w-full">{tt('review')}</Button>
+        </Link>
+      )}
 
-      <section className="space-y-3">
-        <h2 className="text-[19px] font-semibold">{tt('yourDecisions')}</h2>
-        {o && o.scenarios_pending > 0 ? (
-          <Link to="/owner/scenarios" className="flex items-center justify-between rounded-2xl border border-haldi bg-haldi-soft p-4">
-            <span>{tt('pendingBanner', { n: o.scenarios_pending })}</span>
-            <span className="font-semibold text-indigo">{tt('review')}</span>
-          </Link>
-        ) : null}
+      {awaiting.length > 0 && <section className="space-y-3">
         {awaiting.map((e) => (
-          <div key={e.id} className="space-y-3 rounded-2xl border border-haldi bg-surface p-4">
+          <div key={e.id} className="space-y-3 rounded-lg border border-line bg-surface p-4">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <Link to={`/owner/employees/${e.id}`} className="font-semibold text-indigo underline-offset-2 hover:underline">
@@ -47,17 +52,12 @@ export default function Dashboard() {
             <ConfirmReadiness employeeId={e.id} name={e.name} status={e.readiness_status} />
           </div>
         ))}
-        {o && o.scenarios_pending === 0 && awaiting.length === 0 && (
-          <p className="rounded-2xl bg-surface p-4 text-muted">
-            {o.scenarios_approved > 0 ? tt('noDecisionPractice') : tt('noDecisionGenerate')}
-          </p>
-        )}
-      </section>
+      </section>}
 
       {o && (
-        <section className="space-y-3 rounded-2xl border border-line bg-surface p-4">
+        <section className="space-y-3">
           <h2 className="text-[19px] font-semibold">{tt('trainingProgress')}</h2>
-          <dl className="grid grid-cols-3 gap-3 text-center">
+          <dl className="grid grid-cols-3 divide-x divide-line border-y border-line py-3 text-center">
             <Stat label={tt('staffTrained')} value={`${o.employees_trained}/${o.employees}`} />
             <Stat label={tt('averageScore')} value={o.avg_score ?? '—'} />
             <Stat label={tt('sessionsWord')} value={o.sessions_evaluated} />
@@ -67,8 +67,8 @@ export default function Dashboard() {
               <span>{tt('completion')}</span>
               <span>{o.completion_pct}%</span>
             </div>
-            <div className="mt-1 h-2.5 rounded-full bg-cotton" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={o.completion_pct} aria-label={tt('completion')}>
-              <div className="h-full rounded-full bg-indigo" style={{ width: `${o.completion_pct}%` }} />
+            <div className="mt-1 h-1.5 rounded-full bg-line" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={o.completion_pct} aria-label={tt('completion')}>
+              <div className="h-full rounded-full bg-ink" style={{ width: `${o.completion_pct}%` }} />
             </div>
           </div>
         </section>
@@ -94,15 +94,15 @@ export default function Dashboard() {
 
 function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="rounded-xl bg-cotton py-3">
-      <dd className="text-[24px] font-bold tabular-nums text-indigo">{value}</dd>
+    <div className="px-1 py-1">
+      <dd className="text-[28px] font-semibold tabular-nums text-ink">{value}</dd>
       <dt className="text-[13px] text-muted">{label}</dt>
     </div>
   );
 }
 
 export function Bar({ label, pct, note }: { label: string; pct: number; note?: string }) {
-  const color = pct >= 75 ? 'var(--color-mehndi)' : pct >= 50 ? 'var(--color-haldi)' : 'var(--color-lal)';
+  const color = pct >= 75 ? 'var(--color-mehndi)' : pct >= 50 ? 'var(--color-ink)' : 'var(--color-lal)';
   return (
     <li>
       <div className="flex justify-between text-[15px]">

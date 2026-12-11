@@ -109,22 +109,16 @@ export default function Result() {
 function ScoreHeader({ ev, title }: { ev: Evaluation; title: string }) {
   const tt = useT();
   const b = band(ev.overall_score, { good: tt('bandGood'), mid: tt('bandMid'), low: tt('bandLow') });
-  const deg = (ev.overall_score / 100) * 360;
   return (
-    <section className="overflow-hidden rounded-3xl bg-indigo text-white">
-      <div className="ajrak-band" />
-      <div className="flex items-center gap-5 p-5">
-        <div className="relative h-28 w-28 shrink-0 rounded-full p-2" style={{ background: `conic-gradient(${b.color} ${deg}deg, rgb(255 255 255 / 0.15) 0)` }}>
-          <div className="flex h-full w-full flex-col items-center justify-center rounded-full bg-indigo-deep">
-            <span className="text-[40px] font-bold leading-none tabular-nums">{ev.overall_score}</span>
-            <span className="text-[13px] text-white/70">/ 100</span>
-          </div>
-        </div>
+    <section className="overflow-hidden rounded-lg bg-[#1c1917] text-[#f3efe6]">
+      <div className="flex items-end justify-between gap-4 px-4 py-5">
         <div className="min-w-0">
-          <p className="text-[22px] font-bold leading-tight">{b.word}</p>
-          <p className="mt-1 text-white/80">{title}</p>
+          <p className="text-[22px] font-semibold leading-tight">{b.word}</p>
+          <p className="mt-1 text-[15px] leading-snug text-[#f3efe6]/80">{title}</p>
         </div>
+        <p className="text-[56px] font-semibold leading-none tabular-nums">{ev.overall_score}</p>
       </div>
+      <div className="ajrak-band" />
     </section>
   );
 }

@@ -101,9 +101,9 @@ export function VideoStage({ personaName, caption, speechLang, disabled, recordL
   return (
     <div className="space-y-2 border-b border-line bg-[#ECEEE8] px-3 py-2">
       <div className="grid grid-cols-2 gap-2">
-        <section aria-label={customerLabel} className="relative flex min-h-40 flex-col justify-end overflow-hidden rounded-2xl bg-indigo-deep text-white">
+        <section aria-label={customerLabel} className="relative flex min-h-40 flex-col justify-end overflow-hidden rounded-lg bg-[#1c1917] text-[#f3efe6]">
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className={`flex h-16 w-16 items-center justify-center rounded-full bg-haldi text-[28px] font-bold text-indigo-deep ${recording ? '' : 'animate-pulse'}`}>{personaName[0]}</div>
+            <div className={`flex h-16 w-16 items-center justify-center rounded-full bg-[#f3efe6] text-[28px] font-bold text-[#1c1917] ${recording ? '' : 'animate-pulse'}`}>{personaName[0]}</div>
           </div>
           <p className="absolute left-2 top-2 rounded-full bg-lal px-2 py-0.5 text-[12px] font-semibold">LIVE</p>
           <button type="button" onClick={onListen} className="absolute right-1 top-1 min-h-11 rounded-full px-2 text-[13px] font-semibold text-white">

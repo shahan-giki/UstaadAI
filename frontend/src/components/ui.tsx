@@ -8,7 +8,7 @@ export function SampleDataBadge({ className = '' }: { className?: string }) {
   const label = tt('sampleBadge');
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border border-haldi/60 bg-haldi-soft px-2.5 py-0.5 text-[13px] font-medium text-[#7a5306] ${className}`}
+      className={`inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-0.5 text-[13px] font-medium text-muted ${className}`}
       title="Namuna — banaya hua"
     >
       {isUrduScript(label) ? <span className="urdu-label text-[1rem]">{label}</span> : label}
@@ -63,7 +63,7 @@ export function Button({ variant = 'primary', className = '', busy, children, ..
     <button
       {...rest}
       disabled={rest.disabled || busy}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${variants[variant]} ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-4 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${variants[variant]} ${className}`}
     >
       {busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current" />}
       {children}

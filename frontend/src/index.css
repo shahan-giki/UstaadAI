@@ -1,22 +1,22 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-indigo: #23306e;
-  --color-indigo-deep: #172152;
-  --color-indigo-soft: #e4e7f3;
-  --color-haldi: #e3a21a;
-  --color-haldi-soft: #fbefd2;
-  --color-cotton: #f4f6f3;
-  --color-ink: #1b1e2c;
-  --color-muted: #5b6072;
-  --color-line: #d9dde3;
+  --color-indigo: #7a2e2a;
+  --color-indigo-deep: #5e221f;
+  --color-indigo-soft: #f6ebe9;
+  --color-haldi: #7a2e2a;
+  --color-haldi-soft: #f6ebe9;
+  --color-cotton: #f3efe6;
+  --color-ink: #1c1917;
+  --color-muted: #5e584e;
+  --color-line: #e3dcd0;
   --color-mehndi: #2f7a4e;
   --color-mehndi-soft: #e1efe6;
   --color-lal: #b3261e;
   --color-lal-soft: #f8e3e1;
   --color-bubble-ai: #ffffff;
   --color-bubble-me: #dfe7d6;
-  --color-surface: #ffffff;
+  --color-surface: #fffcf7;
 
   --font-sans: 'Hind', system-ui, sans-serif;
   --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
@@ -32,23 +32,23 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Night mode remaps surfaces. Indigo buttons stay dark so white labels keep contrast. */
+/* Night mode remaps paper and ink. The accent button stays madder so white labels keep contrast. */
 html.night {
   color-scheme: dark;
-  --color-cotton: #101218;
-  --color-ink: #f4f5f7;
-  --color-muted: #c5cad6;
-  --color-line: #3a4156;
-  --color-surface: #1b1e2a;
-  --color-bubble-ai: #1b1e2a;
-  --color-bubble-me: #24352c;
-  --color-indigo-soft: #2a3154;
-  --color-haldi-soft: #3d3014;
-  --color-mehndi-soft: #163028;
+  --color-cotton: #141210;
+  --color-ink: #f4f0e8;
+  --color-muted: #c4bdb2;
+  --color-line: #3a342c;
+  --color-surface: #1e1b18;
+  --color-bubble-ai: #1e1b18;
+  --color-bubble-me: #2a2622;
+  --color-indigo-soft: #3a2422;
+  --color-haldi-soft: #3a2422;
+  --color-mehndi-soft: #1c2e24;
   --color-lal-soft: #3a2220;
 }
 html.night .text-indigo {
-  color: #d5dcfb;
+  color: #f3d2ce;
 }
 html.night .text-\[\#7a5306\] {
   color: #f6d48a;
@@ -130,15 +130,15 @@ textarea::placeholder {
   padding-bottom: 0.35em;
 }
 
-/* The one decorative device: an ajrak-style block-print band (indigo, madder-free, haldi dots). */
+/* A single cloth edge under the banner and the score. Not a repeating print. */
 .ajrak-band {
-  height: 10px;
-  background-color: var(--color-indigo-deep);
-  background-image:
-    radial-gradient(circle at 50% 50%, var(--color-haldi) 1.6px, transparent 2px),
-    linear-gradient(45deg, transparent 42%, #3a4893 42%, #3a4893 58%, transparent 58%),
-    linear-gradient(-45deg, transparent 42%, #3a4893 42%, #3a4893 58%, transparent 58%);
-  background-size: 10px 10px, 20px 10px, 20px 10px;
+  height: 4px;
+  background: #7a2e2a;
+}
+html[lang='ur'] .tight-urdu {
+  line-height: 1.7;
+  padding-top: 0.12em;
+  padding-bottom: 0.16em;
 }
 
 a,
@@ -156,7 +156,7 @@ button:disabled,
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-haldi);
+  outline: 3px solid #7a2e2a;
   outline-offset: 2px;
 }
 

@@ -7,7 +7,7 @@ import { useT } from '../prefs';
 
 const LABEL: Record<Readiness, { key: 'inTraining' | 'suggestedReady' | 'readyConfirmed' | 'needsMore'; cls: string }> = {
   in_training: { key: 'inTraining', cls: 'bg-cotton text-muted border-line' },
-  suggested_ready: { key: 'suggestedReady', cls: 'bg-haldi-soft text-[#7a5306] border-haldi' },
+  suggested_ready: { key: 'suggestedReady', cls: 'bg-surface text-ink border-ink' },
   ready: { key: 'readyConfirmed', cls: 'bg-mehndi-soft text-mehndi border-mehndi/40' },
   needs_more_training: { key: 'needsMore', cls: 'bg-lal-soft text-lal border-lal/30' },
 };

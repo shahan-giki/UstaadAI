@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/endpoints';
 import { LangToggle, NightButton } from '../components/Appearance';
+import { Banner } from '../components/Banner';
 import { Button, ErrorNote, SampleDataBadge } from '../components/ui';
 import { useT } from '../prefs';
 
@@ -28,18 +29,16 @@ export default function Login() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-cotton">
-      <header className="bg-indigo text-white">
-        <div className="ajrak-band" />
-        <div className="flex items-center justify-between gap-3 px-4 py-4">
-          <h1 className="text-[26px] font-bold leading-tight">{tt('loginHeading')}</h1>
-          <div className="flex shrink-0 items-center gap-1">
-            <LangToggle light />
-            <NightButton light />
-          </div>
+      <header className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3">
+        <p className="text-[15px] font-semibold">{tt('loginHeading')}</p>
+        <div className="flex shrink-0 items-center gap-1">
+          <LangToggle />
+          <NightButton />
         </div>
       </header>
 
       <main className="flex-1 space-y-5 px-4 py-5">
+        <Banner kicker={tt('bannerFloor')} title={tt('loginTitle')} line={tt('bannerLoginLine')} />
         <div className="space-y-3">
           <Button className="w-full" onClick={() => login.mutate(SAMPLE.owner)} busy={login.isPending && login.variables?.email === SAMPLE.owner.email}>
             {tt('loginOwner')}

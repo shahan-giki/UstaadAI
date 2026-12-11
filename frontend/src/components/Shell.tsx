@@ -43,20 +43,19 @@ export function Shell() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-cotton shadow-[0_0_0_1px_var(--color-line)]">
-      <header className="sticky top-0 z-20 bg-indigo text-white">
-        <div className="ajrak-band" />
+      <header className="sticky top-0 z-20 border-b border-line bg-surface text-ink">
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0" dir="ltr">
             <p className="text-[17px] font-semibold leading-tight">{business.data ? shortLabel(business.data.business.name) : 'SkillPilot'}</p>
-            <p className="text-[14px] leading-tight text-white/75">
+            <p className="text-[14px] leading-tight text-muted">
               {me ? shortLabel(me.name) : ''} · {me?.role === 'owner' ? tt('roleOwner') : tt('navStaff')}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <LangToggle light />
-            <NightButton light />
-            <HelpButton light icon />
-            <button onClick={() => logout.mutate()} aria-label={tt('logout')} className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-white/85 hover:bg-white/10">
+            <LangToggle />
+            <NightButton />
+            <HelpButton icon />
+            <button onClick={() => logout.mutate()} aria-label={tt('logout')} className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-ink hover:bg-ink/5">
               <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 6H6a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
                 <path d="M10 12h10M16 8l4 4-4 4" />
@@ -80,14 +79,10 @@ export function Shell() {
               <NavLink
                 to={n.to}
                 end={n.to === '/owner' || n.to === '/app'}
-                className={({ isActive }) => `flex ${lang === 'ur' ? 'min-h-20' : 'min-h-16'} flex-col items-center justify-center gap-0.5 text-[13px] ${isActive ? 'font-semibold text-indigo' : 'text-muted'}`}
+                className={({ isActive }) => `flex ${lang === 'ur' ? 'min-h-20' : 'min-h-16'} flex-col items-center justify-center gap-0.5 border-t-2 text-[13px] ${isActive ? 'border-ink font-semibold text-ink' : 'border-transparent text-muted'}`}
               >
-                {({ isActive }) => (
-                  <>
-                    <span className={`rounded-full px-4 py-0.5 ${isActive ? 'bg-indigo-soft' : ''}`}>{n.icon}</span>
-                    <span className={lang === 'ur' ? 'urdu-chip' : ''}>{tt(n.label)}</span>
-                  </>
-                )}
+                <span className="px-4 py-0.5">{n.icon}</span>
+                <span className={lang === 'ur' ? 'urdu-chip' : ''}>{tt(n.label)}</span>
               </NavLink>
             </li>
           ))}

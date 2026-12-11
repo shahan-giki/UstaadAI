@@ -40,7 +40,11 @@ export function HelpButton({ light = false, icon = false }: { light?: boolean; i
         type="button"
         aria-label={openLabel}
         onClick={() => setOpen(true)}
-        className={`shrink-0 rounded-full text-[15px] font-semibold ${icon ? 'flex min-h-11 min-w-11 items-center justify-center' : `px-3 ${isUrduScript(openLabel) ? 'min-h-14' : 'min-h-11'}`} ${light ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-indigo text-white'}`}
+        className={
+          icon
+            ? `flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full ${light ? 'text-white hover:bg-white/10' : 'text-ink hover:bg-ink/5'}`
+            : `shrink-0 rounded-full px-3 text-[15px] font-semibold ${isUrduScript(openLabel) ? 'min-h-14' : 'min-h-11'} ${light ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-indigo text-white'}`
+        }
       >
         {icon ? (
           <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">

@@ -108,13 +108,12 @@ export default function Training() {
   return (
     <div className="mx-auto flex h-dvh max-w-[480px] flex-col bg-cotton">
       {/* Header: who you're talking to */}
-      <header className="bg-indigo text-white">
-        <div className="ajrak-band" />
+      <header className="bg-[#1c1917] text-[#f3efe6]">
         <div className="flex items-center gap-2 px-2 py-2">
           <Link to="/app" onClick={stopSpeaking} aria-label={t('back', uiLang)} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M15 5l-7 7 7 7" /></svg>
           </Link>
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-haldi text-[18px] font-bold text-indigo-deep">{scenario.persona.name[0]}</div>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f3efe6] text-[18px] font-bold text-[#1c1917]">{scenario.persona.name[0]}</div>
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold leading-tight">{scenario.persona.name}</p>
             <p className="truncate text-[13px] text-white/75">

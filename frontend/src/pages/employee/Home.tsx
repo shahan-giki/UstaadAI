@@ -4,10 +4,10 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import type { Scenario } from '../../api/types';
 import { useMe } from '../../auth';
-import { personaLine, scenarioDetail, scenarioHeading } from '../../i18n/present';
-import { StaffJourney, StepLabel } from '../../components/Guide';
+import { personaLine, scenarioHeading } from '../../i18n/present';
+import { Banner } from '../../components/Banner';
 import { PracticeModePicker, type InputMode } from '../../components/PracticeMode';
-import { EmptyState, ErrorNote, SampleDataBadge, Spinner, useToast } from '../../components/ui';
+import { Button, EmptyState, ErrorNote, SampleDataBadge, Spinner, useToast } from '../../components/ui';
 import { useT, useUiLang } from '../../prefs';
 
 export default function EmployeeHome() {
@@ -25,66 +25,67 @@ export default function EmployeeHome() {
   });
   const urdu = list.data?.scenarios.filter((s) => s.type !== 'english_conversation') ?? [];
 
+  const [today, ...rest] = urdu;
+
   return (
     <div className="space-y-5">
-      <section>
-        <p className="text-muted">
-          {tt('greeting')}, {me.name.replace(/\s*\([^)]*\)/g, '').trim()}
-        </p>
-        <h1 className="text-[24px] font-bold leading-snug">{tt('pickScenario')}</h1>
-      </section>
-
-      <section>
-        <StepLabel n={1}>{tt('stepMethod')}</StepLabel>
-        <PracticeModePicker
-          value={inputMode}
-          onChange={setInputMode}
-          labels={{ text: tt('textMode'), voice: tt('voiceMode'), video: tt('videoMode') }}
-        />
-      </section>
-
-      <StepLabel n={2}>{tt('stepScenario')}</StepLabel>
+      <Banner
+        kicker={tt('bannerToday')}
+        title={`${tt('greeting')}, ${me.name.replace(/\s*\([^)]*\)/g, '').trim()}`}
+        line={tt('bannerCount', { n: urdu.length })}
+      />
 
       {list.isLoading && <Spinner />}
       <ErrorNote error={list.error} />
       {!list.isLoading && urdu.length === 0 && <EmptyState title={tt('noScenarios')} />}
 
-      <ul className="space-y-3">
-        {urdu.map((s, i) => (
-          <li key={s.id}>
-            <button
-              onClick={() => start.mutate(s)}
-              disabled={start.isPending}
-              className={`w-full rounded-2xl border bg-surface p-4 text-start transition-colors hover:border-indigo disabled:opacity-60 ${i === 0 ? 'border-haldi' : 'border-line'}`}
-            >
-              {i === 0 && (
-                <p className="mb-2 text-[14px] font-semibold text-[#7a5306]">{tt('startHere')}</p>
-              )}
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="text-[18px] font-semibold leading-snug">{scenarioHeading(s, lang)}</h2>
-                {start.isPending && start.variables?.id === s.id ? (
-                  <span className="mt-1 h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-indigo/25 border-t-indigo" />
-                ) : (
-                  <span aria-hidden className="mt-1 shrink-0 rounded-full bg-indigo-soft px-3 py-1 text-[14px] font-semibold text-indigo">
-                    {tt('start')}
+      {today && (
+        <article className="rounded-lg border border-line bg-surface p-4">
+          <p className="text-[13px] font-semibold text-muted">{tt('startHere')}</p>
+          <h2 className="tight-urdu mt-1 text-[20px] font-semibold leading-snug">{scenarioHeading(today, lang)}</h2>
+          <p className="mt-1 text-[14px] text-muted">{personaLine(today.persona, lang)}</p>
+          {today.is_sample && <SampleDataBadge className="mt-2" />}
+          <Button className="mt-4 w-full" onClick={() => start.mutate(today)} busy={start.isPending && start.variables?.id === today.id} disabled={start.isPending}>
+            {tt('start')}
+          </Button>
+          <p className="mb-2 mt-4 text-[14px] font-semibold text-muted">{tt('stepMethod')}</p>
+          <PracticeModePicker
+            value={inputMode}
+            onChange={setInputMode}
+            labels={{ text: tt('textMode'), voice: tt('voiceMode'), video: tt('videoMode') }}
+          />
+        </article>
+      )}
+
+      {rest.length > 0 && (
+        <section>
+          <h2 className="mb-1 text-[14px] font-semibold text-muted">{tt('theRest')}</h2>
+          <ul className="divide-y divide-line border-y border-line">
+            {rest.map((s) => (
+              <li key={s.id}>
+                <button
+                  onClick={() => start.mutate(s)}
+                  disabled={start.isPending}
+                  className="flex min-h-14 w-full items-center justify-between gap-3 py-3 text-start disabled:opacity-60"
+                >
+                  <span>
+                    <span className="block font-medium leading-snug">{scenarioHeading(s, lang)}</span>
+                    <span className="block text-[14px] text-muted">{personaLine(s.persona, lang)}</span>
                   </span>
-                )}
-              </div>
-              {scenarioDetail(s, lang) && <p className="mt-1 text-[16px] text-ink/85">{scenarioDetail(s, lang)}</p>}
-              <p className="mt-2 text-[14px] text-muted">{personaLine(s.persona, lang)}</p>
-              {s.is_sample && <SampleDataBadge className="mt-2" />}
-            </button>
-          </li>
-        ))}
-      </ul>
+                  <span className="shrink-0 text-[14px] font-semibold text-ink">{tt('openLesson')}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-      <StaffJourney />
-
-      <Link to="/app/english" className="block rounded-2xl bg-indigo p-4 text-white">
-        <p className="text-[18px] font-semibold">{tt('englishCardTitle')}</p>
-        <p className="mt-1 text-white/80">
-          {tt('englishCardBody')}
-        </p>
+      <Link to="/app/english" className="flex min-h-14 items-center justify-between gap-3 border-b border-line py-3">
+        <span>
+          <span className="block font-medium">{tt('englishCardTitle')}</span>
+          <span className="block text-[14px] text-muted">{tt('englishCardBody')}</span>
+        </span>
+        <span className="shrink-0 text-[14px] font-semibold text-ink">{tt('openLesson')}</span>
       </Link>
     </div>
   );

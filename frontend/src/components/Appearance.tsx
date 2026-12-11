@@ -23,7 +23,7 @@ export function LangToggle({ light = false }: { light?: boolean }) {
   const face = (id: UiLang) => {
     const on = lang === id;
     if (light) return on ? 'bg-white text-indigo' : 'text-white/85';
-    return on ? 'bg-indigo text-white' : 'text-muted';
+    return on ? 'bg-ink text-cotton' : 'text-muted';
   };
   return (
     <div role="group" aria-label="Language" className={`flex items-center rounded-full p-0.5 ${light ? 'bg-white/10' : 'bg-surface shadow-[inset_0_0_0_1px_var(--color-line)]'}`}>
@@ -41,7 +41,7 @@ export function LangToggle({ light = false }: { light?: boolean }) {
 export function NightButton({ light = false }: { light?: boolean }) {
   const { night, toggleNight } = usePrefs();
   const tt = useT();
-  const face = light ? 'text-white hover:bg-white/10' : 'text-indigo hover:bg-indigo-soft';
+  const face = light ? 'text-white hover:bg-white/10' : 'text-ink hover:bg-ink/5';
   return (
     <button type="button" onClick={toggleNight} aria-pressed={night} aria-label={night ? tt('dayMode') : tt('nightMode')} className={`flex min-h-11 min-w-11 items-center justify-center rounded-full ${face}`}>
       {night ? <Sun /> : <Moon />}
@@ -52,5 +52,5 @@ export function NightButton({ light = false }: { light?: boolean }) {
 export function Qadam({ n, total }: { n: number; total: number }) {
   const tt = useT();
   const { lang } = usePrefs();
-  return <p className={`text-[14px] font-semibold text-[#7a5306] ${lang === 'ur' ? 'urdu-chip' : ''}`}>{tt('stepCount', { n, total })}</p>;
+  return <p className={`text-[14px] font-semibold text-muted ${lang === 'ur' ? 'urdu-chip' : ''}`}>{tt('stepCount', { n, total })}</p>;
 }

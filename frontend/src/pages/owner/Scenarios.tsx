@@ -76,7 +76,7 @@ export default function Scenarios() {
             className={`min-h-11 shrink-0 rounded-full border px-4 text-[15px] ${filter === f.key ? 'border-indigo bg-indigo text-white' : 'border-line bg-surface text-ink'}`}
           >
             {tt(f.label)}
-            {f.key === 'pending_approval' && pending > 0 && <span className="ml-1.5 rounded-full bg-haldi px-1.5 text-[13px] font-bold text-ink">{pending}</span>}
+            {f.key === 'pending_approval' && pending > 0 && <span className="ml-1.5 rounded-full bg-[#f3efe6] px-1.5 text-[13px] font-bold text-[#1c1917]">{pending}</span>}
           </button>
         ))}
       </div>
@@ -98,7 +98,7 @@ export default function Scenarios() {
 }
 
 const statusChip: Record<ScenarioStatus, { key: 'chipPending' | 'chipApproved' | 'chipRejected'; cls: string }> = {
-  pending_approval: { key: 'chipPending', cls: 'bg-haldi-soft text-[#7a5306] border-haldi/60' },
+  pending_approval: { key: 'chipPending', cls: 'bg-surface text-ink border-ink' },
   approved: { key: 'chipApproved', cls: 'bg-mehndi-soft text-mehndi border-mehndi/30' },
   rejected: { key: 'chipRejected', cls: 'bg-lal-soft text-lal border-lal/30' },
 };
@@ -117,7 +117,7 @@ function ScenarioCard({ s }: { s: Scenario }) {
   const chip = statusChip[s.status];
 
   return (
-    <article className={`overflow-hidden rounded-2xl border bg-surface ${s.status === 'pending_approval' ? 'border-haldi' : 'border-line'}`}>
+    <article className={`overflow-hidden rounded-lg border bg-surface ${s.status === 'pending_approval' ? 'border-ink' : 'border-line'}`}>
       <div className="space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className={`rounded-full border px-2.5 py-0.5 text-[13px] font-semibold ${chip.cls}`}>{tt(chip.key)}</span>

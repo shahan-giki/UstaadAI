@@ -15,7 +15,7 @@ export function PracticeModePicker({ value, onChange, labels }: { value: InputMo
             role="radio"
             aria-checked={value === m}
             onClick={() => onChange(m)}
-            className={`flex min-h-14 items-center justify-center rounded-xl px-1 text-center text-[15px] font-semibold ${value === m ? 'bg-indigo text-white' : 'text-ink'}`}
+            className={`flex min-h-14 items-center justify-center rounded-lg px-1 text-center text-[15px] font-semibold ${value === m ? 'bg-ink text-cotton' : 'text-ink'}`}
           >
             {urdu ? <span className="urdu-label">{labels[m]}</span> : labels[m]}
           </button>

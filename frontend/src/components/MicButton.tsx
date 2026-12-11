@@ -71,7 +71,7 @@ export function MicButton({ provider, lang, disabled, label, listeningLabel, onT
       onKeyUp={(e) => (e.key === ' ' || e.key === 'Enter') && end()}
       onContextMenu={(e) => e.preventDefault()}
       className={`relative flex h-14 w-14 shrink-0 touch-none select-none items-center justify-center rounded-full transition-transform disabled:opacity-50 ${
-        recording ? 'recording scale-110 bg-lal text-white' : 'bg-haldi text-ink'
+        recording ? 'recording scale-110 bg-lal text-white' : 'bg-indigo text-white'
       }`}
     >
       <svg aria-hidden width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
