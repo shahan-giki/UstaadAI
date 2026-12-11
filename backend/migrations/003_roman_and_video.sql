@@ -22,3 +22,10 @@ END $$;
 ALTER TABLE training_sessions
   ADD CONSTRAINT training_sessions_input_mode_check
   CHECK (input_mode IN ('text', 'voice', 'video'));
+
+-- Sample rows created before this column existed. New seeds write these values directly.
+UPDATE scenarios SET situation_roman = 'Ek purani customer teen suit kharid rahi hain aur 15 percent discount maang rahi hain. Aap akele counter par hain.'
+ WHERE title = 'Regular customer wants 15% discount (Sample)' AND situation_roman = '';
+
+UPDATE scenarios SET situation_roman = situation_ur
+ WHERE type = 'english_conversation' AND situation_roman = '';
