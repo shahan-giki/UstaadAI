@@ -1,3 +1,91 @@
-export default function Home() {
-  return <p className="text-muted">Coming in a later phase.</p>;
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { api } from '../../api/endpoints';
+import type { Scenario } from '../../api/types';
+import { useMe } from '../../auth';
+import { t } from '../../i18n/strings';
+import { EmptyState, ErrorNote, SampleDataBadge, SmartText, Spinner, useToast } from '../../components/ui';
+
+const moodTone = (mood: string) => (/angry|upset|rude|naraz|impatient|annoyed/i.test(mood) ? 'text-lal' : 'text-muted');
+
+export default function EmployeeHome() {
+  const me = useMe().data!;
+  const lang = me.preferred_language;
+  const nav = useNavigate();
+  const toast = useToast();
+  const [inputMode, setInputMode] = useState<'text' | 'voice'>('text');
+  const list = useQuery({ queryKey: ['training-scenarios'], queryFn: api.trainingScenarios });
+  const start = useMutation({
+    mutationFn: (s: Scenario) => api.startSession(s.id, inputMode),
+    onSuccess: (r) => nav(`/app/session/${r.session.id}`, { state: r }),
+    onError: (e) => toast((e as Error).message, 'error'),
+  });
+  const urdu = list.data?.scenarios.filter((s) => s.type !== 'english_conversation') ?? [];
+
+  return (
+    <div className="space-y-5">
+      <section>
+        <p className="text-muted">
+          {t('greeting', lang)}, {me.name.replace(/\s*\(.*\)/, '')}
+        </p>
+        <h1 className={`text-[24px] font-bold leading-snug ${lang === 'ur' ? 'urdu' : ''}`} dir={lang === 'ur' ? 'rtl' : 'ltr'}>
+          {t('pickScenario', lang)}
+        </h1>
+      </section>
+
+      <div role="radiogroup" aria-label="Reply mode" className="grid grid-cols-2 rounded-xl bg-white p-1 shadow-[inset_0_0_0_1px_var(--color-line)]">
+        {(['text', 'voice'] as const).map((m) => (
+          <button
+            key={m}
+            role="radio"
+            aria-checked={inputMode === m}
+            onClick={() => setInputMode(m)}
+            className={`min-h-12 rounded-lg text-[16px] font-semibold ${inputMode === m ? 'bg-indigo text-white' : 'text-muted'}`}
+          >
+            {m === 'text' ? `⌨ ${t('textMode', lang)}` : `🎙 ${t('voiceMode', lang)}`}
+          </button>
+        ))}
+      </div>
+
+      {list.isLoading && <Spinner />}
+      <ErrorNote error={list.error} />
+      {!list.isLoading && urdu.length === 0 && <EmptyState title={t('noScenarios', lang)} />}
+
+      <ul className="space-y-3">
+        {urdu.map((s) => (
+          <li key={s.id}>
+            <button
+              onClick={() => start.mutate(s)}
+              disabled={start.isPending}
+              className="w-full rounded-2xl border border-line bg-white p-4 text-left transition-colors hover:border-indigo disabled:opacity-60"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="text-[18px] font-semibold leading-snug">{s.title}</h2>
+                {start.isPending && start.variables?.id === s.id ? (
+                  <span className="mt-1 h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-indigo/25 border-t-indigo" />
+                ) : (
+                  <span aria-hidden className="mt-1 shrink-0 rounded-full bg-indigo-soft px-3 py-1 text-[14px] font-semibold text-indigo">
+                    {t('start', lang)}
+                  </span>
+                )}
+              </div>
+              <SmartText text={s.situation_ur} className="mt-1 text-[16px] text-ink/85" />
+              <p className="mt-2 text-[14px]">
+                <span className="font-semibold">{s.persona.name}</span> · <span className={moodTone(s.persona.mood)}>{s.persona.mood}</span> · {s.persona.difficulty}
+              </p>
+              {s.is_sample && <SampleDataBadge className="mt-2" />}
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <Link to="/app/english" className="block rounded-2xl bg-indigo p-4 text-white">
+        <p className="text-[18px] font-semibold">{t('englishCardTitle', lang)}</p>
+        <p className={`mt-1 text-white/80 ${lang === 'ur' ? 'urdu' : ''}`} dir={lang === 'ur' ? 'rtl' : 'ltr'}>
+          {t('englishCardBody', lang)}
+        </p>
+      </Link>
+    </div>
+  );
 }

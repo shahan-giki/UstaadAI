@@ -62,6 +62,7 @@ export const api = {
     fd.append('audio', audio, 'turn.webm');
     return http.post<TurnResult>(`/training/sessions/${id}/turn`, fd);
   },
+  setSessionLanguage: (id: string, language: 'ur' | 'roman_ur') => http.patch<null>(`/training/sessions/${id}/language`, { language }),
   finish: (id: string) => http.post<SessionResult>(`/training/sessions/${id}/finish`),
   result: (id: string) => http.get<SessionResult>(`/training/sessions/${id}/result`),
   tts: (text: string, lang: 'ur' | 'en') => http.post<{ audioUrl: string }>('/voice/tts', { text, lang }),

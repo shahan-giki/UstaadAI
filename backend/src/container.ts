@@ -26,6 +26,13 @@ import { ScenarioRepository } from './modules/scenario/scenario.repository';
 import { ScenarioService } from './modules/scenario/scenario.service';
 import { scenarioRoutes } from './modules/scenario/scenario.routes';
 import { GeneratedScenarioSchema } from './modules/scenario/scenario.schema';
+import { TrainingRepository } from './modules/training/training.repository';
+import { TrainingService, type SpeechOutput } from './modules/training/training.service';
+import { trainingRoutes, type AudioTurnHandler } from './modules/training/training.routes';
+import { UrduRoleplayWorkflow } from './modules/training/urduRoleplay.workflow';
+import { EnglishPracticeWorkflow } from './modules/training/englishPractice.workflow';
+import { EvaluationRepository } from './modules/evaluation/evaluation.repository';
+import { EvaluationService } from './modules/evaluation/evaluation.service';
 
 /**
  * Composition root: the only place that knows concrete classes.
@@ -40,6 +47,8 @@ export function buildContainer(config: Config, db: Db) {
   const reportingRepo = new ReportingRepository(db);
   const policyRepo = new PolicyRepository(db);
   const scenarioRepo = new ScenarioRepository(db);
+  const trainingRepo = new TrainingRepository(db);
+  const evaluationRepo = new EvaluationRepository(db);
 
   // Providers (adapters) — chosen by config, everything else depends only on the interfaces
   const llm: LlmProvider =
@@ -54,8 +63,16 @@ export function buildContainer(config: Config, db: Db) {
   const reporting = new ReportingService(reportingRepo, users);
   const policies = new PolicyService(policyRepo, llm, storage);
   const scenarios = new ScenarioService(scenarioRepo, policies, businesses, llm);
+  const evaluations = new EvaluationService(evaluationRepo, trainingRepo, scenarioRepo, businesses, users, policies, llm, events);
+  const workflowDeps = { repo: trainingRepo, policies, llm, events };
+  const workflows = { urdu_roleplay: new UrduRoleplayWorkflow(workflowDeps), english_practice: new EnglishPracticeWorkflow(workflowDeps) };
+  // Voice adapters (Phase 6) plug in here; with VOICE_PROVIDER=browser the browser does speech both ways.
+  const speech: SpeechOutput = { speak: async () => null };
+  const stt: AudioTurnHandler | null = null;
+  const training = new TrainingService(trainingRepo, scenarioRepo, businesses, users, evaluations, workflows, speech);
 
-  // Observer wiring
+  // Observer wiring: finish → session.completed → evaluation → session.evaluated → reporting
+  events.on('session.completed', (e) => evaluations.onSessionCompleted(e));
   events.on('session.evaluated', (e) => reporting.onSessionEvaluated(e));
 
   const publicRouter = Router();
@@ -76,7 +93,7 @@ export function buildContainer(config: Config, db: Db) {
     events,
     llm,
     policies,
-    routers: [publicRouter, authRoutes(authService, users), businessRoutes(businesses), policyRoutes(policies), scenarioRoutes(scenarios), employeeRoutes(employeeService, reporting), reportingRoutes(reporting)],
+    routers: [publicRouter, authRoutes(authService, users), businessRoutes(businesses), policyRoutes(policies), scenarioRoutes(scenarios), trainingRoutes(training, stt), employeeRoutes(employeeService, reporting), reportingRoutes(reporting)],
     seed: () =>
       seedSampleData({
         businesses,
