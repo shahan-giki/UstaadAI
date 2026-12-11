@@ -10,4 +10,6 @@ export const mockResponders: Partial<Record<AiTask, Responder>> = {
   scenario_generation: mockScenarioGeneration,
   roleplay_turn: mockRoleplayTurn,
   evaluation: mockEvaluation,
+  // Offline there is no real STT: pass the transcript through unchanged.
+  transcript_cleanup: (req) => ({ text: String(req.meta?.raw ?? '') }),
 };

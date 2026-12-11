@@ -17,7 +17,8 @@ const LangBody = z.object({ language: z.enum(['ur', 'roman_ur']) });
 
 /** Speech-to-text for multipart audio turns (wired in the voice module). */
 export interface AudioTurnHandler {
-  transcribe(audio: Buffer, mimetype: string, lang: 'ur' | 'en'): Promise<{ text: string; raw: string }>;
+  /** target = the session's chat language (Urdu script, Roman Urdu or English). */
+  transcribe(audio: Buffer, mimetype: string, target: 'ur' | 'roman_ur' | 'en'): Promise<{ text: string; raw: string }>;
 }
 
 const audioUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 } });
@@ -52,7 +53,7 @@ export function trainingRoutes(service: TrainingService, stt: AudioTurnHandler |
       // Voice turn: audio → speech-to-text → same text pipeline
       if (!stt) throw badRequest('Server-side voice is off (VOICE_PROVIDER=browser). Send text instead.');
       const { session } = await service.state(auth(req).userId, sessionId);
-      const { text, raw } = await stt.transcribe(req.file.buffer, req.file.mimetype, session.mode === 'english_practice' ? 'en' : 'ur');
+      const { text, raw } = await stt.transcribe(req.file.buffer, req.file.mimetype, session.language);
       res.json(await service.turn(auth(req).userId, sessionId, text, { transcriptRaw: raw, voice: true }));
       return;
     }

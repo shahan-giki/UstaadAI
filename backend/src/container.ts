@@ -33,6 +33,9 @@ import { UrduRoleplayWorkflow } from './modules/training/urduRoleplay.workflow';
 import { EnglishPracticeWorkflow } from './modules/training/englishPractice.workflow';
 import { EvaluationRepository } from './modules/evaluation/evaluation.repository';
 import { EvaluationService } from './modules/evaluation/evaluation.service';
+import { PollyAdapter, TranscribeAdapter } from './modules/voice/speech.adapters';
+import { VoiceService } from './modules/voice/voice.service';
+import { voiceRoutes } from './modules/voice/voice.routes';
 
 /**
  * Composition root: the only place that knows concrete classes.
@@ -66,9 +69,17 @@ export function buildContainer(config: Config, db: Db) {
   const evaluations = new EvaluationService(evaluationRepo, trainingRepo, scenarioRepo, businesses, users, policies, llm, events);
   const workflowDeps = { repo: trainingRepo, policies, llm, events };
   const workflows = { urdu_roleplay: new UrduRoleplayWorkflow(workflowDeps), english_practice: new EnglishPracticeWorkflow(workflowDeps) };
-  // Voice adapters (Phase 6) plug in here; with VOICE_PROVIDER=browser the browser does speech both ways.
-  const speech: SpeechOutput = { speak: async () => null };
-  const stt: AudioTurnHandler | null = null;
+  // Voice: AWS Transcribe + Polly, or (VOICE_PROVIDER=browser) the browser's Web Speech API does both directions.
+  const voice =
+    config.VOICE_PROVIDER === 'aws'
+      ? new VoiceService(
+          new TranscribeAdapter(config.AWS_REGION, { ur: config.TRANSCRIBE_UR_LANG, en: config.TRANSCRIBE_EN_LANG }),
+          new PollyAdapter(config.AWS_REGION, { ur: config.POLLY_URDU_VOICE, en: config.POLLY_EN_VOICE }, storage),
+          llm,
+        )
+      : null;
+  const speech: SpeechOutput = voice ?? { speak: async () => null };
+  const stt: AudioTurnHandler | null = voice;
   const training = new TrainingService(trainingRepo, scenarioRepo, businesses, users, evaluations, workflows, speech);
 
   // Observer wiring: finish → session.completed → evaluation → session.evaluated → reporting
@@ -93,7 +104,7 @@ export function buildContainer(config: Config, db: Db) {
     events,
     llm,
     policies,
-    routers: [publicRouter, authRoutes(authService, users), businessRoutes(businesses), policyRoutes(policies), scenarioRoutes(scenarios), trainingRoutes(training, stt), employeeRoutes(employeeService, reporting), reportingRoutes(reporting)],
+    routers: [publicRouter, authRoutes(authService, users), businessRoutes(businesses), policyRoutes(policies), scenarioRoutes(scenarios), trainingRoutes(training, stt), voiceRoutes(voice), employeeRoutes(employeeService, reporting), reportingRoutes(reporting)],
     seed: () =>
       seedSampleData({
         businesses,
