@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useMutation } from '@tanstack/react-query';
 import { api } from '../api/endpoints';
 import { isUrduScript, t } from '../i18n/strings';
-import { UI_LANG } from '../prefs';
+import { useUiLang } from '../prefs';
 import { SmartText, useToast } from './ui';
 
 interface Turn {
@@ -12,12 +12,12 @@ interface Turn {
 }
 
 /** Shop-policy and how-to helper. It cannot approve a scenario or mark anyone ready. */
-export function HelpButton({ light = false }: { light?: boolean }) {
+export function HelpButton({ light = false, icon = false }: { light?: boolean; icon?: boolean }) {
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
-  const lang = UI_LANG;
+  const lang = useUiLang();
   const openLabel = t('helpOpen', lang);
 
   const ask = useMutation({
@@ -38,10 +38,21 @@ export function HelpButton({ light = false }: { light?: boolean }) {
     <>
       <button
         type="button"
+        aria-label={openLabel}
         onClick={() => setOpen(true)}
-        className={`shrink-0 rounded-full px-3 text-[15px] font-semibold ${isUrduScript(openLabel) ? 'min-h-14' : 'min-h-11'} ${light ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-indigo text-white'}`}
+        className={`shrink-0 rounded-full text-[15px] font-semibold ${icon ? 'flex min-h-11 min-w-11 items-center justify-center' : `px-3 ${isUrduScript(openLabel) ? 'min-h-14' : 'min-h-11'}`} ${light ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-indigo text-white'}`}
       >
-        {isUrduScript(openLabel) ? <span className="urdu-label">{openLabel}</span> : openLabel}
+        {icon ? (
+          <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7V14" />
+            <path d="M12 17h.01" />
+          </svg>
+        ) : isUrduScript(openLabel) ? (
+          <span className="urdu-chip">{openLabel}</span>
+        ) : (
+          openLabel
+        )}
       </button>
       {open && createPortal(
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40" role="presentation" onClick={() => setOpen(false)}>

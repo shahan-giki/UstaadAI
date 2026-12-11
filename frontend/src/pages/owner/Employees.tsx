@@ -7,7 +7,7 @@ import { ConfirmReadiness, ReadinessBadge, topicLabel } from '../../components/R
 import { Button, EmptyState, ErrorNote, SampleDataBadge, Spinner, useToast } from '../../components/ui';
 import { Bar } from './Dashboard';
 import { jobLabel, shortLabel } from '../../i18n/present';
-import { useT } from '../../prefs';
+import { useT, useUiLang } from '../../prefs';
 
 export default function Employees() {
   const { id } = useParams();
@@ -41,13 +41,14 @@ function EmployeeList() {
 
 function EmployeeRow({ e }: { e: EmployeeSummary }) {
   const tt = useT();
+  const lang = useUiLang();
   return (
     <li className="space-y-3 rounded-2xl border border-line bg-surface p-4">
       <Link to={`/owner/employees/${e.id}`} className="block">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="font-semibold">{shortLabel(e.name)}</p>
-            <p className="text-[14px] text-muted">{jobLabel(e.job_title, tt('navStaff'))}</p>
+            <p className="text-[14px] text-muted">{jobLabel(e.job_title, tt('navStaff'), lang)}</p>
           </div>
           <span className="text-right">
             <span className="block text-[24px] font-bold leading-none tabular-nums text-indigo">{e.avg_score ?? '—'}</span>
@@ -68,6 +69,7 @@ function EmployeeRow({ e }: { e: EmployeeSummary }) {
 function EmployeeDetail({ id }: { id: string }) {
   const p = useQuery({ queryKey: ['progress', id], queryFn: () => api.employeeProgress(id) });
   const tt = useT();
+  const lang = useUiLang();
   if (p.isLoading) return <Spinner />;
   if (p.error || !p.data) return <ErrorNote error={p.error ?? tt('notFound')} />;
   const { employee, sessions, weakestCriteria, topics } = p.data;
@@ -79,7 +81,7 @@ function EmployeeDetail({ id }: { id: string }) {
       <section className="space-y-3 rounded-2xl border border-line bg-surface p-4">
         <div>
           <h1 className="text-[22px] font-bold">{shortLabel(employee.name)}</h1>
-          <p className="text-muted">{jobLabel(employee.job_title, tt('navStaff'))}</p>
+          <p className="text-muted">{jobLabel(employee.job_title, tt('navStaff'), lang)}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <ReadinessBadge status={employee.readiness_status} />
@@ -94,7 +96,7 @@ function EmployeeDetail({ id }: { id: string }) {
           <h2 className="text-[19px] font-semibold">{tt('weakestAreas')}</h2>
           <ul className="space-y-2.5">
             {topics.slice(0, 3).map((t) => (
-              <Bar key={t.topic} label={topicLabel(t.topic)} pct={t.avg_score} note={`${t.n}×`} />
+              <Bar key={t.topic} label={topicLabel(t.topic, lang)} pct={t.avg_score} note={`${t.n}×`} />
             ))}
             {weakestCriteria.map((c) => (
               <Bar key={c.criterion} label={c.criterion} pct={c.pct} />
@@ -135,7 +137,7 @@ function AddEmployee({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient();
   const toast = useToast();
   const tt = useT();
-  const [f, setF] = useState({ name: '', email: '', password: '', jobTitle: '', preferredLanguage: 'roman_ur' as Language });
+  const [f, setF] = useState({ name: '', email: '', password: '', jobTitle: '', preferredLanguage: 'en' as Language });
   const add = useMutation({
     mutationFn: () => api.addEmployee(f),
     onSuccess: () => {
@@ -174,7 +176,8 @@ function AddEmployee({ onDone }: { onDone: () => void }) {
         <label className="block">
           <span className="text-[15px] text-muted">{tt('language')}</span>
           <select className={`${input} bg-surface`} value={f.preferredLanguage} onChange={set('preferredLanguage')}>
-            <option value="roman_ur">Roman Urdu</option>
+            <option value="en">English</option>
+            <option value="ur">اردو</option>
           </select>
         </label>
       </div>

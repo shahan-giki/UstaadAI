@@ -2,15 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
-import type { ChatMessage, Language, SessionStart, TurnResult } from '../../api/types';
+import type { ChatMessage, SessionStart, TurnResult } from '../../api/types';
 import { useAppConfig } from '../../auth';
-import { moodLabel } from '../../i18n/present';
-import { isUrduScript, situationFor, t } from '../../i18n/strings';
+import { isUrduScript, t } from '../../i18n/strings';
 import { HelpButton } from '../../components/HelpChat';
 import { MicButton } from '../../components/MicButton';
 import { VideoStage } from '../../components/VideoStage';
 import { Button, SampleDataBadge, SmartText, Spinner, useToast } from '../../components/ui';
-import { UI_LANG, useT } from '../../prefs';
+import { useT, useUiLang } from '../../prefs';
 import { speakReply, stopSpeaking } from '../../voice';
 
 export default function Training() {
@@ -30,18 +29,16 @@ export default function Training() {
   const [draft, setDraft] = useState('');
   const [done, setDone] = useState(false);
   const [voiceOn, setVoiceOn] = useState(initial?.session.input_mode === 'voice' || initial?.session.input_mode === 'video');
-  const [lang, setLang] = useState<Language>(UI_LANG);
   const [showSituation, setShowSituation] = useState(true);
   const endRef = useRef<HTMLDivElement>(null);
 
-  const uiLang = UI_LANG;
+  const uiLang = useUiLang();
   const isEnglish = session?.mode === 'english_practice';
   const voiceLang = isEnglish ? 'en' : 'ur';
 
   useEffect(() => {
     if (state.data) {
       setMessages(state.data.messages);
-      setLang(state.data.session.language === 'ur' ? UI_LANG : state.data.session.language);
       setDone(state.data.session.status !== 'active');
       setVoiceOn(state.data.session.input_mode === 'voice' || state.data.session.input_mode === 'video');
     }
@@ -94,11 +91,6 @@ export default function Training() {
     },
     onError: (e) => toast((e as Error).message, 'error'),
   });
-  useEffect(() => {
-    if (!session || session.mode === 'english_practice' || session.language !== 'ur') return;
-    api.setSessionLanguage(id, UI_LANG).catch(() => {});
-  }, [session, id]);
-
   const busy = sendText.isPending || sendAudio.isPending;
   const employeeTurns = messages.filter((m) => m.role === 'employee' && !m.id.startsWith('tmp-')).length;
 
@@ -127,7 +119,7 @@ export default function Training() {
             <p className="truncate font-semibold leading-tight">{scenario.persona.name}</p>
             <p className="truncate text-[13px] text-white/75">
               {t('aiCustomer', uiLang)}
-              {isEnglish ? ` · Angrezi · ${scenario.persona.mood}` : moodLabel(scenario.persona.mood) ? ` · ${moodLabel(scenario.persona.mood)}` : ''}
+              {isEnglish ? ` · ${scenario.persona.mood}` : uiLang === 'en' && scenario.persona.mood ? ` · ${scenario.persona.mood}` : ''}
             </p>
           </div>
           <HelpButton light />
@@ -144,7 +136,7 @@ export default function Training() {
         </button>
         {showSituation && (
           <div className="pb-2">
-            <SmartText text={situationFor(scenario, isEnglish ? 'en' : lang)} className="text-[16px]" />
+            <SmartText text={isEnglish || uiLang === 'en' ? scenario.title : scenario.situation_ur} className="text-[16px]" />
             {scenario.is_sample && <SampleDataBadge className="mt-1" />}
           </div>
         )}
@@ -153,7 +145,7 @@ export default function Training() {
       {session.input_mode === 'video' && (
         <VideoStage
           personaName={scenario.persona.name}
-          caption={[...messages].reverse().find((m) => m.role === 'ai')?.display_text ?? situationFor(scenario, isEnglish ? 'en' : lang)}
+          caption={[...messages].reverse().find((m) => m.role === 'ai')?.display_text ?? (isEnglish || uiLang === 'en' ? scenario.title : scenario.situation_ur)}
           speechLang={voiceLang}
           disabled={busy || done}
           recordLabel={t('record', uiLang)}

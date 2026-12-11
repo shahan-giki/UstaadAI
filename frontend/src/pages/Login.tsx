@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/endpoints';
-import { NightButton } from '../components/Appearance';
+import { LangToggle, NightButton } from '../components/Appearance';
 import { Button, ErrorNote, SampleDataBadge } from '../components/ui';
 import { useT } from '../prefs';
 
@@ -30,28 +30,16 @@ export default function Login() {
     <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-cotton">
       <header className="bg-indigo text-white">
         <div className="ajrak-band" />
-        <div className="flex items-start justify-between gap-3 px-5 py-4">
-          <div className="min-w-0">
-            <p className="text-[15px] text-white/75">SkillPilot</p>
-            <h1 className="mt-1 text-[26px] font-bold leading-tight">{tt('loginTitle')}</h1>
+        <div className="flex items-center justify-between gap-3 px-4 py-4">
+          <h1 className="text-[26px] font-bold leading-tight">{tt('loginHeading')}</h1>
+          <div className="flex shrink-0 items-center gap-1">
+            <LangToggle light />
+            <NightButton light />
           </div>
-          <NightButton light />
         </div>
       </header>
 
       <main className="flex-1 space-y-5 px-4 py-5">
-        <section aria-labelledby="how-to-start">
-          <h2 id="how-to-start" className="text-[18px] font-semibold">
-            {tt('loginStepsTitle')}
-          </h2>
-          <ol className="mt-2 space-y-1 text-[16px] text-ink">
-            <li>{tt('loginStep1')}</li>
-            <li>{tt('loginStep2')}</li>
-            <li>{tt('loginStep3')}</li>
-            <li>{tt('loginStep4')}</li>
-          </ol>
-        </section>
-
         <div className="space-y-3">
           <Button className="w-full" onClick={() => login.mutate(SAMPLE.owner)} busy={login.isPending && login.variables?.email === SAMPLE.owner.email}>
             {tt('loginOwner')}
@@ -62,17 +50,6 @@ export default function Login() {
           </Button>
           <p className="-mt-1 text-[14px] text-muted">{tt('loginBilalHint')}</p>
           <SampleDataBadge />
-        </div>
-
-        <div className="space-y-2 rounded-2xl border border-line bg-surface p-3" aria-label={tt('loginExample')}>
-          <div className="max-w-[92%] rounded-2xl rounded-tl-sm bg-cotton px-4 py-2">
-            <p className="text-[16px]">{tt('loginCustomerLine')}</p>
-            <p className="text-[13px] text-muted">{tt('loginCustomer')}</p>
-          </div>
-          <div className="ms-auto max-w-[92%] rounded-2xl rounded-tr-sm bg-bubble-me px-4 py-2">
-            <p className="text-[16px]">{tt('loginReply')}</p>
-          </div>
-          <p className="text-[14px] text-[#7a5306]">{tt('loginPolicy')}</p>
         </div>
 
         <form

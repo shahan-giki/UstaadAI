@@ -6,7 +6,7 @@ import { OwnerJourney } from '../../components/Guide';
 import { ConfirmReadiness, ReadinessBadge, topicLabel } from '../../components/Readiness';
 import { ErrorNote, Spinner } from '../../components/ui';
 import { shortLabel } from '../../i18n/present';
-import { useT } from '../../prefs';
+import { useT, useUiLang } from '../../prefs';
 
 export default function Dashboard() {
   const overview = useQuery({ queryKey: ['overview'], queryFn: api.overview });
@@ -14,6 +14,7 @@ export default function Dashboard() {
 
   const logout = useLogout();
   const tt = useT();
+  const lang = useUiLang();
   if (overview.isLoading || employees.isLoading) return <Spinner label={tt('loading')} />;
   const o = overview.data;
   const awaiting = employees.data?.employees.filter((e) => e.readiness_status === 'suggested_ready') ?? [];
@@ -79,7 +80,7 @@ export default function Dashboard() {
           <p className="text-[14px] text-muted">{tt('weaknessHint')}</p>
           <ul className="space-y-2.5">
             {o.weakest_topics.map((topic) => (
-              <Bar key={topic.topic} label={topicLabel(topic.topic)} pct={topic.avg_score} note={tt('sessionsNote', { n: topic.n })} />
+              <Bar key={topic.topic} label={topicLabel(topic.topic, lang)} pct={topic.avg_score} note={tt('sessionsNote', { n: topic.n })} />
             ))}
             {o.weakest_criteria.map((c) => (
               <Bar key={c.criterion} label={c.criterion} pct={c.pct} note={tt('allStaffNote')} />

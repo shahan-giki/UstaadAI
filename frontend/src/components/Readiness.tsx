@@ -45,4 +45,4 @@ export function ConfirmReadiness({ employeeId, name, status }: { employeeId: str
   );
 }
 
-export const topicLabel = (topic: string) => typeLabel(topic);
+export const topicLabel = (topic: string, lang: 'en' | 'ur') => typeLabel(topic, lang);

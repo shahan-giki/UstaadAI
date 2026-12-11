@@ -5,15 +5,14 @@ import { api } from '../../api/endpoints';
 import type { Scenario } from '../../api/types';
 import { useMe } from '../../auth';
 import { personaLine, scenarioDetail, scenarioHeading } from '../../i18n/present';
-import { t } from '../../i18n/strings';
 import { StaffJourney, StepLabel } from '../../components/Guide';
 import { PracticeModePicker, type InputMode } from '../../components/PracticeMode';
 import { EmptyState, ErrorNote, SampleDataBadge, Spinner, useToast } from '../../components/ui';
-import { UI_LANG, useT } from '../../prefs';
+import { useT, useUiLang } from '../../prefs';
 
 export default function EmployeeHome() {
   const me = useMe().data!;
-  const lang = UI_LANG;
+  const lang = useUiLang();
   const tt = useT();
   const nav = useNavigate();
   const toast = useToast();
@@ -30,9 +29,9 @@ export default function EmployeeHome() {
     <div className="space-y-5">
       <section>
         <p className="text-muted">
-          {t('greeting', lang)}, {me.name.replace(/\s*\([^)]*\)/g, '').trim()}
+          {tt('greeting')}, {me.name.replace(/\s*\([^)]*\)/g, '').trim()}
         </p>
-        <h1 className="text-[24px] font-bold leading-snug">{t('pickScenario', lang)}</h1>
+        <h1 className="text-[24px] font-bold leading-snug">{tt('pickScenario')}</h1>
       </section>
 
       <section>
@@ -40,7 +39,7 @@ export default function EmployeeHome() {
         <PracticeModePicker
           value={inputMode}
           onChange={setInputMode}
-          labels={{ text: t('textMode', lang), voice: t('voiceMode', lang), video: t('videoMode', lang) }}
+          labels={{ text: tt('textMode'), voice: tt('voiceMode'), video: tt('videoMode') }}
         />
       </section>
 
@@ -48,7 +47,7 @@ export default function EmployeeHome() {
 
       {list.isLoading && <Spinner />}
       <ErrorNote error={list.error} />
-      {!list.isLoading && urdu.length === 0 && <EmptyState title={t('noScenarios', lang)} />}
+      {!list.isLoading && urdu.length === 0 && <EmptyState title={tt('noScenarios')} />}
 
       <ul className="space-y-3">
         {urdu.map((s, i) => (
@@ -62,17 +61,17 @@ export default function EmployeeHome() {
                 <p className="mb-2 text-[14px] font-semibold text-[#7a5306]">{tt('startHere')}</p>
               )}
               <div className="flex items-start justify-between gap-3">
-                <h2 className="text-[18px] font-semibold leading-snug">{scenarioHeading(s, false)}</h2>
+                <h2 className="text-[18px] font-semibold leading-snug">{scenarioHeading(s, lang)}</h2>
                 {start.isPending && start.variables?.id === s.id ? (
                   <span className="mt-1 h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-indigo/25 border-t-indigo" />
                 ) : (
                   <span aria-hidden className="mt-1 shrink-0 rounded-full bg-indigo-soft px-3 py-1 text-[14px] font-semibold text-indigo">
-                    {t('start', lang)}
+                    {tt('start')}
                   </span>
                 )}
               </div>
-              {scenarioDetail(s, false) && <p className="mt-1 text-[16px] text-ink/85">{scenarioDetail(s, false)}</p>}
-              <p className="mt-2 text-[14px] text-muted">{personaLine(s.persona, false)}</p>
+              {scenarioDetail(s, lang) && <p className="mt-1 text-[16px] text-ink/85">{scenarioDetail(s, lang)}</p>}
+              <p className="mt-2 text-[14px] text-muted">{personaLine(s.persona, lang)}</p>
               {s.is_sample && <SampleDataBadge className="mt-2" />}
             </button>
           </li>
@@ -82,9 +81,9 @@ export default function EmployeeHome() {
       <StaffJourney />
 
       <Link to="/app/english" className="block rounded-2xl bg-indigo p-4 text-white">
-        <p className="text-[18px] font-semibold">{t('englishCardTitle', lang)}</p>
+        <p className="text-[18px] font-semibold">{tt('englishCardTitle')}</p>
         <p className="mt-1 text-white/80">
-          {t('englishCardBody', lang)}
+          {tt('englishCardBody')}
         </p>
       </Link>
     </div>

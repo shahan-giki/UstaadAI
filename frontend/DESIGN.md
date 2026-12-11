@@ -1,6 +1,6 @@
 # SkillPilot design system
 
-Mobile-first training app for shop staff on a cheap Android phone. WhatsApp-like chat, Roman Urdu left to right, large tap targets. Generated with `ui-ux-pro-max` on 12 Dec 2026, then locked against the build rules. The screens themselves are Roman Urdu only; Urdu script is not a language of the interface.
+Mobile-first training app for shop staff on a cheap Android phone. WhatsApp-like chat, large tap targets. The screens open in English, left to right. A header control switches every menu and label into Urdu script (Nastaliq, right to left). Generated with `ui-ux-pro-max` on 12 Dec 2026, then locked against the build rules.
 
 ## How this file was chosen
 
@@ -12,7 +12,7 @@ python3 .cursor/skills/ui-ux-pro-max/scripts/search.py "employee training retail
 
 That run recommended Swiss minimalism, messenger blue `#2563EB`, and Rubik / Nunito Sans, with an ecommerce mood. A narrower retry (`workplace training mobile app`) recommended claymorphism, indigo `#4F46E5` plus orange, and Inter / Playfair Display.
 
-Both are off for this product. A generic blue SaaS skin looks like a template. Clay shadows and a display serif fight readability on a cheap phone. The build rules win when they disagree: cheap-Android readability and big tap targets first. The interface is Roman Urdu, left to right, in Hind. Urdu script is not a language of the screens. If a shop rule is stored in Urdu script, that quote still uses **Noto Nastaliq Urdu**.
+Both are off for this product. A generic blue SaaS skin looks like a template. Clay shadows and a display serif fight readability on a cheap phone. The build rules win when they disagree: cheap-Android readability and big tap targets first. English uses Hind, left to right. Urdu uses **Noto Nastaliq Urdu**, right to left.
 
 The palette below is the one already on every screen (indigo, haldi, cotton, mehndi). It stays.
 
@@ -79,6 +79,6 @@ Do not swap Urdu to Rubik, Nunito, Inter, or Playfair.
 - [x] Visible keyboard focus
 - [x] Reduced motion respected
 - [x] Tap targets at least 44px (primary buttons 48px)
-- [x] Roman Urdu, left to right, in Hind. Urdu script is not an interface language
+- [x] English by default. Urdu toggle uses Nastaliq and right to left
 - [x] Sample data badge on seeded content
 - [x] Score bars labelled with the number, not colour alone

@@ -6,7 +6,7 @@ import { OwnerJourney } from '../../components/Guide';
 import { Button, EmptyState, ErrorNote, SampleDataBadge, Spinner, useToast } from '../../components/ui';
 import { useLogout } from '../../auth';
 import { behaviourLine, personaLine, scenarioDetail, scenarioHeading, typeLabel } from '../../i18n/present';
-import { useT } from '../../prefs';
+import { useT, useUiLang } from '../../prefs';
 
 const FILTERS: { key: ScenarioStatus | 'all'; label: 'filterPending' | 'filterApproved' | 'filterRejected' | 'filterAll' }[] = [
   { key: 'pending_approval', label: 'filterPending' },
@@ -19,6 +19,7 @@ export default function Scenarios() {
   const qc = useQueryClient();
   const toast = useToast();
   const tt = useT();
+  const lang = useUiLang();
   const [filter, setFilter] = useState<ScenarioStatus | 'all'>('pending_approval');
   const [type, setType] = useState('');
   const list = useQuery({ queryKey: ['scenarios'], queryFn: () => api.scenarios() });
@@ -55,7 +56,7 @@ export default function Scenarios() {
             <option value="">{tt('scenarioMix')}</option>
             {types.data?.types.map((item) => (
               <option key={item.type} value={item.type}>
-                {tt('scenarioOnly', { label: typeLabel(item.label) })}
+                {tt('scenarioOnly', { label: typeLabel(item.label, lang) })}
               </option>
             ))}
           </select>
@@ -109,8 +110,8 @@ function ScenarioCard({ s }: { s: Scenario }) {
   const refresh = () => qc.invalidateQueries({ queryKey: ['scenarios'] });
 
   const tt = useT();
-  const english = s.type === 'english_conversation';
-  const heading = scenarioHeading(s, english);
+  const lang = useUiLang();
+  const heading = scenarioHeading(s, lang);
   const approve = useMutation({ mutationFn: () => api.approveScenario(s.id), onSuccess: () => (refresh(), toast(tt('approvedToast', { title: heading }))) });
   const reject = useMutation({ mutationFn: () => api.rejectScenario(s.id), onSuccess: () => (refresh(), toast(tt('rejectedToast', { title: heading }))) });
   const chip = statusChip[s.status];
@@ -120,7 +121,7 @@ function ScenarioCard({ s }: { s: Scenario }) {
       <div className="space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className={`rounded-full border px-2.5 py-0.5 text-[13px] font-semibold ${chip.cls}`}>{tt(chip.key)}</span>
-          <span className="text-[13px] text-muted">{typeLabel(s.type)}</span>
+          <span className="text-[13px] text-muted">{typeLabel(s.type, lang)}</span>
           {s.is_sample && <SampleDataBadge />}
         </div>
         {editing ? (
@@ -128,14 +129,14 @@ function ScenarioCard({ s }: { s: Scenario }) {
         ) : (
           <>
             <h3 className="text-[18px] font-semibold leading-snug">{heading}</h3>
-            {scenarioDetail(s, english) && <p className="text-[16px] text-ink/85">{scenarioDetail(s, english)}</p>}
-            <p className="text-[15px] text-muted">{tt('aiPlays', { who: personaLine(s.persona, english) })}</p>
+            {scenarioDetail(s, lang) && <p className="text-[16px] text-ink/85">{scenarioDetail(s, lang)}</p>}
+            <p className="text-[15px] text-muted">{tt('aiPlays', { who: personaLine(s.persona, lang) })}</p>
             {s.expected_behaviour.length > 0 && (
               <div>
                 <p className="text-[15px] font-semibold">{tt('goodEmployee')}</p>
                 <ul className="mt-1 list-disc space-y-0.5 ps-5 text-[15px]">
                   {s.expected_behaviour.map((b, i) => (
-                    <li key={i}>{behaviourLine(b, english)}</li>
+                    <li key={i}>{behaviourLine(b)}</li>
                   ))}
                 </ul>
               </div>

@@ -1,4 +1,4 @@
-import { usePrefs, useT } from '../prefs';
+import { usePrefs, useT, type UiLang } from '../prefs';
 
 function Moon() {
   return (
@@ -17,7 +17,27 @@ function Sun() {
   );
 }
 
-/** Night mode. The website stays in Roman Urdu. */
+/** English is the default. اردو switches every menu into Urdu script. */
+export function LangToggle({ light = false }: { light?: boolean }) {
+  const { lang, setLang } = usePrefs();
+  const face = (id: UiLang) => {
+    const on = lang === id;
+    if (light) return on ? 'bg-white text-indigo' : 'text-white/85';
+    return on ? 'bg-indigo text-white' : 'text-muted';
+  };
+  return (
+    <div role="group" aria-label="Language" className={`flex items-center rounded-full p-0.5 ${light ? 'bg-white/10' : 'bg-surface shadow-[inset_0_0_0_1px_var(--color-line)]'}`}>
+      <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')} className={`min-h-11 rounded-full px-2.5 text-[14px] font-semibold ${face('en')}`}>
+        EN
+      </button>
+      <button type="button" aria-pressed={lang === 'ur'} onClick={() => setLang('ur')} className={`min-h-11 rounded-full px-2.5 text-[14px] font-semibold ${face('ur')}`}>
+        <span className="urdu-chip">اردو</span>
+      </button>
+    </div>
+  );
+}
+
+/** Night mode. Language is a separate control. */
 export function NightButton({ light = false }: { light?: boolean }) {
   const { night, toggleNight } = usePrefs();
   const tt = useT();
@@ -30,5 +50,7 @@ export function NightButton({ light = false }: { light?: boolean }) {
 }
 
 export function Qadam({ n, total }: { n: number; total: number }) {
-  return <p className="text-[14px] font-semibold text-[#7a5306]">{`Qadam ${n} / ${total}`}</p>;
+  const tt = useT();
+  const { lang } = usePrefs();
+  return <p className={`text-[14px] font-semibold text-[#7a5306] ${lang === 'ur' ? 'urdu-chip' : ''}`}>{tt('stepCount', { n, total })}</p>;
 }
