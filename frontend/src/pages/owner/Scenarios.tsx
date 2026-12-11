@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import type { Scenario, ScenarioStatus } from '../../api/types';
+import { OwnerJourney } from '../../components/Guide';
 import { Button, EmptyState, ErrorNote, SampleDataBadge, SmartText, Spinner, useToast } from '../../components/ui';
+import { useLogout } from '../../auth';
 
 const FILTERS: { key: ScenarioStatus | 'all'; label: string }[] = [
   { key: 'pending_approval', label: 'Needs approval' },
@@ -32,9 +34,12 @@ export default function Scenarios() {
   const all = list.data?.scenarios ?? [];
   const shown = filter === 'all' ? all : all.filter((s) => s.status === filter);
   const pending = all.filter((s) => s.status === 'pending_approval').length;
+  const approved = all.filter((s) => s.status === 'approved').length;
+  const logout = useLogout();
 
   return (
     <div className="space-y-5">
+      <OwnerJourney place="scenarios" pending={pending} approved={approved} awaiting={0} onLogout={() => logout.mutate()} />
       <section>
         <h1 className="text-[24px] font-bold">Training scenarios</h1>
         <p className="text-muted">AI aap ki policies se scenarios banata hai. Staff ko sirf wohi nazar aate hain jo aap approve karein.</p>

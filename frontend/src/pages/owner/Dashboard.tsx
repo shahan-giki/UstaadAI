@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
+import { useLogout } from '../../auth';
+import { OwnerJourney } from '../../components/Guide';
 import { ConfirmReadiness, ReadinessBadge, topicLabel } from '../../components/Readiness';
 import { ErrorNote, Spinner } from '../../components/ui';
 
@@ -8,6 +10,7 @@ export default function Dashboard() {
   const overview = useQuery({ queryKey: ['overview'], queryFn: api.overview });
   const employees = useQuery({ queryKey: ['employees'], queryFn: api.employees });
 
+  const logout = useLogout();
   if (overview.isLoading || employees.isLoading) return <Spinner label="Loading…" />;
   const o = overview.data;
   const awaiting = employees.data?.employees.filter((e) => e.readiness_status === 'suggested_ready') ?? [];
@@ -15,6 +18,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       <ErrorNote error={overview.error || employees.error} />
+      <OwnerJourney pending={o?.scenarios_pending ?? 0} approved={o?.scenarios_approved ?? 0} awaiting={awaiting.length} onLogout={() => logout.mutate()} />
       <h1 className="text-[24px] font-bold">Aaj ka hisaab</h1>
 
       {/* Decisions only the owner can make come first */}
@@ -44,7 +48,11 @@ export default function Dashboard() {
             <ConfirmReadiness employeeId={e.id} name={e.name} status={e.readiness_status} />
           </div>
         ))}
-        {o && o.scenarios_pending === 0 && awaiting.length === 0 && <p className="rounded-2xl bg-white p-4 text-muted">Abhi koi faisla baqi nahi.</p>}
+        {o && o.scenarios_pending === 0 && awaiting.length === 0 && (
+          <p className="rounded-2xl bg-white p-4 text-muted">
+            {o.scenarios_approved > 0 ? 'Approve ka faisla baqi nahi. Upar qadam 3: Bilal se practice karwayein.' : 'Pehle scenarios generate karein, phir approve.'}
+          </p>
+        )}
       </section>
 
       {o && (

@@ -22,8 +22,8 @@ const Icon = ({ d }: { d: React.ReactNode }) => (
 );
 
 const ownerNav: NavItem[] = [
-  { to: '/owner', label: 'Dashboard', icon: <Icon d={I.home} /> },
-  { to: '/owner/policies', label: 'Policies', icon: <Icon d={I.doc} /> },
+  { to: '/owner', label: 'Faislay', icon: <Icon d={I.home} /> },
+  { to: '/owner/policies', label: 'Qawaid', icon: <Icon d={I.doc} /> },
   { to: '/owner/scenarios', label: 'Scenarios', icon: <Icon d={I.cards} /> },
   { to: '/owner/employees', label: 'Staff', icon: <Icon d={I.people} /> },
 ];

@@ -30,6 +30,29 @@ export default function Login() {
         <p className="mt-6 text-[15px] text-white/75">SkillPilot</p>
         <h1 className="mt-1 text-[30px] font-bold leading-tight">Naye staff ki training, aap ki dukaan ke apne qawaid par.</h1>
 
+        <section aria-labelledby="how-to-start" className="mt-5">
+          <h2 id="how-to-start" className="text-[18px] font-semibold">
+            Pehle yeh, phir woh
+          </h2>
+          <ol className="mt-2 space-y-1 text-[16px] text-white/90">
+            <li>1. Owner login — naye scenarios approve karein</li>
+            <li>2. Log out, phir Bilal login</li>
+            <li>3. Ek scenario kholein aur jawab dein</li>
+            <li>4. Owner wapas — Confirm Ready</li>
+          </ol>
+          <div className="mt-4 space-y-3">
+            <Button variant="secondary" className="w-full" onClick={() => login.mutate(SAMPLE.owner)} busy={login.isPending && login.variables?.email === SAMPLE.owner.email}>
+              1. Login as Owner
+            </Button>
+            <p className="-mt-1 text-[14px] text-white/75">Qawaid dekhein, scenarios banayein, Approve dabayein.</p>
+            <Button variant="secondary" className="w-full" onClick={() => login.mutate(SAMPLE.employee)} busy={login.isPending && login.variables?.email === SAMPLE.employee.email}>
+              2. Login as Bilal
+            </Button>
+            <p className="-mt-1 text-[14px] text-white/75">Jab owner approve kar chuke hon, practice karein.</p>
+            <SampleDataBadge />
+          </div>
+        </section>
+
         {/* The product in one glance: an AI customer, in Urdu, and the shop's own rule it's judged against. */}
         <div className="mt-6 space-y-2" aria-label="Example conversation">
           <div className="max-w-[88%] rounded-2xl rounded-tl-sm bg-white px-4 py-2 text-ink">
@@ -46,16 +69,6 @@ export default function Login() {
       </div>
 
       <div className="flex-1 space-y-5 px-5 py-6">
-        <div className="space-y-3">
-          <Button className="w-full" onClick={() => login.mutate(SAMPLE.owner)} busy={login.isPending && login.variables?.email === SAMPLE.owner.email}>
-            Login as Owner (sample)
-          </Button>
-          <Button variant="secondary" className="w-full" onClick={() => login.mutate(SAMPLE.employee)} busy={login.isPending && login.variables?.email === SAMPLE.employee.email}>
-            Login as Employee — Bilal (sample)
-          </Button>
-          <SampleDataBadge />
-        </div>
-
         <form
           className="space-y-3 border-t border-line pt-5"
           onSubmit={(e) => {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
+import { StepLabel } from '../../components/Guide';
 import { PracticeModePicker, type InputMode } from '../../components/PracticeMode';
 import { EmptyState, ErrorNote, SampleDataBadge, Spinner, useToast } from '../../components/ui';
 
@@ -24,7 +25,15 @@ export default function EnglishPractice() {
         <p className="text-muted">Foreign ya overseas customer se English mein baat karein. Baad mein har ghalti Roman Urdu mein samjhai jayegi — grammar, behtar alfaaz aur aap ka level.</p>
       </section>
 
-      <PracticeModePicker value={inputMode} onChange={setInputMode} labels={{ text: 'Type', voice: 'Speak', video: 'Video' }} />
+      <section className="rounded-2xl border border-haldi bg-haldi-soft p-4">
+        <p className="text-[14px] font-semibold text-[#7a5306]">Qadam 2 / 2</p>
+        <p className="mt-1 text-[16px]">Tareeqa neeche set hai. Kisi English scenario par tap karein. Ghalatiyan Roman Urdu mein samjhai jayengi.</p>
+      </section>
+      <section>
+        <StepLabel n={1}>Tareeqa</StepLabel>
+        <PracticeModePicker value={inputMode} onChange={setInputMode} labels={{ text: 'Type', voice: 'Speak', video: 'Video' }} />
+      </section>
+      <StepLabel n={2}>Scenario chunein</StepLabel>
 
       {list.isLoading && <Spinner />}
       <ErrorNote error={list.error} />
