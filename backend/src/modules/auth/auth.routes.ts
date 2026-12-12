@@ -10,7 +10,7 @@ import { OnboardingService, RegisterPayload } from './onboarding.service';
 import type { PublicUser, UserRepository } from './user.repository';
 
 const LoginBody = z.object({ email: z.email(), password: z.string().min(1).max(200) });
-const PinBody = z.object({ pin: z.string().regex(/^\d{4}$/) });
+const PinBody = z.object({ pin: z.string().trim().min(1).max(32) });
 const PrefsBody = z.object({ preferredLanguage: z.enum(['ur', 'roman_ur', 'en']) });
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024, files: 1 } });
 

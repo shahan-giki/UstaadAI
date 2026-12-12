@@ -47,7 +47,8 @@ describe('staff invite', () => {
     const invite = await invites.issue(shopId, bilalId, 'http://127.0.0.1:5173', false);
     expect(invite.pin).toBe('2468');
     expect(invite.sentBy).toBe('owner');
-    expect(invite.message).toContain('http://127.0.0.1:5173/login');
+    expect(invite.message).not.toContain('127.0.0.1');
+    expect(invite.message).toContain('shop computer');
     expect(invite.message).toContain('PIN: 2468');
     expect(invite.message).toContain('Your shop owner sent this');
     expect(invite.whatsappUrl.startsWith('https://wa.me/?text=')).toBe(true);
@@ -55,6 +56,7 @@ describe('staff invite', () => {
 
     const again = await invites.issue(shopId, bilalId, 'https://shop.example', false);
     expect(again.pin).toBe('2468');
+    expect(again.message).toContain('https://shop.example/login');
   });
 
   it('refuses another shop and a link that is not the site address', async () => {

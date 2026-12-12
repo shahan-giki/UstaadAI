@@ -46,20 +46,36 @@ function EmployeeRow({ e }: { e: EmployeeSummary }) {
   const toast = useToast();
   const qc = useQueryClient();
   const origin = window.location.origin;
-  const send = useMutation({
-    mutationFn: (kind: 'copy' | 'whatsapp') => api.staffInvite(e.id, origin).then((r) => ({ kind, invite: r.invite })),
-    onSuccess: async ({ kind, invite }) => {
-      if (invite.sentBy !== 'owner' || !invite.whatsappUrl.startsWith('https://wa.me/?text=')) return;
+  const takeInvite = () => api.staffInvite(e.id, origin);
+  const copy = () => {
+    const text = takeInvite().then((r) => {
       qc.invalidateQueries({ queryKey: ['employees'] });
-      if (kind === 'copy') {
-        await navigator.clipboard.writeText(invite.message);
-        toast(tt('inviteCopied'));
-        return;
-      }
-      window.open(invite.whatsappUrl, '_blank', 'noopener,noreferrer');
-    },
-    onError: (err) => toast((err as Error).message, 'error'),
-  });
+      return r.invite.message;
+    });
+    const write =
+      typeof ClipboardItem !== 'undefined' && navigator.clipboard.write
+        ? navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((value) => new Blob([value], { type: 'text/plain' })) })])
+        : text.then((value) => navigator.clipboard.writeText(value));
+    write.then(() => toast(tt('inviteCopied'))).catch((err: unknown) => toast((err as Error).message, 'error'));
+  };
+  const share = () => {
+    const tab = window.open('about:blank', '_blank');
+    takeInvite()
+      .then((r) => {
+        qc.invalidateQueries({ queryKey: ['employees'] });
+        const url = r.invite.whatsappUrl;
+        if (r.invite.sentBy !== 'owner' || !url.startsWith('https://wa.me/?text=')) {
+          tab?.close();
+          return;
+        }
+        if (tab) tab.location.href = url;
+        else window.location.assign(url);
+      })
+      .catch((err: unknown) => {
+        tab?.close();
+        toast((err as Error).message, 'error');
+      });
+  };
   const replacePin = useMutation({
     mutationFn: () => api.newStaffPin(e.id, origin),
     onSuccess: () => {
@@ -94,10 +110,10 @@ function EmployeeRow({ e }: { e: EmployeeSummary }) {
         <p className="text-[28px] font-bold leading-none tracking-[0.28em] tabular-nums">{e.pin ?? '————'}</p>
         <p className="text-[14px] text-muted">{tt('inviteOwnerOnly')}</p>
         <div className="flex gap-2">
-          <button type="button" onClick={() => send.mutate('copy')} disabled={send.isPending} className="min-h-11 flex-1 rounded-lg border border-line font-semibold disabled:opacity-50">
+          <button type="button" onClick={copy} className="min-h-11 flex-1 rounded-lg border border-line font-semibold">
             {tt('copyInvite')}
           </button>
-          <button type="button" onClick={() => send.mutate('whatsapp')} disabled={send.isPending} className="min-h-11 flex-1 rounded-lg bg-indigo font-semibold text-white disabled:opacity-50">
+          <button type="button" onClick={share} className="min-h-11 flex-1 rounded-lg bg-indigo font-semibold text-white">
             {tt('shareWhatsApp')}
           </button>
         </div>

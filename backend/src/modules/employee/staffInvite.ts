@@ -41,7 +41,12 @@ export class StaffInvites {
 }
 
 function inviteMessage(name: string, pin: string, link: string): string {
-  return `Assalam o alaikum ${name}.\nSkillPilot staff login: ${link}\nPIN: ${pin}\nYour shop owner sent this. Do not forward it.`;
+  const host = new URL(link).hostname;
+  const where =
+    host === 'localhost' || host === '127.0.0.1' || host === '::1'
+      ? 'On the shop computer, open SkillPilot and choose Staff PIN.'
+      : `SkillPilot staff login: ${link}`;
+  return `Assalam o alaikum ${name}.\n${where}\nPIN: ${pin}\nYour shop owner sent this. Do not forward it.`;
 }
 
 /** The site origin only. A path, query, or hash would let a stolen session put a different link in the message. */

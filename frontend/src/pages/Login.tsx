@@ -13,6 +13,22 @@ const SAMPLE = {
   employee: { email: 'bilal@sample.pk', password: 'Staff@123' },
 };
 
+const URDU_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+
+function pinDigits(raw: string): string {
+  const mapped = [...raw]
+    .map((ch) => {
+      const urdu = URDU_DIGITS.indexOf(ch);
+      if (urdu >= 0) return String(urdu);
+      const arabic = ARABIC_DIGITS.indexOf(ch);
+      if (arabic >= 0) return String(arabic);
+      return ch;
+    })
+    .join('');
+  return mapped.replace(/\D/g, '').slice(0, 4);
+}
+
 export default function Login() {
   const qc = useQueryClient();
   const nav = useNavigate();
@@ -70,12 +86,17 @@ export default function Login() {
             }}
           >
             <p className="text-muted">{tt('pinHint')}</p>
+            <Button className="w-full" onClick={() => login.mutate({ email: '', password: '', pin: '2468' })} busy={login.isPending && login.variables?.pin === '2468'}>
+              {tt('loginPinBilal')}
+            </Button>
+            <Button variant="secondary" className="w-full" onClick={() => login.mutate({ email: '', password: '', pin: '1357' })} busy={login.isPending && login.variables?.pin === '1357'}>
+              {tt('loginPinSana')}
+            </Button>
             <input
               inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={4}
+              autoComplete="off"
               value={pin}
-              onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+              onChange={(e) => setPin(pinDigits(e.target.value))}
               className="min-h-14 w-full rounded-lg border border-line bg-cotton px-3 text-center text-[28px] tracking-[0.4em]"
               aria-label={tt('staffPin')}
             />

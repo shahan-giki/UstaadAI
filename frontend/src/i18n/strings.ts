@@ -340,6 +340,8 @@ const strings = {
   staffPin: { ur: 'عملے کا پن', roman_ur: 'Amle ka PIN', en: 'Staff PIN' },
   ownerLogin: { ur: 'مالک', roman_ur: 'Maalik', en: 'Owner' },
   pinHint: { ur: 'چار ہندسے جو مالک نے بھیجے', roman_ur: 'Chaar hindsay jo maalik ne bheje', en: 'The four digits your owner sent' },
+  loginPinBilal: { ur: 'بلال · ۲۴۶۸', roman_ur: 'Bilal · 2468', en: 'Bilal · 2468' },
+  loginPinSana: { ur: 'ثنا · ۱۳۵۷', roman_ur: 'Sana · 1357', en: 'Sana · 1357' },
   shareWhatsApp: { ur: 'واٹس ایپ', roman_ur: 'WhatsApp', en: 'WhatsApp' },
   copyInvite: { ur: 'دعوت نقل کریں', roman_ur: 'Dawat copy karein', en: 'Copy invite' },
   inviteCopied: { ur: 'نقل ہو گئی', roman_ur: 'Copy ho gayi', en: 'Invite copied' },
