@@ -1,0 +1,39 @@
+# Production compose for a single Lightsail instance (mock AI, browser voice, local storage).
+# DB is not published to the host; only the app is exposed on port 80.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: always
+    environment:
+      POSTGRES_USER: skillpilot
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      POSTGRES_DB: skillpilot
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skillpilot"]
+      interval: 3s
+      retries: 30
+
+  app:
+    build:
+      context: ../..
+      dockerfile: backend/Dockerfile
+    restart: always
+    environment:
+      NODE_ENV: production
+      PORT: "8080"
+      COOKIE_SECURE: "false"          # plain http on the Lightsail IP
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET}
+      DATABASE_URL: postgres://skillpilot:${DB_PASSWORD}@db:5432/skillpilot
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      VOICE_PROVIDER: browser
+      STORAGE: local
+    volumes:
+      - appfiles:/app/.data
+    ports: ["80:8080"]
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  dbdata:
+  appfiles:
