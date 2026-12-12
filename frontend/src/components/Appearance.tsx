@@ -23,7 +23,7 @@ export function LangToggle({ light = false }: { light?: boolean }) {
   const face = (id: UiLang) => {
     const on = lang === id;
     if (light) return on ? 'bg-white text-indigo' : 'text-white/85';
-    return on ? 'bg-ink text-cotton' : 'text-muted';
+    return on ? 'bg-indigo text-white shadow-sm' : 'text-muted hover:text-ink';
   };
   return (
     <div role="group" aria-label="Language" className={`flex items-center rounded-full p-0.5 ${light ? 'bg-white/10' : 'bg-surface shadow-[inset_0_0_0_1px_var(--color-line)]'}`}>

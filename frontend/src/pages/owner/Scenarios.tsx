@@ -70,7 +70,7 @@ export default function Scenarios() {
       </section>
       {incidentOpen && (
         <form
-          className="space-y-3 rounded-lg border border-line bg-surface p-6"
+          className="space-y-3 rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-6"
           onSubmit={(e) => {
             e.preventDefault();
             incidentDraft.mutate();
@@ -111,7 +111,7 @@ export default function Scenarios() {
             className={`min-h-11 shrink-0 rounded-full border px-4 text-[15px] ${filter === f.key ? 'border-indigo bg-indigo text-white' : 'border-line bg-surface text-ink'}`}
           >
             {tt(f.label)}
-            {f.key === 'pending_approval' && pending > 0 && <span className="ml-1.5 rounded-full bg-[#f3efe6] px-1.5 text-[13px] font-bold text-[#1c1917]">{pending}</span>}
+            {f.key === 'pending_approval' && pending > 0 && <span className="ml-1.5 rounded-full bg-[#eef0ff] px-1.5 text-[13px] font-bold text-[#0b0b1a]">{pending}</span>}
           </button>
         ))}
       </div>
@@ -119,7 +119,7 @@ export default function Scenarios() {
       {list.isLoading && <Spinner />}
       <ErrorNote error={list.error} />
       {!list.isLoading && desk.kind === 'empty' && (
-        <section className="rounded-lg border border-line bg-surface p-6">
+        <section className="rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-6">
           <h2 className="text-[22px] font-semibold">{tt('ownerEmptyTitle')}</h2>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
             {(business.data?.business.policy_count ?? 0) > 0 ? (

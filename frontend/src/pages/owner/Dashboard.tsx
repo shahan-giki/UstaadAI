@@ -39,7 +39,7 @@ export default function Dashboard() {
 
       {awaiting.length > 0 && <section className="space-y-3">
         {awaiting.map((e) => (
-          <div key={e.id} className="space-y-3 rounded-lg border border-line bg-surface p-4">
+          <div key={e.id} className="space-y-3 rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-4">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <Link to={`/owner/employees/${e.id}`} className="font-semibold text-indigo underline-offset-2 hover:underline">
@@ -68,7 +68,7 @@ export default function Dashboard() {
               <span>{o.completion_pct}%</span>
             </div>
             <div className="mt-1 h-1.5 rounded-full bg-line" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={o.completion_pct} aria-label={tt('completion')}>
-              <div className="h-full rounded-full bg-ink" style={{ width: `${o.completion_pct}%` }} />
+              <div className="h-full rounded-full bg-gradient-to-r from-indigo to-cyan transition-[width] duration-700" style={{ width: `${o.completion_pct}%` }} />
             </div>
           </div>
         </section>

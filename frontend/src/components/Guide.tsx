@@ -34,7 +34,7 @@ function useOpen(key: string) {
 export function StepLabel({ n, children }: { n: number; children: string }) {
   return (
     <p className="mb-2 flex items-center gap-2 text-[15px] font-semibold text-ink">
-      <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink text-[14px] text-cotton">
+      <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo to-cyan text-[14px] text-white">
         {n}
       </span>
       <span className={/[\u0600-\u06FF]/.test(children) ? 'urdu-label' : ''}>{children}</span>
@@ -103,7 +103,7 @@ export function OwnerJourney({
   ];
 
   return (
-    <section aria-labelledby="owner-journey" className="rounded-lg border border-line bg-surface p-4">
+    <section aria-labelledby="owner-journey" className="rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
           <Qadam n={current} total={4} />
@@ -151,7 +151,7 @@ export function StaffJourney() {
     );
   }
   return (
-    <section aria-label={tt('staffGuideTitle')} className="rounded-lg border border-line bg-surface px-4 py-3">
+    <section aria-label={tt('staffGuideTitle')} className="rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] px-4 py-3">
       <div className="flex items-center justify-between gap-2">
         <Qadam n={2} total={2} />
         <Hide onClick={dismiss} label={tt('guideHide')} />

@@ -194,12 +194,12 @@ export function VideoStage({ personaName, caption, speechLang, disabled, recordL
   return (
     <div className="space-y-3 border-b border-line bg-cotton px-3 py-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <section aria-label={customerLabel} className="relative flex min-h-52 flex-col justify-end overflow-hidden rounded-lg bg-[#1c1917] text-[#f3efe6]">
+        <section aria-label={customerLabel} className="relative flex min-h-52 flex-col justify-end overflow-hidden rounded-lg bg-[#0b0b1a] text-[#eef0ff]">
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
             <PersonaFace name={personaName} className="h-20 w-20" />
             <div className="flex h-8 items-end gap-1" aria-hidden>
               {bars.map((h, i) => (
-                <span key={i} className="w-1.5 rounded-full bg-[#f3efe6]/80" style={{ height: `${Math.round((phase.kind === 'recording' ? 0.25 : h) * 32)}px`, animation: phase.kind === 'live' ? `pulse 1.${i}s ease-in-out infinite` : undefined }} />
+                <span key={i} className="w-1.5 rounded-full bg-[#eef0ff]/80" style={{ height: `${Math.round((phase.kind === 'recording' ? 0.25 : h) * 32)}px`, animation: phase.kind === 'live' ? `pulse 1.${i}s ease-in-out infinite` : undefined }} />
               ))}
             </div>
           </div>
@@ -228,7 +228,7 @@ export function VideoStage({ personaName, caption, speechLang, disabled, recordL
       </div>
 
       {phase.kind === 'blocked' ? (
-        <div className="space-y-2 rounded-lg border border-line bg-surface p-4">
+        <div className="space-y-2 rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-4">
           <p>{phase.reason === 'missing' ? tt('cameraMissing') : phase.reason === 'insecure' ? tt('cameraInsecure') : tt('cameraDenied')}</p>
           <button type="button" onClick={openCamera} className="min-h-12 w-full rounded-lg bg-indigo font-semibold text-white">
             {tt('tryCamera')}
@@ -241,11 +241,11 @@ export function VideoStage({ personaName, caption, speechLang, disabled, recordL
           ) : (
             <>
               <p className="text-[14px] text-muted">{fallbackLabel}</p>
-              <textarea value={typed} onChange={(e) => setTyped(e.target.value)} rows={2} className="min-h-12 w-full rounded-lg border border-line bg-surface px-3 py-2 text-[16px]" />
+              <textarea value={typed} onChange={(e) => setTyped(e.target.value)} rows={2} className="min-h-12 w-full rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] px-3 py-2 text-[16px]" />
             </>
           )}
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={again} className="min-h-12 rounded-lg border border-line bg-surface font-semibold">
+            <button type="button" onClick={again} className="min-h-12 rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] font-semibold">
               {againLabel}
             </button>
             <button type="button" onClick={send} disabled={disabled || !(phase.transcript || typed.trim())} className="min-h-12 rounded-lg bg-indigo font-semibold text-white disabled:opacity-55">

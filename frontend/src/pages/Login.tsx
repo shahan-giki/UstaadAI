@@ -64,38 +64,38 @@ export default function Login() {
   const field = 'mt-1 min-h-12 w-full rounded-lg border border-line bg-cotton px-3';
 
   return (
-    <div className="min-h-dvh bg-cotton">
-      <header className="border-b border-line bg-surface">
+    <div className="min-h-dvh aurora-bg">
+      <header className="glass sticky top-0 z-20 border-b border-line/70">
         <div className="mx-auto flex min-h-16 w-full max-w-7xl items-center gap-3 px-4 py-2 sm:px-6 lg:px-8">
-          <Link to="/" className="flex items-center gap-2 font-semibold">
+          <Link to="/" className="flex items-center gap-2 font-display text-[18px] font-semibold">
             <BrandMark />
             <span>UstaadAI</span>
           </Link>
           <div className="ml-auto flex items-center gap-2">
             <LangToggle />
             <NightButton />
-            <Link to="/register" className="inline-flex min-h-12 items-center whitespace-nowrap rounded-lg bg-indigo px-4 text-[16px] font-semibold text-white hover:bg-indigo-deep">
+            <Link to="/register" className="btn-glow inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-indigo px-5 text-[15px] font-semibold text-white hover:bg-indigo-deep">
               {tt('ctaRegister')}
             </Link>
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-xl space-y-5 px-4 py-8 sm:px-6">
+      <main className="page-enter mx-auto w-full max-w-xl space-y-5 px-4 py-10 sm:px-6">
         <div>
           <h1 className="text-[28px] font-semibold">{tt('loginTitle')}</h1>
           <p className="mt-1 text-muted">{tt('loginOwn')}</p>
         </div>
-        <div className="grid grid-cols-2 rounded-lg border border-line bg-surface p-1">
-          <button type="button" onClick={() => setGate({ kind: 'owner' })} className={`min-h-12 rounded-md font-semibold ${gate.kind === 'owner' ? 'bg-ink text-cotton' : 'text-muted'}`}>
+        <div className="grid grid-cols-2 rounded-xl border border-line bg-surface p-1">
+          <button type="button" onClick={() => setGate({ kind: 'owner' })} className={`min-h-12 rounded-lg font-semibold transition-all duration-300 ${gate.kind === 'owner' ? 'bg-indigo text-white shadow-sm' : 'text-muted hover:text-ink'}`}>
             {tt('ownerLoginTab')}
           </button>
-          <button type="button" onClick={() => setGate({ kind: 'staff' })} className={`min-h-12 rounded-md font-semibold ${gate.kind === 'staff' ? 'bg-ink text-cotton' : 'text-muted'}`}>
+          <button type="button" onClick={() => setGate({ kind: 'staff' })} className={`min-h-12 rounded-lg font-semibold transition-all duration-300 ${gate.kind === 'staff' ? 'bg-indigo text-white shadow-sm' : 'text-muted hover:text-ink'}`}>
             {tt('staffPin')}
           </button>
         </div>
         {gate.kind === 'staff' ? (
           <form
-            className="space-y-3 rounded-lg border border-line bg-surface p-6"
+            className="space-y-3 rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-6"
             onSubmit={(e) => {
               e.preventDefault();
               const parsed = StaffLogin.safeParse({ shop, pin });
@@ -131,7 +131,7 @@ export default function Login() {
           </form>
         ) : (
           <form
-            className="space-y-3 rounded-lg border border-line bg-surface p-6"
+            className="space-y-3 rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-6"
             onSubmit={(e) => {
               e.preventDefault();
               const parsed = OwnerLogin.safeParse({ email, password });

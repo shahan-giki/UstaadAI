@@ -93,7 +93,7 @@ function EmployeeRow({ e }: { e: EmployeeSummary }) {
     onError: (err) => toast((err as Error).message, 'error'),
   });
   return (
-    <li className="flex h-full flex-col space-y-3 rounded-lg border border-line bg-surface p-6">
+    <li className="flex h-full flex-col space-y-3 rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-6">
       <Link to={`/owner/employees/${e.id}`} className="block">
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 items-center gap-3">
@@ -164,7 +164,7 @@ function EmployeeDetail({ id }: { id: string }) {
       <Link to="/owner/employees" className="inline-flex min-h-11 items-center font-semibold text-indigo">
         ← {tt('allStaffLink')}
       </Link>
-      <section className="space-y-3 rounded-lg border border-line bg-surface p-6">
+      <section className="space-y-3 rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-6">
         <div className="flex items-center gap-3">
           <Avatar name={employee.name} src={employee.photo_url} className="h-16 w-16" />
           <div>

@@ -10,7 +10,7 @@ import { Button } from '../components/ui';
 import { useT, useUiLang } from '../prefs';
 import { BusinessStep, INDUSTRY_OPTIONS, OwnerStep, RulesStep, STARTERS, StaffMember, emptyStaff, type StaffDraft } from '../register/schema';
 
-const field = 'mt-1 min-h-12 w-full rounded-lg border border-line bg-surface px-3';
+const field = 'mt-1 min-h-12 w-full rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] px-3';
 
 function fieldErrors(error: ZodError): Record<string, string> {
   const out: Record<string, string> = {};
@@ -112,10 +112,10 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-dvh bg-cotton text-ink">
-      <header className="border-b border-line bg-surface">
+    <div className="min-h-dvh aurora-bg text-ink">
+      <header className="glass sticky top-0 z-20 border-b border-line/70">
         <div className="mx-auto flex h-16 w-full max-w-3xl items-center gap-3 px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-2 font-semibold">
+          <Link to="/" className="flex items-center gap-2 font-display text-[18px] font-semibold">
             <BrandMark />
             UstaadAI
           </Link>
@@ -125,7 +125,7 @@ export default function Register() {
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+      <main className="page-enter mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
         <h1 className="text-[32px] font-semibold">{tt('regTitle')}</h1>
         <ol className="mt-4 flex gap-2">
           {steps.map((label, i) => (
@@ -135,7 +135,7 @@ export default function Register() {
           ))}
         </ol>
 
-        <div className="mt-6 space-y-4 rounded-lg border border-line bg-surface p-6">
+        <div className="mt-6 space-y-4 rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-6">
           {step === 0 && (
             <>
               <label className="block">
@@ -260,7 +260,7 @@ function ImageField({ label, url, onPick }: { label: string; url: string | null;
     <label className="block">
       {label}
       <span className="mt-2 flex items-center gap-3">
-        {url ? <img src={url} alt="" className="h-16 w-16 rounded-full object-cover" /> : <span className="flex h-16 w-16 items-center justify-center rounded-full bg-ink text-cotton">+</span>}
+        {url ? <img src={url} alt="" className="h-16 w-16 rounded-full object-cover" /> : <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-indigo to-cyan text-white">+</span>}
         <input type="file" accept="image/png,image/jpeg,image/webp" className="block text-[14px]" onChange={(e) => onPick(e.target.files?.[0] ?? null)} />
       </span>
     </label>

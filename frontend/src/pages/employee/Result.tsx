@@ -110,18 +110,20 @@ export default function Result() {
   );
 }
 
-/** The one celebratory moment: score inside an ajrak-bordered medallion. */
+/** The one celebratory moment: score on a deep-space panel. */
 function ScoreHeader({ ev, title }: { ev: Evaluation; title: string }) {
   const tt = useT();
   const b = band(ev.overall_score, { good: tt('bandGood'), mid: tt('bandMid'), low: tt('bandLow') });
   return (
-    <section className="overflow-hidden rounded-lg bg-[#1c1917] text-[#f3efe6]">
-      <div className="flex items-end justify-between gap-4 px-4 py-5">
+    <section className="space-hero page-enter rounded-2xl shadow-[0_24px_60px_-30px_rgba(109,40,217,0.7)]">
+      <span className="orb orb-a" />
+      <span className="orb orb-b" />
+      <div className="flex items-end justify-between gap-4 px-5 py-6">
         <div className="min-w-0">
           <p className="text-[22px] font-semibold leading-tight">{b.word}</p>
-          <p className="mt-1 text-[15px] leading-snug text-[#f3efe6]/80">{title}</p>
+          <p className="mt-1 text-[15px] leading-snug text-[#eef0ff]/80">{title}</p>
         </div>
-        <p className="text-[56px] font-semibold leading-none tabular-nums">{ev.overall_score}</p>
+        <p className="font-display text-gradient text-[64px] font-semibold leading-none tabular-nums">{ev.overall_score}</p>
       </div>
       <div className="ajrak-band" />
     </section>

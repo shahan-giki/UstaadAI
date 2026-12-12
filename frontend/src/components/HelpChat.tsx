@@ -59,7 +59,7 @@ export function HelpButton({ light = false, icon = false }: { light?: boolean; i
         )}
       </button>
       {open && createPortal(
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40" role="presentation" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-space/50 backdrop-blur-sm" role="presentation" onClick={() => setOpen(false)}>
           <section
             role="dialog"
             aria-label={t('helpTitle', lang)}

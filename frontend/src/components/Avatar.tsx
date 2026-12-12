@@ -9,7 +9,7 @@ export function Avatar({ name, src, className = 'h-10 w-10' }: { name: string; s
     .join('');
   if (src) return <img src={src} alt="" className={`${className} shrink-0 rounded-full object-cover`} />;
   return (
-    <span aria-hidden className={`${className} inline-flex shrink-0 items-center justify-center rounded-full bg-ink text-[13px] font-semibold text-cotton`}>
+    <span aria-hidden className={`${className} inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo to-cyan text-[13px] font-semibold text-white`}>
       {initials || '·'}
     </span>
   );
@@ -32,13 +32,22 @@ export function PersonaFace({ name, className = 'h-10 w-10' }: { name: string; c
   );
 }
 
+let brandSeq = 0;
+
+/** UstaadAI mark: a "U" for ustaad on a violet-to-cyan tile, with a small spark for the AI. */
 export function BrandMark({ className = 'h-8 w-8' }: { className?: string }) {
+  const id = `bm${++brandSeq}`;
   return (
     <svg aria-hidden viewBox="0 0 32 32" className={className}>
-      <rect width="32" height="32" rx="6" fill="#1C1917" />
-      <rect x="8" y="10" width="12" height="14" fill="none" stroke="#F3EFE6" strokeWidth="1.2" />
-      <rect x="13" y="7" width="12" height="14" fill="#7A2E2A" />
-      <path d="M13 7h12v3H13z" fill="#F3EFE6" />
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#7c3aed" />
+          <stop offset="1" stopColor="#0891b2" />
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="9" fill={`url(#${id})`} />
+      <path d="M10 9v8a6 6 0 0 0 12 0V9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="23.5" cy="7.5" r="2" fill="#a5f3fc" />
     </svg>
   );
 }

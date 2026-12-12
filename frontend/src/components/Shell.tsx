@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useMatch } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useMatch } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/endpoints';
 import { useLogout, useMe } from '../auth';
@@ -43,6 +43,7 @@ export function Shell() {
   const business = useQuery({ queryKey: ['business'], queryFn: api.business, enabled: !!me });
   const scenarios = useQuery({ queryKey: ['scenarios'], queryFn: () => api.scenarios(), enabled: me?.role === 'owner' });
   const previewing = useMatch('/owner/preview');
+  const location = useLocation();
   const logout = useLogout();
   const tt = useT();
   const lang = useUiLang();
@@ -60,7 +61,7 @@ export function Shell() {
 
   return (
     <div className="min-h-dvh bg-cotton lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
-      <aside className="hidden border-e border-line bg-surface lg:flex lg:flex-col">
+      <aside className="hidden border-e border-line bg-surface lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
         <div className="flex items-center gap-2 px-4 py-5">
           {shop?.logo_url ? <img src={shop.logo_url} alt="" className="h-9 w-9 rounded-md object-cover" /> : <BrandMark className="h-9 w-9" />}
           <div className="min-w-0">
@@ -70,16 +71,19 @@ export function Shell() {
         </div>
         <nav className="flex flex-1 flex-col gap-1 px-3">
           {nav.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.to === '/owner' || n.to === '/app'} className={({ isActive }) => `flex min-h-12 items-center gap-3 rounded-lg px-3 text-[15px] ${isActive ? 'bg-ink font-semibold text-cotton' : 'text-ink hover:bg-cotton'}`}>
+            <NavLink key={n.to} to={n.to} end={n.to === '/owner' || n.to === '/app'} className={({ isActive }) => `flex min-h-12 items-center gap-3 rounded-xl px-3 text-[15px] transition-all duration-200 ${isActive ? 'bg-gradient-to-r from-indigo to-indigo-deep font-semibold text-white shadow-[0_10px_24px_-14px_rgba(109,40,217,0.9)]' : 'text-muted hover:bg-indigo-soft hover:text-ink'}`}>
               {n.icon}
               <span className={lang === 'ur' ? 'urdu-chip' : ''}>{tt(n.label)}</span>
             </NavLink>
           ))}
         </nav>
+        <p className="flex items-center gap-2 px-5 py-4 font-display text-[13px] font-semibold text-muted">
+          <BrandMark className="h-5 w-5" /> UstaadAI
+        </p>
       </aside>
       <div className="flex min-h-dvh min-w-0 flex-col">
       {view?.kind === 'preview' && (
-        <div className="bg-ink text-cotton">
+        <div className="bg-gradient-to-r from-indigo-deep to-cyan text-white">
           <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
             <p className="text-[15px] font-semibold">{tt('previewBanner')}</p>
             <Link to={view.back} className="inline-flex min-h-11 items-center font-semibold underline">
@@ -88,7 +92,7 @@ export function Shell() {
           </div>
         </div>
       )}
-      <header className="sticky top-0 z-20 border-b border-line bg-surface text-ink">
+      <header className="glass sticky top-0 z-20 border-b border-line/70 text-ink">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3" dir="ltr">
             {shop?.logo_url ? <img src={shop.logo_url} alt="" className="h-9 w-9 rounded-md object-cover" /> : shop ? <BrandMark className="h-9 w-9" /> : <span className="block h-9 w-9 animate-pulse rounded-md bg-line" />}
@@ -96,18 +100,18 @@ export function Shell() {
               {shop ? <p className="truncate text-[17px] font-semibold leading-tight">{shortLabel(shop.name)}</p> : <span className="block h-5 w-36 animate-pulse rounded bg-line" />}
               <p className="flex items-center gap-2 text-[14px] leading-tight text-muted">
                 <span className="truncate">{me ? shortLabel(me.name) : ''}</span>
-                <span className="rounded-full border border-line px-2 py-0.5 text-[12px] font-semibold text-ink">{role}</span>
+                <span className="rounded-full bg-indigo-soft px-2 py-0.5 text-[12px] font-semibold text-indigo">{role}</span>
               </p>
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             {view?.kind === 'owner' && view.addScenarios && (
-              <Link to={view.addScenarios} className="inline-flex min-h-11 items-center rounded-lg bg-indigo px-3 text-[15px] font-semibold text-white hover:bg-indigo-deep">
+              <Link to={view.addScenarios} className="btn-glow inline-flex min-h-11 items-center rounded-full bg-indigo px-4 text-[15px] font-semibold text-white hover:bg-indigo-deep">
                 {tt('addScenarios')}
               </Link>
             )}
             {view?.kind === 'owner' && (
-              <Link to={view.preview} className="inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-indigo">
+              <Link to={view.preview} className="inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-indigo transition-opacity hover:opacity-80">
                 {tt('previewStaff')}
               </Link>
             )}
@@ -115,25 +119,27 @@ export function Shell() {
             <NightButton />
             <HelpButton icon />
             <Avatar name={me?.name ?? ''} src={me?.photo_url} />
-            <button type="button" onClick={() => logout.mutate()} className="inline-flex min-h-11 items-center rounded-lg border border-ink px-3 text-[15px] font-semibold">
+            <button type="button" onClick={() => logout.mutate()} className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-[15px] font-semibold transition-colors hover:border-indigo hover:text-indigo">
               {tt('logout')}
             </button>
           </div>
         </div>
       </header>
       <main className={`mx-auto w-full max-w-7xl flex-1 px-4 pt-6 sm:px-6 lg:px-8 ${nav.length > 0 ? 'pb-28 lg:pb-10' : 'pb-10'}`}>
-        <Outlet />
+        <div key={location.pathname} className="page-enter">
+          <Outlet />
+        </div>
       </main>
-      {nav.length > 0 && <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+      {nav.length > 0 && <nav className="glass fixed inset-x-0 bottom-0 z-20 border-t border-line/70 pb-[env(safe-area-inset-bottom)] lg:hidden">
         <ul className="flex">
           {nav.map((n) => (
             <li key={n.to} className="flex-1">
               <NavLink
                 to={n.to}
                 end={n.to === '/owner' || n.to === '/app'}
-                className={({ isActive }) => `flex ${lang === 'ur' ? 'min-h-20' : 'min-h-16'} flex-col items-center justify-center gap-0.5 border-t-2 text-[13px] ${isActive ? 'border-ink font-semibold text-ink' : 'border-transparent text-muted'}`}
+                className={({ isActive }) => `group flex ${lang === 'ur' ? 'min-h-20' : 'min-h-16'} flex-col items-center justify-center gap-0.5 border-t-2 text-[13px] transition-colors ${isActive ? 'border-indigo font-semibold text-indigo' : 'border-transparent text-muted'}`}
               >
-                <span className="px-4 py-0.5">{n.icon}</span>
+                <span className="rounded-full px-4 py-0.5 transition-colors group-[.active]:bg-indigo-soft">{n.icon}</span>
                 <span className={lang === 'ur' ? 'urdu-chip' : ''}>{tt(n.label)}</span>
               </NavLink>
             </li>

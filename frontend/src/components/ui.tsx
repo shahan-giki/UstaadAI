@@ -36,11 +36,11 @@ export function ErrorNote({ error }: { error: unknown }) {
 
 type BtnVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
 const variants: Record<BtnVariant, string> = {
-  primary: 'bg-indigo text-white hover:bg-indigo-deep',
-  secondary: 'bg-surface text-indigo border border-indigo/30 hover:border-indigo',
+  primary: 'btn-glow bg-indigo text-white hover:bg-indigo-deep',
+  secondary: 'bg-surface text-indigo border border-indigo/30 hover:border-indigo hover:bg-indigo-soft active:scale-[0.98]',
   ghost: 'text-indigo hover:bg-indigo-soft',
   danger: 'bg-surface text-lal border border-lal/40 hover:bg-lal-soft',
-  success: 'bg-mehndi text-white hover:brightness-95',
+  success: 'bg-mehndi text-white hover:brightness-110 active:scale-[0.98]',
 };
 
 export function Button({ variant = 'primary', className = '', busy, children, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; busy?: boolean }) {
@@ -48,7 +48,7 @@ export function Button({ variant = 'primary', className = '', busy, children, ..
     <button
       {...rest}
       disabled={rest.disabled || busy}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-4 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${variants[variant]} ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-55 ${variants[variant]} ${className}`}
     >
       {busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current" />}
       {children}
@@ -72,7 +72,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4">
         {toasts.map((t) => (
-          <div key={t.id} className={`pointer-events-auto max-w-[440px] rounded-xl px-4 py-3 text-[15px] text-white shadow-lg ${t.tone === 'error' ? 'bg-lal' : 'bg-ink'}`}>
+          <div key={t.id} className={`page-enter pointer-events-auto max-w-[440px] rounded-xl px-4 py-3 text-[15px] text-white shadow-lg ${t.tone === 'error' ? 'bg-lal' : 'bg-ink'}`}>
             {t.text}
           </div>
         ))}

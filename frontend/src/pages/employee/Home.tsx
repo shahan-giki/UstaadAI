@@ -41,12 +41,12 @@ export default function EmployeeHome() {
       <div className="space-y-5">
         <ErrorNote error={list.error} />
         <StaffWaiting manager={manager} busy={list.isFetching} onRefresh={() => list.refetch()} />
-        <Link to="/app/english" className="flex min-h-14 items-center justify-between gap-3 border-b border-line py-3">
+        <Link to="/app/english" className="flex min-h-14 items-center justify-between gap-3 rounded-xl border-b border-line px-2 py-3 transition-colors hover:bg-indigo-soft">
           <span>
             <span className="block font-medium">{tt('englishCardTitle')}</span>
             <span className="block text-[14px] text-muted">{tt('englishCardBody')}</span>
           </span>
-          <span className="shrink-0 text-[14px] font-semibold text-ink">{tt('openLesson')}</span>
+          <span className="shrink-0 text-[14px] font-semibold text-indigo transition-transform duration-300 group-hover:translate-x-1">{tt('openLesson')} →</span>
         </Link>
       </div>
     );
@@ -82,7 +82,7 @@ export default function EmployeeHome() {
       <ErrorNote error={list.error} />
 
       {today && (
-        <article className="rounded-lg border border-line bg-surface p-4">
+        <article className="rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-4">
           <p className="text-[13px] font-semibold text-muted">{tt('startHere')}</p>
           <h2 className="tight-urdu mt-1 text-[20px] font-semibold leading-snug">{scenarioHeading(today, lang)}</h2>
           <p className="mt-1 text-[14px] text-muted">{personaLine(today.persona, lang)}</p>
@@ -102,20 +102,20 @@ export default function EmployeeHome() {
       {rest.length > 0 && (
         <section>
           <h2 className="mb-1 text-[14px] font-semibold text-muted">{tt('theRest')}</h2>
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="stagger divide-y divide-line border-y border-line">
             {rest.map((s) => (
               <li key={s.id}>
                 <button
                   onClick={() => start.mutate(s.id)}
                   disabled={start.isPending}
-                  className="flex min-h-14 w-full items-center justify-between gap-3 py-3 text-start disabled:opacity-60"
+                  className="group flex min-h-14 w-full items-center justify-between gap-3 rounded-xl px-2 py-3 text-start transition-colors hover:bg-indigo-soft disabled:opacity-60"
                 >
                   <span>
                     <span className="block font-medium leading-snug">{scenarioHeading(s, lang)}</span>
                     <span className="block text-[14px] text-muted">{personaLine(s.persona, lang)}</span>
                     <span className="mt-1 inline-flex rounded-full border border-line px-2 py-0.5 text-[12px] font-semibold">{practiceLabel(s, tt)}</span>
                   </span>
-                  <span className="shrink-0 text-[14px] font-semibold text-ink">{tt('openLesson')}</span>
+                  <span className="shrink-0 text-[14px] font-semibold text-indigo transition-transform duration-300 group-hover:translate-x-1">{tt('openLesson')} →</span>
                 </button>
               </li>
             ))}
@@ -123,12 +123,12 @@ export default function EmployeeHome() {
         </section>
       )}
 
-      <Link to="/app/english" className="flex min-h-14 items-center justify-between gap-3 border-b border-line py-3">
+      <Link to="/app/english" className="flex min-h-14 items-center justify-between gap-3 rounded-xl border-b border-line px-2 py-3 transition-colors hover:bg-indigo-soft">
         <span>
           <span className="block font-medium">{tt('englishCardTitle')}</span>
           <span className="block text-[14px] text-muted">{tt('englishCardBody')}</span>
         </span>
-        <span className="shrink-0 text-[14px] font-semibold text-ink">{tt('openLesson')}</span>
+        <span className="shrink-0 text-[14px] font-semibold text-indigo transition-transform duration-300 group-hover:translate-x-1">{tt('openLesson')} →</span>
       </Link>
     </div>
   );
