@@ -244,7 +244,7 @@ export default function Register() {
                 {tt('back')}
               </Button>
             )}
-            <Button type="button" className="flex-1" onClick={go} busy={submit.isPending}>
+            <Button type="button" className="min-h-14 flex-1 text-[18px]" onClick={go} busy={submit.isPending}>
               {step === 3 ? tt('ctaRegister') : tt('next')}
             </Button>
           </div>

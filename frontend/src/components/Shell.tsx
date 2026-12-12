@@ -5,7 +5,6 @@ import { useLogout, useMe } from '../auth';
 import { LangToggle, NightButton } from './Appearance';
 import { Avatar, BrandMark } from './Avatar';
 import { HelpButton } from './HelpChat';
-import { SampleDataBadge } from './ui';
 import { shortLabel } from '../i18n/present';
 import { useT, useUiLang } from '../prefs';
 
@@ -90,13 +89,6 @@ export function Shell() {
           </div>
         </div>
       </header>
-      {shop?.is_sample && (
-        <div className="border-b border-line bg-surface">
-          <div className="mx-auto w-full max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
-            <SampleDataBadge />
-          </div>
-        </div>
-      )}
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-10">
         <Outlet />
       </main>

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import type { Scenario, ScenarioStatus } from '../../api/types';
 import { OwnerJourney } from '../../components/Guide';
-import { Button, EmptyState, ErrorNote, SampleDataBadge, Spinner, useToast } from '../../components/ui';
+import { Button, EmptyState, ErrorNote, Spinner, useToast } from '../../components/ui';
 import { useLogout } from '../../auth';
 import { behaviourLine, personaLine, scenarioDetail, scenarioHeading, typeLabel } from '../../i18n/present';
 import { useT, useUiLang } from '../../prefs';
@@ -122,7 +122,6 @@ function ScenarioCard({ s }: { s: Scenario }) {
         <div className="flex flex-wrap items-center gap-2">
           <span className={`rounded-full border px-2.5 py-0.5 text-[13px] font-semibold ${chip.cls}`}>{tt(chip.key)}</span>
           <span className="text-[13px] text-muted">{typeLabel(s.type, lang)}</span>
-          {s.is_sample && <SampleDataBadge />}
         </div>
         {editing ? (
           <EditForm s={s} onDone={() => (setEditing(false), refresh())} />

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import type { Policy } from '../../api/types';
-import { Button, EmptyState, ErrorNote, SampleDataBadge, Spinner, useToast } from '../../components/ui';
+import { Button, EmptyState, ErrorNote, Spinner, useToast } from '../../components/ui';
 import { useT } from '../../prefs';
 
 export default function Policies() {
@@ -119,7 +119,6 @@ function PolicyItem({ p, onDelete }: { p: Policy; onDelete: () => void }) {
           <p className="text-[14px] text-muted">
             {tt('sectionsLine', { n: p.chunk_count, source: p.source === 'upload' ? tt('uploaded') : tt('typed'), date: new Date(p.created_at).toLocaleDateString() })}
           </p>
-          {p.is_sample && <SampleDataBadge className="mt-2" />}
         </div>
         <button onClick={onDelete} className="min-h-11 shrink-0 rounded-lg px-3 text-[15px] text-lal hover:bg-lal-soft">
           {tt('delete')}

@@ -9,7 +9,7 @@ import { PersonaFace } from '../../components/Avatar';
 import { HelpButton } from '../../components/HelpChat';
 import { MicButton } from '../../components/MicButton';
 import { VideoStage } from '../../components/VideoStage';
-import { Button, SampleDataBadge, SmartText, Spinner, useToast } from '../../components/ui';
+import { Button, SmartText, Spinner, useToast } from '../../components/ui';
 import { useT, useUiLang } from '../../prefs';
 import { speakReply, stopSpeaking } from '../../voice';
 
@@ -146,7 +146,6 @@ export default function Training() {
         {showSituation && (
           <div className="pb-2">
             <SmartText text={isEnglish || uiLang === 'en' ? scenario.title : scenario.situation_ur} className="text-[16px]" />
-            {scenario.is_sample && <SampleDataBadge className="mt-1" />}
           </div>
         )}
       </div>

@@ -1,6 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from 'react-router-dom';
-import { api } from '../api/endpoints';
+import { Link } from 'react-router-dom';
 import { LangToggle, NightButton } from '../components/Appearance';
 import { BrandMark } from '../components/Avatar';
 import { useT, useUiLang } from '../prefs';
@@ -9,117 +7,83 @@ const frame = 'mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8';
 
 export function Marketing() {
   const tt = useT();
-  const lang = useUiLang();
-  const nav = useNavigate();
-  const qc = useQueryClient();
-  const demo = useMutation({
-    mutationFn: () => api.login('owner@sample.pk', 'Owner@123'),
-    onSuccess: ({ user }) => {
-      qc.setQueryData(['me'], user);
-      nav('/owner', { replace: true });
-    },
-  });
-  const urdu = lang === 'ur';
+  const urdu = useUiLang() === 'ur';
+  const chip = urdu ? 'urdu-chip' : '';
 
   return (
     <div className="min-h-dvh bg-cotton text-ink">
-      <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface">
         <div className={`${frame} flex h-16 items-center gap-3`}>
           <Link to="/" className="flex items-center gap-2 font-semibold">
             <BrandMark />
             <span>SkillPilot</span>
           </Link>
-          <nav className={`hidden flex-1 items-center justify-center gap-6 text-[15px] lg:flex ${urdu ? 'urdu-chip' : ''}`}>
+          <nav className={`hidden flex-1 items-center justify-center gap-6 text-[15px] lg:flex ${chip}`}>
             <a href="#how" className="hover:text-indigo">{tt('navHow')}</a>
             <a href="#owners" className="hover:text-indigo">{tt('navOwners')}</a>
             <a href="#video" className="hover:text-indigo">{tt('navVideoNav')}</a>
-            <a href="#demo" className="hover:text-indigo">{tt('navDemo')}</a>
           </nav>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex items-center gap-2">
             <LangToggle />
             <NightButton />
-            <Link to="/login" className="hidden min-h-11 items-center px-3 text-[15px] font-semibold sm:inline-flex">
+            <Link to="/login" className={`hidden min-h-11 items-center px-3 text-[15px] font-semibold sm:inline-flex ${chip}`}>
               {tt('logIn')}
             </Link>
-            <Link to="/register/owner" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-indigo px-3 text-[14px] font-semibold text-white sm:text-[15px]">
-              <span className={urdu ? 'urdu-chip' : ''}>{tt('ctaRegister')}</span>
+            <Link to="/register/owner" className="hidden min-h-12 items-center whitespace-nowrap rounded-lg bg-indigo px-4 text-[16px] font-semibold text-white hover:bg-indigo-deep sm:inline-flex">
+              <span className={chip}>{tt('ctaRegister')}</span>
             </Link>
           </div>
         </div>
-        <nav className={`${frame} flex gap-4 overflow-x-auto border-t border-line py-2 text-[14px] lg:hidden`}>
-          <a href="#how" className="shrink-0">{tt('navHow')}</a>
-          <a href="#owners" className="shrink-0">{tt('navOwners')}</a>
-          <a href="#video" className="shrink-0">{tt('navVideoNav')}</a>
-          <a href="#demo" className="shrink-0">{tt('navDemo')}</a>
-          <Link to="/login" className="shrink-0 font-semibold">{tt('logIn')}</Link>
-        </nav>
       </header>
 
-      <main>
-        <section className={`${frame} grid items-center gap-10 py-14 lg:grid-cols-2 lg:py-20`}>
-          <div>
-            <h1 className="max-w-[16ch] text-[40px] font-semibold leading-[1.15] tracking-tight sm:text-[52px]">{tt('heroTitle')}</h1>
-            <p className="mt-4 max-w-xl text-[18px] text-muted">{tt('heroLine')}</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to="/register/owner" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-indigo px-5 font-semibold text-white">
-                {tt('ctaRegister')}
-              </Link>
-              <button type="button" onClick={() => demo.mutate()} disabled={demo.isPending} className="inline-flex min-h-12 items-center justify-center rounded-lg border border-ink px-5 font-semibold disabled:opacity-55">
-                {tt('ctaDemo')}
-              </button>
+      <main className={`${frame} space-y-8 py-8 lg:py-12`}>
+        <section className="overflow-hidden rounded-lg bg-[#1c1917] text-[#f3efe6] shadow-[inset_0_0_0_1px_rgba(243,239,230,0.16)]">
+          <div className="flex items-end justify-between gap-6 px-5 pb-6 pt-7 sm:px-8">
+            <div className="min-w-0 max-w-3xl">
+              <p className={urdu ? 'text-[16px] text-[#f3efe6]/80' : 'text-[12px] font-semibold uppercase tracking-[0.14em] text-[#f3efe6]/70'}>SkillPilot</p>
+              <h1 className="tight-urdu mt-3 text-[34px] font-semibold leading-tight sm:text-[48px]">{tt('heroTitle')}</h1>
+              <p className="mt-3 max-w-xl text-[17px] leading-snug text-[#f3efe6]/80">{tt('heroLine')}</p>
             </div>
-            {demo.isError && <p className="mt-3 text-[14px] text-lal">{(demo.error as Error).message}</p>}
+            <svg aria-hidden width="88" height="100" viewBox="0 0 64 72" className="hidden shrink-0 sm:block">
+              <rect x="6" y="16" width="32" height="46" fill="none" stroke="#f3efe6" strokeWidth="1.4" opacity="0.45" />
+              <rect x="22" y="8" width="34" height="46" fill="#7a2e2a" />
+              <path d="M22 8h34v9H22z" fill="#f3efe6" />
+            </svg>
           </div>
-          <div className="rounded-lg border border-line bg-surface p-4 shadow-[0_20px_50px_rgba(28,25,23,0.06)]" aria-hidden>
-            <div className="overflow-hidden rounded-lg bg-[#1c1917] p-5 text-[#f3efe6]">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#f3efe6]/70">Today</p>
-              <p className="mt-2 text-[26px] font-semibold leading-tight">Customer wants 20% off four suits</p>
-              <p className="mt-2 text-[15px] text-[#f3efe6]/75">One situation. A few replies. Your rules.</p>
-              <div className="mt-4 h-1 w-full bg-[#7a2e2a]" />
-            </div>
-            <div className="mt-4 rounded-lg border border-line p-4">
-              <p className="text-[13px] font-semibold text-muted">Start here</p>
-              <p className="mt-1 font-semibold">Nadia is at the counter</p>
-              <div className="mt-4 h-12 rounded-lg bg-indigo" />
-            </div>
-          </div>
+          <div className="ajrak-band" />
         </section>
 
-        <section id="how" className={`${frame} pb-16`}>
-          <h2 className="text-[28px] font-semibold">{tt('howTitle')}</h2>
-          <div className="mt-6 grid gap-4 lg:grid-cols-4">
-            <article id="owners" className="rounded-lg border border-line bg-surface p-6 lg:col-span-2">
+        <section className="rounded-lg border border-line bg-surface p-6 sm:p-8">
+          <h2 className="text-[22px] font-semibold">{tt('ctaRegister')}</h2>
+          <p className="mt-2 max-w-2xl text-muted">{tt('registerHint')}</p>
+          <Link to="/register/owner" className="mt-5 inline-flex min-h-14 w-full items-center justify-center rounded-lg bg-indigo px-6 text-[18px] font-semibold text-white hover:bg-indigo-deep sm:w-auto sm:min-w-80">
+            <span className={chip}>{tt('ctaRegister')}</span>
+          </Link>
+          <p className="mt-4 text-[15px]">
+            <Link to="/login" className="font-semibold text-indigo">
+              {tt('logIn')}
+            </Link>
+          </p>
+        </section>
+
+        <section id="how">
+          <h2 className="text-[22px] font-semibold">{tt('howTitle')}</h2>
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <article id="owners" className="flex h-full flex-col rounded-lg border border-line bg-surface p-6">
               <p className="text-[13px] font-semibold text-muted">01</p>
-              <h3 className="mt-3 text-[24px] font-semibold">{tt('stepUploadTitle')}</h3>
-              <p className="mt-2 max-w-md text-muted">{tt('stepUploadBody')}</p>
+              <h3 className="mt-3 text-[20px] font-semibold">{tt('stepUploadTitle')}</h3>
+              <p className="mt-2 text-muted">{tt('stepUploadBody')}</p>
             </article>
-            <article className="rounded-lg border border-line bg-surface p-6 lg:col-span-2">
+            <article className="flex h-full flex-col rounded-lg border border-line bg-surface p-6">
               <p className="text-[13px] font-semibold text-muted">02</p>
               <h3 className="mt-3 text-[20px] font-semibold">{tt('stepGenerateTitle')}</h3>
               <p className="mt-2 text-muted">{tt('stepGenerateBody')}</p>
             </article>
-            <article id="video" className="rounded-lg border border-line bg-[#1c1917] p-6 text-[#f3efe6] lg:col-span-2">
-              <p className="text-[13px] font-semibold text-[#f3efe6]/70">03</p>
+            <article id="video" className="flex h-full flex-col rounded-lg border border-line bg-surface p-6 md:col-span-2 lg:col-span-1">
+              <p className="text-[13px] font-semibold text-muted">03</p>
               <h3 className="mt-3 text-[20px] font-semibold">{tt('stepCameraTitle')}</h3>
-              <p className="mt-2 text-[#f3efe6]/80">{tt('stepCameraBody')}</p>
+              <p className="mt-2 text-muted">{tt('stepCameraBody')}</p>
             </article>
-          </div>
-        </section>
-
-        <section id="demo" className={`${frame} pb-20`}>
-          <div className="flex flex-col items-start justify-between gap-4 rounded-lg border border-line bg-surface p-6 sm:flex-row sm:items-center">
-            <div>
-              <h2 className="text-[22px] font-semibold">{tt('ctaDemo')}</h2>
-              <p className="mt-1 text-muted">{tt('sampleBadge')}</p>
-            </div>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <Link to="/login" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-line px-5 font-semibold">
-                {tt('logIn')}
-              </Link>
-              <Link to="/register/owner" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-indigo px-5 font-semibold text-white">
-                {tt('ctaRegister')}
-              </Link>
-            </div>
           </div>
         </section>
       </main>
@@ -137,13 +101,11 @@ export function Marketing() {
           </div>
           <div>
             <p className="text-[13px] font-semibold text-muted">{tt('footerStart')}</p>
-            <Link to="/register/owner" className="mt-2 block min-h-11">{tt('ctaRegister')}</Link>
-            <button type="button" onClick={() => demo.mutate()} className="block min-h-11 text-start">{tt('ctaDemo')}</button>
+            <Link to="/register/owner" className="mt-2 block min-h-11 font-semibold text-indigo">{tt('ctaRegister')}</Link>
           </div>
           <div>
             <p className="text-[13px] font-semibold text-muted">{tt('footerAccount')}</p>
             <Link to="/login" className="mt-2 block min-h-11">{tt('logIn')}</Link>
-            <Link to="/register/owner" className="block min-h-11">{tt('regOwner')}</Link>
           </div>
         </div>
       </footer>

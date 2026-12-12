@@ -4,7 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import { Banner } from '../../components/Banner';
 import { PracticeModePicker, type InputMode } from '../../components/PracticeMode';
-import { Button, EmptyState, ErrorNote, SampleDataBadge, Spinner, useToast } from '../../components/ui';
+import { Button, EmptyState, ErrorNote, Spinner, useToast } from '../../components/ui';
 import { useT } from '../../prefs';
 
 export default function EnglishPractice() {
@@ -42,7 +42,6 @@ export default function EnglishPractice() {
               <p className="mt-2 text-[14px] text-muted">
                 {s.persona.name} · {s.persona.mood} · {s.persona.difficulty}
               </p>
-              {s.is_sample && <SampleDataBadge className="mt-2" />}
               <Button className="mt-4 w-full" onClick={() => start.mutate(s.id)} busy={start.isPending && start.variables === s.id} disabled={start.isPending}>
                 {tt('start')}
               </Button>

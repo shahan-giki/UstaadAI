@@ -1,20 +1,5 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import { isUrduScript } from '../i18n/strings';
-import { useT } from '../prefs';
-
-/** Required on every screen that shows seeded content. */
-export function SampleDataBadge({ className = '' }: { className?: string }) {
-  const tt = useT();
-  const label = tt('sampleBadge');
-  return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-0.5 text-[13px] font-medium text-muted ${className}`}
-      title="Namuna — banaya hua"
-    >
-      {isUrduScript(label) ? <span className="urdu-label text-[1rem]">{label}</span> : label}
-    </span>
-  );
-}
 
 /** Renders Urdu script RTL in Nastaliq; everything else as normal LTR text. */
 export function SmartText({ text, className = '' }: { text: string; className?: string }) {

@@ -4,7 +4,7 @@ import { api } from '../../api/endpoints';
 import type { Evaluation } from '../../api/types';
 import { t } from '../../i18n/strings';
 import { useT, useUiLang } from '../../prefs';
-import { Button, ErrorNote, SampleDataBadge, SmartText, Spinner, useToast } from '../../components/ui';
+import { Button, ErrorNote, SmartText, Spinner, useToast } from '../../components/ui';
 
 const band = (score: number, word = { good: 'Shabash!', mid: 'Theek hai — thora aur', low: 'Dobara practice karein' }) =>
   score >= 75 ? { color: 'var(--color-mehndi)', word: word.good } : score >= 50 ? { color: 'var(--color-haldi)', word: word.mid } : { color: 'var(--color-lal)', word: word.low };

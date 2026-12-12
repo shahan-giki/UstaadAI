@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/endpoints';
 import { LangToggle, NightButton } from '../components/Appearance';
 import { Banner } from '../components/Banner';
-import { Button, ErrorNote, SampleDataBadge } from '../components/ui';
+import { Button, ErrorNote } from '../components/ui';
 import { useT } from '../prefs';
 
 const SAMPLE = {
@@ -28,19 +28,20 @@ export default function Login() {
   });
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-cotton">
-      <header className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3">
-        <div className="flex items-center gap-3">
-          <a href="/" className="text-[15px] font-semibold">{tt('loginHeading')}</a>
-          <Link to="/register/owner" className="text-[14px] font-semibold text-indigo">{tt('ctaRegister')}</Link>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <LangToggle />
-          <NightButton />
+    <div className="min-h-dvh bg-cotton">
+      <header className="border-b border-line bg-surface">
+        <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+          <a href="/" className="hidden text-[15px] font-semibold sm:inline">{tt('loginHeading')}</a>
+          <div className="ml-auto flex items-center gap-2">
+            <LangToggle />
+            <NightButton />
+            <Link to="/register/owner" className="inline-flex min-h-12 items-center whitespace-nowrap rounded-lg bg-indigo px-4 text-[16px] font-semibold text-white hover:bg-indigo-deep">
+              {tt('ctaRegister')}
+            </Link>
+          </div>
         </div>
       </header>
-
-      <main className="flex-1 space-y-5 px-4 py-5">
+      <main className="mx-auto w-full max-w-xl space-y-5 px-4 py-8 sm:px-6">
         <Banner kicker={tt('bannerFloor')} title={tt('loginTitle')} line={tt('bannerLoginLine')} />
         <div className="space-y-3">
           <Button className="w-full" onClick={() => login.mutate(SAMPLE.owner)} busy={login.isPending && login.variables?.email === SAMPLE.owner.email}>
@@ -51,7 +52,6 @@ export default function Login() {
             {tt('loginBilal')}
           </Button>
           <p className="-mt-1 text-[14px] text-muted">{tt('loginBilalHint')}</p>
-          <SampleDataBadge />
         </div>
 
         <form
