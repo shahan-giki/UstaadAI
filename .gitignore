@@ -8,3 +8,4 @@ _run.log
 infra/.state/
 __pycache__/
 *.pyc
+*.tsbuildinfo
