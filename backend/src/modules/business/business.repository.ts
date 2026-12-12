@@ -14,6 +14,11 @@ export interface BusinessRow {
   created_at: string;
 }
 
+export interface ShopProfile extends BusinessRow {
+  owner_name: string | null;
+  policy_count: number;
+}
+
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 export class BusinessRepository {
@@ -22,6 +27,20 @@ export class BusinessRepository {
   async findById(id: string): Promise<BusinessRow | null> {
     const r = await this.db.query<BusinessRow>('SELECT * FROM businesses WHERE id = $1', [id]);
     return r.rows[0] ?? null;
+  }
+
+  /** Shop row plus the owner's name and how many rule documents exist. Safe for any signed-in member. */
+  async profile(id: string): Promise<ShopProfile | null> {
+    const r = await this.db.query<ShopProfile>(
+      `SELECT b.*,
+          (SELECT u.name FROM users u WHERE u.business_id = b.id AND u.role = 'owner' ORDER BY u.created_at LIMIT 1) AS owner_name,
+          (SELECT COUNT(*)::int FROM policies p WHERE p.business_id = b.id) AS policy_count
+       FROM businesses b WHERE b.id = $1`,
+      [id],
+    );
+    const row = r.rows[0];
+    if (!row) return null;
+    return { ...row, policy_count: Number(row.policy_count) };
   }
 
   async findByName(name: string): Promise<BusinessRow | null> {

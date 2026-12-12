@@ -19,6 +19,7 @@ const Result = lazy(() => import('./pages/employee/Result'));
 const EnglishPractice = lazy(() => import('./pages/employee/EnglishPractice'));
 const Rulebook = lazy(() => import('./pages/employee/Rulebook'));
 const Settings = lazy(() => import('./pages/owner/Settings'));
+const StaffPreview = lazy(() => import('./pages/owner/Preview'));
 
 function homeFor(role: Role) {
   return role === 'owner' ? '/owner' : '/app';
@@ -58,6 +59,7 @@ export function App() {
               <Route path="/owner/employees" element={<Employees />} />
               <Route path="/owner/employees/:id" element={<Employees />} />
               <Route path="/owner/settings" element={<Settings />} />
+              <Route path="/owner/preview" element={<StaffPreview />} />
             </Route>
           </Route>
           <Route element={<RequireRole role="employee" />}>

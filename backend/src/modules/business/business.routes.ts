@@ -23,7 +23,7 @@ export function businessRoutes(repo: BusinessRepository, onboarding: OnboardingS
   };
 
   r.get('/business', requireAuth, async (req, res) => {
-    const b = await repo.findById(auth(req).businessId);
+    const b = await repo.profile(auth(req).businessId);
     if (!b) throw notFound('Business');
     res.json({ business: await present(b) });
   });

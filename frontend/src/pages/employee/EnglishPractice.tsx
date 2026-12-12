@@ -4,6 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import { Banner } from '../../components/Banner';
 import { PracticeModePicker, type InputMode } from '../../components/PracticeMode';
+import { useLogout } from '../../auth';
 import { Button, EmptyState, ErrorNote, Spinner, useToast } from '../../components/ui';
 import { useT } from '../../prefs';
 
@@ -11,6 +12,7 @@ export default function EnglishPractice() {
   const nav = useNavigate();
   const toast = useToast();
   const tt = useT();
+  const logout = useLogout();
   const [inputMode, setInputMode] = useState<InputMode>('text');
   const list = useQuery({ queryKey: ['training-scenarios'], queryFn: api.trainingScenarios });
   const start = useMutation({
@@ -31,7 +33,14 @@ export default function EnglishPractice() {
 
       {list.isLoading && <Spinner />}
       <ErrorNote error={list.error} />
-      {!list.isLoading && english.length === 0 && <EmptyState title={tt('noEnglish')}>{tt('noEnglishHint')}</EmptyState>}
+      {!list.isLoading && english.length === 0 && (
+        <EmptyState title={tt('noEnglish')}>
+          <p>{tt('noEnglishHint')}</p>
+          <Button type="button" variant="secondary" className="mt-4" onClick={() => logout.mutate()}>
+            {tt('logoutSwitch')}
+          </Button>
+        </EmptyState>
+      )}
 
       <ul className="space-y-3">
         {english.map((s) => (

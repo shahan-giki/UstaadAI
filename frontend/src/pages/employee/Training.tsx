@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import type { ChatMessage, SessionStart, TurnResult } from '../../api/types';
-import { useAppConfig } from '../../auth';
+import { useAppConfig, useLogout } from '../../auth';
 import { isUrduScript, t } from '../../i18n/strings';
 import { PersonaFace } from '../../components/Avatar';
 import { HelpButton } from '../../components/HelpChat';
@@ -34,6 +34,7 @@ export default function Training() {
   const endRef = useRef<HTMLDivElement>(null);
 
   const uiLang = useUiLang();
+  const logout = useLogout();
   const isEnglish = session?.mode === 'english_practice';
   const voiceLang = isEnglish ? 'en' : 'ur';
 
@@ -105,7 +106,16 @@ export default function Training() {
   const employeeTurns = messages.filter((m) => m.role === 'employee' && !m.id.startsWith('tmp-')).length;
 
   if (!session || !scenario) {
-    return <div className="mx-auto max-w-[480px] px-4">{state.isError ? <p className="py-6 text-lal">{(state.error as Error).message}</p> : <Spinner />}</div>;
+    return (
+      <div className="mx-auto max-w-5xl px-4">
+        <div className="flex justify-end py-3">
+          <button type="button" onClick={() => logout.mutate()} className="inline-flex min-h-11 items-center rounded-lg border border-ink px-3 font-semibold">
+            {t('logout', uiLang)}
+          </button>
+        </div>
+        {state.isError ? <p className="py-6 text-lal">{(state.error as Error).message}</p> : <Spinner />}
+      </div>
+    );
   }
 
   const submit = () => {
@@ -132,6 +142,9 @@ export default function Training() {
             </p>
           </div>
           <HelpButton light />
+          <button type="button" onClick={() => logout.mutate()} className="inline-flex h-11 items-center rounded-full px-3 text-[14px] font-semibold hover:bg-white/10">
+            {t('logout', uiLang)}
+          </button>
         </div>
       </header>
 

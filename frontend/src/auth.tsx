@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { api } from './api/endpoints';
 import { ApiError } from './api/client';
 import type { User } from './api/types';
+import { LOGOUT_TO } from './portal';
 
 /** A visitor with no session cookie is unauthenticated. Nothing in storage starts a user. */
 export type Session =
@@ -39,7 +40,7 @@ export function useLogout() {
     mutationFn: api.logout,
     onSettled: () => {
       qc.clear();
-      nav('/', { replace: true });
+      nav(LOGOUT_TO, { replace: true });
     },
   });
 }
