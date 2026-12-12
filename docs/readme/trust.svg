@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-label="Every score quotes a real rule. Grounded in the shop's own policy. Owner approves every scenario. Only the owner can mark staff Ready.">
+  <rect x="0.5" y="0.5" width="1199" height="339" rx="20" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <g font-family="'Plus Jakarta Sans','Segoe UI',Inter,Helvetica,Arial,sans-serif">
+    <text x="64" y="70" font-size="13" font-weight="700" fill="#0369A1" letter-spacing="2">04 · WHY YOU CAN TRUST IT</text>
+    <text x="64" y="122" font-size="40" font-weight="700" fill="#0F172A" letter-spacing="-1">Every score quotes a real rule</text>
+
+    <!-- card 1 -->
+    <g transform="translate(64 162)">
+      <rect width="336" height="132" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <g transform="translate(24 24)" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 2h18l8 8v22H4z"/><path d="M22 2v8h8M10 18h14M10 25h10"/>
+      </g>
+      <text x="24" y="94" font-size="19" font-weight="600" fill="#0F172A">Grounded in the shop's</text>
+      <text x="24" y="118" font-size="19" font-weight="600" fill="#0369A1">own policy</text>
+    </g>
+
+    <!-- card 2 -->
+    <g transform="translate(432 162)">
+      <rect width="336" height="132" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <g transform="translate(24 24)" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="17" cy="17" r="15"/><path d="m10 17 5 5 9-10"/>
+      </g>
+      <text x="24" y="94" font-size="19" font-weight="600" fill="#0F172A">Owner <tspan fill="#0369A1">approves</tspan></text>
+      <text x="24" y="118" font-size="19" font-weight="600" fill="#0F172A">every scenario</text>
+    </g>
+
+    <!-- card 3 -->
+    <g transform="translate(800 162)">
+      <rect width="336" height="132" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <g transform="translate(24 24)" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="17" cy="10" r="7"/><path d="M3 33c1.5-8 7-12 14-12s12.5 4 14 12"/>
+      </g>
+      <text x="24" y="94" font-size="19" font-weight="600" fill="#0F172A">Only the <tspan fill="#0369A1">owner</tspan></text>
+      <text x="24" y="118" font-size="19" font-weight="600" fill="#0F172A">can mark staff Ready</text>
+    </g>
+  </g>
+</svg>

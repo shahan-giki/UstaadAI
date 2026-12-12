@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Train before the first customer. Urdu-first, low-cost, owner in charge.">
+  <defs>
+    <clipPath id="round"><rect width="1200" height="300" rx="20"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="1200" height="300" fill="#0F172A"/>
+    <rect y="296" width="1200" height="4" fill="#0369A1"/>
+  </g>
+  <g font-family="'Plus Jakarta Sans','Segoe UI',Inter,Helvetica,Arial,sans-serif" text-anchor="middle">
+    <text x="600" y="124" font-size="52" font-weight="700" fill="#FFFFFF" letter-spacing="-1.5">Train before the <tspan fill="#38BDF8">first customer</tspan></text>
+    <rect x="568" y="152" width="64" height="4" rx="2" fill="#0369A1"/>
+    <text x="600" y="206" font-size="20" fill="#CBD5E1">Urdu-first   ·   Low-cost   ·   Owner in charge</text>
+    <text x="600" y="256" font-size="14" fill="#64748B" letter-spacing="0.5"><tspan font-style="italic">Ustaad</tspan> means teacher · UstaadAI</text>
+  </g>
+</svg>

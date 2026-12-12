@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-label="Built for AWS: phone browser to API (Node and Express) to Amazon Bedrock and PostgreSQL with pgvector. Voice through Amazon Transcribe and Amazon Polly, with free browser voice as a fallback. Files in Amazon S3.">
+  <rect x="0.5" y="0.5" width="1199" height="399" rx="20" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#0369A1"/>
+    </marker>
+  </defs>
+  <g font-family="'Plus Jakarta Sans','Segoe UI',Inter,Helvetica,Arial,sans-serif">
+    <text x="64" y="70" font-size="13" font-weight="700" fill="#0369A1" letter-spacing="2">05 · ARCHITECTURE</text>
+    <text x="64" y="122" font-size="40" font-weight="700" fill="#0F172A" letter-spacing="-1">Built for AWS</text>
+
+    <g text-anchor="middle">
+      <g transform="translate(64 162)">
+        <rect width="236" height="132" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+        <text x="118" y="48" font-size="20" font-weight="700" fill="#0369A1">Phone browser</text>
+        <text x="118" y="80" font-size="15" fill="#475569">React 19 web app</text>
+        <text x="118" y="102" font-size="15" fill="#475569">Urdu · Roman Urdu · English</text>
+      </g>
+      <g transform="translate(348 162)">
+        <rect width="236" height="132" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+        <text x="118" y="48" font-size="20" font-weight="700" fill="#0369A1">API</text>
+        <text x="118" y="80" font-size="15" fill="#475569">Node + Express 5</text>
+        <text x="118" y="102" font-size="15" fill="#475569">TypeScript</text>
+      </g>
+      <g transform="translate(632 162)">
+        <rect width="236" height="132" rx="12" fill="#0F172A"/>
+        <text x="118" y="48" font-size="20" font-weight="700" fill="#FFFFFF">Amazon Bedrock</text>
+        <text x="118" y="80" font-size="15" fill="#CBD5E1">Claude via Converse API</text>
+        <text x="118" y="102" font-size="15" fill="#CBD5E1">Titan Text Embeddings V2</text>
+      </g>
+      <g transform="translate(916 162)">
+        <rect width="220" height="132" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+        <text x="110" y="48" font-size="20" font-weight="700" fill="#0369A1">PostgreSQL</text>
+        <text x="110" y="80" font-size="15" fill="#475569">+ pgvector (RDS-ready)</text>
+        <text x="110" y="102" font-size="15" fill="#475569">shop rules search</text>
+      </g>
+    </g>
+
+    <g stroke="#0369A1" stroke-width="2" marker-end="url(#arrow)">
+      <line x1="302" y1="228" x2="344" y2="228"/>
+      <line x1="586" y1="228" x2="628" y2="228"/>
+      <line x1="870" y1="228" x2="912" y2="228"/>
+    </g>
+
+    <line x1="64" y1="326" x2="1136" y2="326" stroke="#E2E8F0"/>
+    <text x="600" y="360" font-size="16" fill="#475569" text-anchor="middle"><tspan font-weight="700" fill="#0369A1">Voice</tspan> via Amazon Transcribe (hi-IN) + Amazon Polly (Kajal) · <tspan font-weight="700" fill="#0369A1">Files</tspan> in Amazon S3 · free browser voice as a fallback</text>
+  </g>
+</svg>

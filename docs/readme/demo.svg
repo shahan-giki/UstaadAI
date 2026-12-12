@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-label="Demo in four steps: 1. Angry customer wants a refund after 10 days. 2. Wrong reply scores about 55 and the exact rule is quoted. 3. Try again and the score jumps to 85 or more. 4. Owner taps Confirm Ready.">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#1E293B" stroke-width="1"/>
+    </pattern>
+    <clipPath id="round"><rect width="1200" height="340" rx="20"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="1200" height="340" fill="#0F172A"/>
+    <rect width="1200" height="340" fill="url(#grid)" opacity="0.55"/>
+  </g>
+  <g font-family="'Plus Jakarta Sans','Segoe UI',Inter,Helvetica,Arial,sans-serif">
+    <text x="64" y="70" font-size="13" font-weight="700" fill="#38BDF8" letter-spacing="2">03 · THE DEMO</text>
+    <text x="64" y="128" font-size="52" font-weight="700" fill="#FFFFFF" letter-spacing="-1.5">Live <tspan fill="#38BDF8">demo</tspan></text>
+
+    <line x1="190" y1="200" x2="1010" y2="200" stroke="#1E3A5F" stroke-width="2"/>
+
+    <g font-size="17" fill="#CBD5E1" text-anchor="middle">
+      <g transform="translate(190 200)">
+        <circle r="22" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+        <text y="7" font-size="19" font-weight="700" fill="#38BDF8">1</text>
+        <text y="58">Angry customer wants</text>
+        <text y="82">a refund after 10 days</text>
+      </g>
+      <g transform="translate(463 200)">
+        <circle r="22" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+        <text y="7" font-size="19" font-weight="700" fill="#38BDF8">2</text>
+        <text y="58">Wrong reply: about 55,</text>
+        <text y="82">exact rule quoted</text>
+      </g>
+      <g transform="translate(737 200)">
+        <circle r="22" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+        <text y="7" font-size="19" font-weight="700" fill="#38BDF8">3</text>
+        <text y="58">Try again:</text>
+        <text y="82">score jumps to 85+</text>
+      </g>
+      <g transform="translate(1010 200)">
+        <circle r="22" fill="#38BDF8"/>
+        <text y="7" font-size="19" font-weight="700" fill="#0F172A">4</text>
+        <text y="58">Owner taps</text>
+        <text y="82" font-weight="700" fill="#FFFFFF">Confirm Ready</text>
+      </g>
+    </g>
+  </g>
+</svg>

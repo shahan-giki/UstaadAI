@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="The solution in three steps: 1. Owner writes shop rules in their own words. 2. AI drafts practice scenarios and the owner approves them. 3. Staff role-play an Urdu AI customer and get a score.">
+  <rect x="0.5" y="0.5" width="1199" height="359" rx="20" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <g font-family="'Plus Jakarta Sans','Segoe UI',Inter,Helvetica,Arial,sans-serif">
+    <text x="64" y="70" font-size="13" font-weight="700" fill="#0369A1" letter-spacing="2">02 · THE SOLUTION</text>
+    <text x="64" y="122" font-size="40" font-weight="700" fill="#0F172A" letter-spacing="-1">Practise on an AI customer first</text>
+
+    <!-- step 1 -->
+    <g transform="translate(64 168)">
+      <text x="0" y="62" font-size="72" font-weight="700" fill="#0369A1">1</text>
+      <g transform="translate(64 6)" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="44" height="56" rx="6"/>
+        <path d="M11 16h22M11 27h22M11 38h14"/>
+      </g>
+      <text x="0" y="118" font-size="19" fill="#475569">Owner writes shop rules</text>
+      <text x="0" y="144" font-size="19" fill="#475569">in their own words</text>
+    </g>
+    <path d="M384 210h48m-8-7 8 7-8 7" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- step 2 -->
+    <g transform="translate(456 168)">
+      <text x="0" y="62" font-size="72" font-weight="700" fill="#0369A1">2</text>
+      <g transform="translate(64 6)" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="4" width="56" height="40" rx="6"/>
+        <path d="M14 52h28M28 44v8"/>
+        <circle cx="52" cy="44" r="11" fill="#FFFFFF"/>
+        <path d="m47 44 4 4 7-8" stroke="#0369A1"/>
+      </g>
+      <text x="0" y="118" font-size="19" fill="#475569">AI drafts practice scenarios,</text>
+      <text x="0" y="144" font-size="19" fill="#475569">owner approves them</text>
+    </g>
+    <path d="M776 210h48m-8-7 8 7-8 7" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- step 3 -->
+    <g transform="translate(848 168)">
+      <text x="0" y="62" font-size="72" font-weight="700" fill="#0369A1">3</text>
+      <g transform="translate(64 4)" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 6h40a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H20l-10 9v-9H8a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z"/>
+        <circle cx="16" cy="21" r="1.6" fill="#0F172A"/><circle cx="25" cy="21" r="1.6" fill="#0F172A"/><circle cx="34" cy="21" r="1.6" fill="#0F172A"/>
+        <circle cx="62" cy="44" r="14" fill="#0369A1" stroke="none"/>
+      </g>
+      <text x="126" y="53" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">85</text>
+      <text x="0" y="118" font-size="19" fill="#475569">Staff role-play an Urdu</text>
+      <text x="0" y="144" font-size="19" fill="#475569">AI customer and get a score</text>
+    </g>
+  </g>
+</svg>

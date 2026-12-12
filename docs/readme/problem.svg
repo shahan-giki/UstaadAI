@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-label="The problem: new staff learn on real customers. SMEs are 99% of Pakistan's businesses and 78% of its jobs.">
+  <rect x="0.5" y="0.5" width="1199" height="379" rx="20" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <g font-family="'Plus Jakarta Sans','Segoe UI',Inter,Helvetica,Arial,sans-serif">
+    <text x="64" y="70" font-size="13" font-weight="700" fill="#0369A1" letter-spacing="2">01 · THE PROBLEM</text>
+    <text x="64" y="124" font-size="44" font-weight="700" fill="#0F172A" letter-spacing="-1">New staff learn</text>
+    <text x="64" y="176" font-size="44" font-weight="700" fill="#0F172A" letter-spacing="-1">on real customers</text>
+    <rect x="66" y="200" width="64" height="4" rx="2" fill="#0369A1"/>
+
+    <g font-size="19" fill="#475569">
+      <circle cx="72" cy="246" r="4" fill="#94A3B8"/>
+      <text x="88" y="252">Rules live in the owner's head</text>
+      <circle cx="72" cy="286" r="4" fill="#94A3B8"/>
+      <text x="88" y="292">Mistakes happen in front of real customers</text>
+      <circle cx="72" cy="326" r="4" fill="#94A3B8"/>
+      <text x="88" y="332">Owners have no time to train every new hire</text>
+    </g>
+
+    <line x1="700" y1="64" x2="700" y2="316" stroke="#E2E8F0" stroke-width="2"/>
+
+    <text x="760" y="196" font-size="132" font-weight="700" fill="#0369A1" letter-spacing="-4">99%</text>
+    <text x="764" y="240" font-size="21" fill="#0F172A">of Pakistan's businesses are SMEs,</text>
+    <text x="764" y="270" font-size="21" fill="#0F172A">and they provide <tspan font-weight="700" fill="#0369A1">78%</tspan> of its jobs</text>
+    <text x="764" y="326" font-size="13" fill="#94A3B8">Source: The Express Tribune, Oct 2026</text>
+  </g>
+</svg>
