@@ -11,6 +11,7 @@ import { businessRoutes } from './modules/business/business.routes';
 import { EmployeeService } from './modules/employee/employee.service';
 import { CoachingRepository } from './modules/employee/coaching.repository';
 import { employeeRoutes } from './modules/employee/employee.routes';
+import { StaffInvites } from './modules/employee/staffInvite';
 import { ReportingRepository } from './modules/reporting/reporting.repository';
 import { ReportingService } from './modules/reporting/reporting.service';
 import { reportingRoutes } from './modules/reporting/reporting.routes';
@@ -127,7 +128,7 @@ export function buildContainer(config: Config, db: Db) {
     events,
     llm,
     policies,
-    routers: [publicRouter, authRoutes(authService, users, onboarding, storage), businessRoutes(businesses, onboarding, storage), policyRoutes(policies), scenarioRoutes(scenarios), trainingRoutes(training, stt), voiceRoutes(voice), helpRoutes(help, users, businesses), employeeRoutes(employeeService, reporting, users, onboarding), reportingRoutes(reporting)],
+    routers: [publicRouter, authRoutes(authService, users, onboarding, storage), businessRoutes(businesses, onboarding, storage), policyRoutes(policies), scenarioRoutes(scenarios), trainingRoutes(training, stt), voiceRoutes(voice), helpRoutes(help, users, businesses), employeeRoutes(employeeService, reporting, users, onboarding, new StaffInvites(users)), reportingRoutes(reporting)],
     seed: () =>
       seedSampleData({
         businesses,

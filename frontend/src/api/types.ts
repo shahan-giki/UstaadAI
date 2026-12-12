@@ -186,6 +186,15 @@ export interface Overview {
   weakest_topics: { topic: string; avg_score: number; n: number }[];
 }
 
+export interface StaffInvite {
+  employeeId: string;
+  name: string;
+  pin: string;
+  sentBy: 'owner';
+  message: string;
+  whatsappUrl: string;
+}
+
 export interface PracticePriority {
   scenario_id: string;
   title: string;

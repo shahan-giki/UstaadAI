@@ -40,23 +40,34 @@ function EmployeeList() {
   );
 }
 
-function inviteMessage(e: EmployeeSummary) {
-  const link = `${window.location.origin}/login`;
-  return `Assalam o alaikum ${e.name}. SkillPilot login: ${link}\nPIN: ${e.pin ?? ''}`;
-}
-
 function EmployeeRow({ e }: { e: EmployeeSummary }) {
   const tt = useT();
   const lang = useUiLang();
   const toast = useToast();
-  const share = () => {
-    const text = inviteMessage(e);
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-  };
-  const copy = async () => {
-    await navigator.clipboard.writeText(inviteMessage(e));
-    toast(tt('inviteCopied'));
-  };
+  const qc = useQueryClient();
+  const origin = window.location.origin;
+  const send = useMutation({
+    mutationFn: (kind: 'copy' | 'whatsapp') => api.staffInvite(e.id, origin).then((r) => ({ kind, invite: r.invite })),
+    onSuccess: async ({ kind, invite }) => {
+      if (invite.sentBy !== 'owner' || !invite.whatsappUrl.startsWith('https://wa.me/?text=')) return;
+      qc.invalidateQueries({ queryKey: ['employees'] });
+      if (kind === 'copy') {
+        await navigator.clipboard.writeText(invite.message);
+        toast(tt('inviteCopied'));
+        return;
+      }
+      window.open(invite.whatsappUrl, '_blank', 'noopener,noreferrer');
+    },
+    onError: (err) => toast((err as Error).message, 'error'),
+  });
+  const replacePin = useMutation({
+    mutationFn: () => api.newStaffPin(e.id, origin),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['employees'] });
+      toast(tt('pinReplaced'));
+    },
+    onError: (err) => toast((err as Error).message, 'error'),
+  });
   return (
     <li className="flex h-full flex-col space-y-3 rounded-lg border border-line bg-surface p-6">
       <Link to={`/owner/employees/${e.id}`} className="block">
@@ -79,12 +90,19 @@ function EmployeeRow({ e }: { e: EmployeeSummary }) {
         </div>
       </Link>
       {e.readiness_status === 'suggested_ready' && <ConfirmReadiness employeeId={e.id} name={e.name} status={e.readiness_status} />}
-      <div className="mt-auto flex gap-2 pt-2">
-        <button type="button" onClick={copy} disabled={!e.pin} className="min-h-11 flex-1 rounded-lg border border-line font-semibold disabled:opacity-50">
-          {tt('copyInvite')}
-        </button>
-        <button type="button" onClick={share} disabled={!e.pin} className="min-h-11 flex-1 rounded-lg bg-indigo font-semibold text-white disabled:opacity-50">
-          {tt('shareWhatsApp')}
+      <div className="mt-auto space-y-2 border-t border-line pt-3">
+        <p className="text-[28px] font-bold leading-none tracking-[0.28em] tabular-nums">{e.pin ?? '————'}</p>
+        <p className="text-[14px] text-muted">{tt('inviteOwnerOnly')}</p>
+        <div className="flex gap-2">
+          <button type="button" onClick={() => send.mutate('copy')} disabled={send.isPending} className="min-h-11 flex-1 rounded-lg border border-line font-semibold disabled:opacity-50">
+            {tt('copyInvite')}
+          </button>
+          <button type="button" onClick={() => send.mutate('whatsapp')} disabled={send.isPending} className="min-h-11 flex-1 rounded-lg bg-indigo font-semibold text-white disabled:opacity-50">
+            {tt('shareWhatsApp')}
+          </button>
+        </div>
+        <button type="button" onClick={() => replacePin.mutate()} disabled={replacePin.isPending} className="min-h-11 w-full font-semibold text-indigo disabled:opacity-50">
+          {tt('newPin')}
         </button>
       </div>
     </li>

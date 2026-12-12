@@ -6,6 +6,7 @@ import { auth, requireEmployee, requireOwner } from '../auth/auth.middleware';
 import type { OnboardingService } from '../auth/onboarding.service';
 import type { UserRepository } from '../auth/user.repository';
 import type { EmployeeService } from './employee.service';
+import type { StaffInvites } from './staffInvite';
 import type { ReportingService } from '../reporting/reporting.service';
 
 const CreateBody = z.object({
@@ -17,10 +18,11 @@ const CreateBody = z.object({
 });
 const ReadinessBody = z.object({ status: z.enum(['ready', 'needs_more_training']) });
 const RetryBody = z.object({ scenarioId: z.uuid(), note: z.string().trim().min(4).max(400) });
+const OriginBody = z.object({ origin: z.string().trim().min(1).max(200) });
 
 const photoUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } });
 
-export function employeeRoutes(service: EmployeeService, reporting: ReportingService, users: UserRepository, onboarding: OnboardingService) {
+export function employeeRoutes(service: EmployeeService, reporting: ReportingService, users: UserRepository, onboarding: OnboardingService, invites: StaffInvites) {
   const r = Router();
 
   r.get('/practice/priorities', requireEmployee, async (req, res) => {
@@ -49,6 +51,17 @@ export function employeeRoutes(service: EmployeeService, reporting: ReportingSer
   });
 
   // Owner confirms. The AI only ever sets 'suggested_ready'.
+  // Only the owner of this shop can mint or resend a PIN. Staff cannot.
+  r.post('/employees/:id/invite', requireOwner, async (req, res) => {
+    const { origin } = OriginBody.parse(req.body);
+    res.json({ invite: await invites.issue(auth(req).businessId, String(req.params.id), origin, false) });
+  });
+
+  r.post('/employees/:id/invite/new-pin', requireOwner, async (req, res) => {
+    const { origin } = OriginBody.parse(req.body);
+    res.json({ invite: await invites.issue(auth(req).businessId, String(req.params.id), origin, true) });
+  });
+
   r.post('/employees/:id/retry', requireOwner, async (req, res) => {
     const body = RetryBody.parse(req.body);
     res.status(201).json(await service.requestRetry(auth(req).businessId, String(req.params.id), body.scenarioId, body.note));

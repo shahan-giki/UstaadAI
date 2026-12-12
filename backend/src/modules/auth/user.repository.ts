@@ -61,6 +61,20 @@ export class UserRepository {
     return r.rows[0] ?? null;
   }
 
+  /** The PIN stays off the public profile. Only the owner's invite uses it, and only for their own shop. */
+  async employeeForInvite(businessId: string, id: string): Promise<{ id: string; name: string; pin: string | null } | null> {
+    const r = await this.db.query<{ id: string; name: string; pin: string | null }>(
+      `SELECT id, name, pin FROM users WHERE id = $1 AND business_id = $2 AND role = 'employee'`,
+      [id, businessId],
+    );
+    return r.rows[0] ?? null;
+  }
+
+  async setPin(id: string, pin: string): Promise<void> {
+    const r = await this.db.query(`UPDATE users SET pin = $2 WHERE id = $1 AND role = 'employee' RETURNING id`, [id, pin]);
+    if (!r.rows.length) throw new Error('Employee PIN was not saved');
+  }
+
   /** Four digits that no other person already uses. */
   async unusedPin(): Promise<string> {
     for (let i = 0; i < 30; i++) {
