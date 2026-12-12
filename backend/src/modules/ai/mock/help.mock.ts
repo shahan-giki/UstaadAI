@@ -75,3 +75,11 @@ export function mockHelp(req: ChatRequest) {
   if (/practice|mashq|kaise|madad|help|shuru/i.test(question)) return pack(lang, HOW_TO.practice);
   return pack(lang, HOW_TO.unknown);
 }
+
+/** Floor lookup: quote a real rule, or say the rules do not cover it. */
+export function mockLookup(req: ChatRequest) {
+  const question = String(req.meta?.question ?? '');
+  const quote = bestQuote(question, (req.meta?.policyChunks as string[]) ?? []);
+  if (!quote) return { found: false, display_text: 'The shop rules do not cover that.', speak_text: 'The shop rules do not cover that.', citations: [] };
+  return { found: true, display_text: quote, speak_text: quote, citations: [quote] };
+}

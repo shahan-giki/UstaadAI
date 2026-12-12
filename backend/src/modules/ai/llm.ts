@@ -1,6 +1,6 @@
 /** Adapter interface: every AI call in the app goes through this, so Bedrock and the offline mock are swappable. */
 
-export type AiTask = 'scenario_generation' | 'roleplay_turn' | 'evaluation' | 'english_evaluation' | 'transcript_cleanup' | 'help_chat' | 'json_repair';
+export type AiTask = 'scenario_generation' | 'roleplay_turn' | 'evaluation' | 'english_evaluation' | 'transcript_cleanup' | 'help_chat' | 'policy_lookup' | 'json_repair';
 
 export interface ChatMessage {
   role: 'user' | 'assistant';

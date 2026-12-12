@@ -41,6 +41,7 @@ export async function seedSampleData(d: SeedDeps): Promise<boolean> {
       role: 'employee',
       preferredLanguage: e.preferredLanguage,
       jobTitle: e.jobTitle,
+      pin: e.pin,
       isSample: true,
     });
   }

@@ -6,6 +6,7 @@ export interface ScenarioGenInput {
   city: string | null;
   policyChunks: { content: string }[];
   types: { type: string; label: string; personaHint: string }[];
+  incident?: string;
 }
 
 /** Stable part (cached): role, rules, output contract, company policy. */
@@ -31,6 +32,7 @@ ${JSON_ONLY}`;
 }
 
 export function scenarioGenerationUser(i: ScenarioGenInput): string {
+  const incident = i.incident ? `\n\nThis happened in the shop. Turn it into the scenario. Do not add facts that are not in these sentences:\n${i.incident}` : '';
   return `Create ${i.types.length} scenario(s), one per line below, in this order:
-${i.types.map((t, n) => `${n + 1}. type="${t.type}" (${t.label}) — ${t.personaHint}`).join('\n')}`;
+${i.types.map((t, n) => `${n + 1}. type="${t.type}" (${t.label}) — ${t.personaHint}`).join('\n')}${incident}`;
 }

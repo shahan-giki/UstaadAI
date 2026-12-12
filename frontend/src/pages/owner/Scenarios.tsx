@@ -22,8 +22,22 @@ export default function Scenarios() {
   const lang = useUiLang();
   const [filter, setFilter] = useState<ScenarioStatus | 'all'>('pending_approval');
   const [type, setType] = useState('');
+  const [incidentOpen, setIncidentOpen] = useState(false);
+  const [incident, setIncident] = useState('');
   const list = useQuery({ queryKey: ['scenarios'], queryFn: () => api.scenarios() });
   const types = useQuery({ queryKey: ['scenario-types'], queryFn: api.scenarioTypes, staleTime: Infinity });
+
+  const incidentDraft = useMutation({
+    mutationFn: () => api.incidentScenario(incident.trim()),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['scenarios'] });
+      setFilter('pending_approval');
+      setIncidentOpen(false);
+      setIncident('');
+      toast(tt('createIncident'));
+    },
+    onError: (e) => toast((e as Error).message, 'error'),
+  });
 
   const generate = useMutation({
     mutationFn: () => api.generateScenarios(5, type || undefined),
@@ -44,10 +58,30 @@ export default function Scenarios() {
   return (
     <div className="space-y-5">
       <OwnerJourney place="scenarios" pending={pending} approved={approved} awaiting={0} onLogout={() => logout.mutate()} />
-      <section>
-        <h1 className="text-[24px] font-bold">{tt('scenariosTitle')}</h1>
-        <p className="text-muted">{tt('scenariosIntro')}</p>
+      <section className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-[24px] font-bold">{tt('scenariosTitle')}</h1>
+          <p className="text-muted">{tt('scenariosIntro')}</p>
+        </div>
+        <Button variant="secondary" onClick={() => setIncidentOpen((v) => !v)}>
+          {tt('createIncident')}
+        </Button>
       </section>
+      {incidentOpen && (
+        <form
+          className="space-y-3 rounded-lg border border-line bg-surface p-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            incidentDraft.mutate();
+          }}
+        >
+          <p className="text-muted">{tt('incidentHint')}</p>
+          <textarea value={incident} onChange={(e) => setIncident(e.target.value)} required minLength={20} maxLength={500} rows={3} className="w-full rounded-lg border border-line px-3 py-2" />
+          <Button type="submit" busy={incidentDraft.isPending} disabled={incident.trim().length < 20}>
+            {tt('createIncident')}
+          </Button>
+        </form>
+      )}
 
       <section className="space-y-3 rounded-2xl border border-line bg-surface p-4">
         <label className="block">

@@ -146,6 +146,7 @@ export interface EmployeeSummary {
   readiness_status: Readiness;
   is_sample: boolean;
   photo_url: string | null;
+  pin: string | null;
   sessions_total: number;
   sessions_evaluated: number;
   avg_score: number | null;
@@ -160,6 +161,7 @@ export interface EmployeeProgress {
     input_mode: string;
     status: string;
     started_at: string;
+    scenario_id: string;
     scenario_title: string;
     scenario_type: string;
     overall_score: number | null;
@@ -183,6 +185,17 @@ export interface Overview {
   weakest_criteria: { criterion: string; pct: number; n: number }[];
   weakest_topics: { topic: string; avg_score: number; n: number }[];
 }
+
+export interface PracticePriority {
+  scenario_id: string;
+  title: string;
+  note: string;
+  best_score: number;
+}
+
+export type PolicyLookup =
+  | { found: true; display_text: string; speak_text: string; citations: string[] }
+  | { found: false; display_text: string; speak_text: string; citations: string[] };
 
 export interface AppConfig {
   aiProvider: 'bedrock' | 'mock';

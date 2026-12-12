@@ -9,6 +9,7 @@ export interface StaffSummaryRow {
   readiness_status: string;
   is_sample: boolean;
   photo_key: string | null;
+  pin: string | null;
   sessions_total: number;
   sessions_evaluated: number;
   avg_score: number | null;
@@ -22,6 +23,7 @@ export interface SessionHistoryRow {
   status: string;
   started_at: string;
   video_key: string | null;
+  scenario_id: string;
   scenario_title: string;
   scenario_type: string;
   overall_score: number | null;
@@ -34,7 +36,7 @@ export class ReportingRepository {
 
   async employeeSummaries(businessId: string): Promise<StaffSummaryRow[]> {
     const r = await this.db.query<StaffSummaryRow>(
-      `SELECT u.id, u.name, u.email, u.job_title, u.preferred_language, u.readiness_status, u.is_sample, u.photo_key,
+      `SELECT u.id, u.name, u.email, u.job_title, u.preferred_language, u.readiness_status, u.is_sample, u.photo_key, u.pin,
               COUNT(ts.id)::int AS sessions_total,
               COUNT(ev.id)::int AS sessions_evaluated,
               ROUND(AVG(ev.overall_score))::int AS avg_score,
@@ -53,7 +55,7 @@ export class ReportingRepository {
 
   async sessionsForEmployee(employeeId: string): Promise<SessionHistoryRow[]> {
     const r = await this.db.query<SessionHistoryRow>(
-      `SELECT ts.id, ts.mode, ts.input_mode, ts.status, ts.started_at, ts.video_key, sc.title AS scenario_title, sc.type AS scenario_type,
+      `SELECT ts.id, ts.mode, ts.input_mode, ts.status, ts.started_at, ts.video_key, sc.id AS scenario_id, sc.title AS scenario_title, sc.type AS scenario_type,
               ev.overall_score, ev.policy_violations, ev.readiness_suggestion
          FROM training_sessions ts
          JOIN scenarios sc ON sc.id = ts.scenario_id

@@ -87,6 +87,23 @@ function pickQuotes(chunks: string[], keywords: string[]): string[] {
 export function mockScenarioGeneration(req: ChatRequest) {
   const types = (req.meta?.types as string[]) ?? ['return_refund'];
   const chunks = (req.meta?.policyChunks as string[]) ?? [];
+  const incident = typeof req.meta?.incident === 'string' ? req.meta.incident.trim() : '';
+  if (incident) {
+    const title = incident.split(/[.!?]/)[0]?.trim().slice(0, 90) || 'Shop incident';
+    return {
+      scenarios: [
+        {
+          type: 'customer_complaint',
+          title,
+          situation_ur: incident,
+          situation_roman: incident,
+          persona: { name: 'Customer', mood: 'upset', goal: 'a fair answer', difficulty: 'medium' },
+          expected_behaviour: ['Listen without interrupting', 'Follow the shop rule that matches this incident', 'Call the owner if the customer stays angry'],
+          policy_quotes: pickQuotes(chunks, ['customer', 'owner', 'refund', 'discount', 'apolog']),
+        },
+      ],
+    };
+  }
   return {
     scenarios: types.map((type) => {
       const options = TEMPLATES[type] ?? TEMPLATES.return_refund;

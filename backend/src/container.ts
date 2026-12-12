@@ -9,6 +9,7 @@ import { authRoutes } from './modules/auth/auth.routes';
 import { BusinessRepository } from './modules/business/business.repository';
 import { businessRoutes } from './modules/business/business.routes';
 import { EmployeeService } from './modules/employee/employee.service';
+import { CoachingRepository } from './modules/employee/coaching.repository';
 import { employeeRoutes } from './modules/employee/employee.routes';
 import { ReportingRepository } from './modules/reporting/reporting.repository';
 import { ReportingService } from './modules/reporting/reporting.service';
@@ -66,7 +67,8 @@ export function buildContainer(config: Config, db: Db) {
 
   // Services
   const authService = new AuthService(users);
-  const employeeService = new EmployeeService(users);
+  const coaching = new CoachingRepository(db);
+  const employeeService = new EmployeeService(users, coaching);
   const reporting = new ReportingService(reportingRepo, users, storage);
   const policies = new PolicyService(policyRepo, llm, storage);
   const onboarding = new OnboardingService(businesses, users, employeeService, policies, storage);

@@ -5,6 +5,12 @@ import type { PublicUser, UserRepository } from './user.repository';
 export class AuthService {
   constructor(private users: UserRepository) {}
 
+  async loginWithPin(pin: string): Promise<PublicUser> {
+    const user = await this.users.findEmployeeByPin(pin);
+    if (!user) throw unauthorized('That PIN is not recognised');
+    return user;
+  }
+
   async login(email: string, password: string): Promise<PublicUser> {
     const user = await this.users.findByEmail(email);
     // Compare even when the user is missing so response time doesn't reveal which emails exist.

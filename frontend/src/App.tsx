@@ -17,6 +17,7 @@ const EmployeeHome = lazy(() => import('./pages/employee/Home'));
 const Training = lazy(() => import('./pages/employee/Training'));
 const Result = lazy(() => import('./pages/employee/Result'));
 const EnglishPractice = lazy(() => import('./pages/employee/EnglishPractice'));
+const Rulebook = lazy(() => import('./pages/employee/Rulebook'));
 const Settings = lazy(() => import('./pages/owner/Settings'));
 
 function RequireRole({ role }: { role: Role }) {
@@ -57,6 +58,7 @@ export function App() {
           <Route element={<RequireRole role="employee" />}>
             <Route element={<Shell />}>
               <Route path="/app" element={<EmployeeHome />} />
+              <Route path="/app/rules" element={<Rulebook />} />
               <Route path="/app/english" element={<EnglishPractice />} />
               <Route path="/app/result/:id" element={<Result />} />
             </Route>

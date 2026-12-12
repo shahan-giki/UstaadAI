@@ -24,8 +24,9 @@ export default function EmployeeHome() {
   const toast = useToast();
   const [inputMode, setInputMode] = useState<InputMode>('text');
   const list = useQuery({ queryKey: ['training-scenarios'], queryFn: api.trainingScenarios });
+  const priorities = useQuery({ queryKey: ['priorities'], queryFn: api.priorities });
   const start = useMutation({
-    mutationFn: (s: Scenario) => api.startSession(s.id, inputMode),
+    mutationFn: (id: string) => api.startSession(id, inputMode),
     onSuccess: (r) => nav(`/app/session/${r.session.id}`, { state: r }),
     onError: (e) => toast((e as Error).message, 'error'),
   });
@@ -41,6 +42,22 @@ export default function EmployeeHome() {
         line={tt('bannerCount', { n: urdu.length })}
       />
 
+      {(priorities.data?.priorities.length ?? 0) > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-[18px] font-semibold">{tt('priorityPractice')}</h2>
+          {priorities.data?.priorities.map((p) => (
+            <article key={p.scenario_id} className="rounded-lg border border-indigo bg-indigo-soft p-6">
+              <p className="font-semibold">{p.title}</p>
+              <p className="mt-1 text-[15px]">{p.note}</p>
+              <p className="mt-1 text-[13px] text-muted">{tt('bestScore', { n: p.best_score })}</p>
+              <Button className="mt-3" onClick={() => start.mutate(p.scenario_id)} busy={start.isPending && start.variables === p.scenario_id}>
+                {tt('start')}
+              </Button>
+            </article>
+          ))}
+        </section>
+      )}
+
       {list.isLoading && <Spinner />}
       <ErrorNote error={list.error} />
       {!list.isLoading && urdu.length === 0 && <EmptyState title={tt('noScenarios')} />}
@@ -51,7 +68,7 @@ export default function EmployeeHome() {
           <h2 className="tight-urdu mt-1 text-[20px] font-semibold leading-snug">{scenarioHeading(today, lang)}</h2>
           <p className="mt-1 text-[14px] text-muted">{personaLine(today.persona, lang)}</p>
           <p className="mt-2 inline-flex rounded-full border border-line px-2.5 py-0.5 text-[13px] font-semibold">{practiceLabel(today, tt)}</p>
-          <Button className="mt-4 w-full" onClick={() => start.mutate(today)} busy={start.isPending && start.variables?.id === today.id} disabled={start.isPending}>
+          <Button className="mt-4 w-full" onClick={() => start.mutate(today.id)} busy={start.isPending && start.variables === today.id} disabled={start.isPending}>
             {tt('start')}
           </Button>
           <p className="mb-2 mt-4 text-[14px] font-semibold text-muted">{tt('stepMethod')}</p>
@@ -70,7 +87,7 @@ export default function EmployeeHome() {
             {rest.map((s) => (
               <li key={s.id}>
                 <button
-                  onClick={() => start.mutate(s)}
+                  onClick={() => start.mutate(s.id)}
                   disabled={start.isPending}
                   className="flex min-h-14 w-full items-center justify-between gap-3 py-3 text-start disabled:opacity-60"
                 >

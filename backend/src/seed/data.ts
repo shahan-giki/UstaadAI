@@ -8,8 +8,8 @@ export const SAMPLE_BUSINESS = { name: 'Noor Fabrics (Sample)', industry: 'retai
 export const SAMPLE_OWNER = { name: 'Noor Ahmed (Sample Owner)', email: 'owner@sample.pk', password: 'Owner@123', jobTitle: 'Owner' };
 
 export const SAMPLE_EMPLOYEES = [
-  { name: 'Bilal (Sample)', email: 'bilal@sample.pk', password: 'Staff@123', jobTitle: 'New salesman', preferredLanguage: 'roman_ur' as const },
-  { name: 'Sana (Sample)', email: 'sana@sample.pk', password: 'Staff@123', jobTitle: 'Cashier', preferredLanguage: 'ur' as const },
+  { name: 'Bilal (Sample)', email: 'bilal@sample.pk', password: 'Staff@123', pin: '2468', jobTitle: 'New salesman', preferredLanguage: 'roman_ur' as const },
+  { name: 'Sana (Sample)', email: 'sana@sample.pk', password: 'Staff@123', pin: '1357', jobTitle: 'Cashier', preferredLanguage: 'ur' as const },
 ];
 
 export const SAMPLE_POLICY_TITLE = 'Noor Fabrics — Shop Rules for Staff (Sample)';

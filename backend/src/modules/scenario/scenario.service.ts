@@ -20,6 +20,40 @@ export class ScenarioService {
     private llm: LlmProvider,
   ) {}
 
+  /** One pending scenario from a real incident. The owner still has to approve it. */
+  async fromIncident(businessId: string, incident: string) {
+    const business = await this.businesses.findById(businessId);
+    if (!business) throw notFound('Business');
+    const policyChunks = await this.policies.search(businessId, incident, 4);
+    const input = {
+      businessName: business.name,
+      industry: business.industry,
+      city: business.city,
+      policyChunks,
+      incident,
+      types: [{ type: 'customer_complaint', label: 'Customer complaint', personaHint: 'The customer in the incident the owner described.' }],
+    };
+    const result = await callJson(
+      this.llm,
+      {
+        task: 'scenario_generation',
+        system: scenarioGenerationSystem(input),
+        messages: [{ role: 'user', text: scenarioGenerationUser(input) }],
+        temperature: 0.2,
+        maxTokens: 1200,
+        tier: 'smart',
+        meta: { types: ['customer_complaint'], policyChunks: policyChunks.map((c) => c.content), incident, businessName: business.name },
+      },
+      GenerationResultSchema,
+    );
+    const first = result.scenarios[0];
+    if (!first) throw notFound('Scenario');
+    const grounded = this.groundQuotes(first, policyChunks);
+    const saved = await this.repo.insert(businessId, grounded.scenario, { policyRefs: grounded.policyRefs });
+    logger.info('Incident turned into a scenario', { businessId, id: saved.id });
+    return saved;
+  }
+
   /** AI drafts scenarios. They are saved as 'pending_approval' — employees can't see them until the owner approves. */
   async generate(businessId: string, count: number, type?: string) {
     const business = await this.businesses.findById(businessId);

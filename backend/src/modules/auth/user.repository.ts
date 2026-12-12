@@ -47,13 +47,28 @@ export class UserRepository {
     return r.rows;
   }
 
-  async create(u: { businessId: string; name: string; email: string; passwordHash: string; role: Role; preferredLanguage: Language; jobTitle?: string | null; isSample: boolean; phone?: string | null }): Promise<PublicUser> {
+  async create(u: { businessId: string; name: string; email: string; passwordHash: string; role: Role; preferredLanguage: Language; jobTitle?: string | null; isSample: boolean; phone?: string | null; pin?: string | null }): Promise<PublicUser> {
     const r = await this.db.query<PublicUser>(
-      `INSERT INTO users (business_id, name, email, password_hash, role, preferred_language, job_title, is_sample, phone)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING ${PUBLIC_COLS}`,
-      [u.businessId, u.name, u.email, u.passwordHash, u.role, u.preferredLanguage, u.jobTitle ?? null, u.isSample, u.phone ?? null],
+      `INSERT INTO users (business_id, name, email, password_hash, role, preferred_language, job_title, is_sample, phone, pin)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING ${PUBLIC_COLS}`,
+      [u.businessId, u.name, u.email, u.passwordHash, u.role, u.preferredLanguage, u.jobTitle ?? null, u.isSample, u.phone ?? null, u.pin ?? null],
     );
     return r.rows[0];
+  }
+
+  async findEmployeeByPin(pin: string): Promise<PublicUser | null> {
+    const r = await this.db.query<PublicUser>(`SELECT ${PUBLIC_COLS} FROM users WHERE pin = $1 AND role = 'employee'`, [pin]);
+    return r.rows[0] ?? null;
+  }
+
+  /** Four digits that no other person already uses. */
+  async unusedPin(): Promise<string> {
+    for (let i = 0; i < 30; i++) {
+      const pin = String(1000 + Math.floor(Math.random() * 9000));
+      const taken = await this.db.query('SELECT 1 FROM users WHERE pin = $1', [pin]);
+      if (!taken.rows.length) return pin;
+    }
+    throw new Error('No free PIN');
   }
 
   async setReadiness(id: string, status: Readiness): Promise<void> {

@@ -7,6 +7,7 @@ import { PersonaSchema } from './scenario.schema';
 import type { ScenarioService } from './scenario.service';
 
 const GenerateBody = z.object({ count: z.number().int().min(1).max(8).default(5), type: z.enum(SCENARIO_TYPES).optional() });
+const IncidentBody = z.object({ incident: z.string().trim().min(20).max(500) });
 const ListQuery = z.object({ status: z.enum(['pending_approval', 'approved', 'rejected']).optional() });
 const EditBody = z
   .object({
@@ -29,6 +30,11 @@ export function scenarioRoutes(service: ScenarioService) {
   r.get('/scenarios', requireOwner, async (req, res) => {
     const { status } = ListQuery.parse(req.query);
     res.json({ scenarios: await service.list(auth(req).businessId, status) });
+  });
+
+  r.post('/scenarios/incident', requireOwner, aiLimiter, async (req, res) => {
+    const { incident } = IncidentBody.parse(req.body);
+    res.status(201).json({ scenario: await service.fromIncident(auth(req).businessId, incident) });
   });
 
   r.post('/scenarios/generate', requireOwner, aiLimiter, async (req, res) => {

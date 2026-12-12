@@ -8,6 +8,8 @@ import type {
   Language,
   Overview,
   Policy,
+  PolicyLookup,
+  PracticePriority,
   Scenario,
   ScenarioStatus,
   ScenarioType,
@@ -22,6 +24,7 @@ export const api = {
 
   // auth
   login: (email: string, password: string) => http.post<{ user: User }>('/auth/login', { email, password }),
+  loginPin: (pin: string) => http.post<{ user: User }>('/auth/pin', { pin }),
   register: (body: FormData) => http.post<{ user: User; staff: User[] }>('/auth/register', body),
   uploadMyPhoto: (file: File) => {
     const fd = new FormData();
@@ -53,6 +56,7 @@ export const api = {
   scenarioTypes: () => http.get<{ types: ScenarioType[] }>('/scenarios/types'),
   scenarios: (status?: ScenarioStatus) => http.get<{ scenarios: Scenario[] }>(`/scenarios${status ? `?status=${status}` : ''}`),
   generateScenarios: (count: number, type?: string) => http.post<{ scenarios: Scenario[] }>('/scenarios/generate', { count, type }),
+  incidentScenario: (incident: string) => http.post<{ scenario: Scenario }>('/scenarios/incident', { incident }),
   editScenario: (id: string, patch: Partial<Pick<Scenario, 'title' | 'situation_ur' | 'situation_roman' | 'expected_behaviour'>> & { persona?: Scenario['persona'] }) =>
     http.patch<{ scenario: Scenario }>(`/scenarios/${id}`, patch),
   approveScenario: (id: string) => http.post<{ scenario: Scenario }>(`/scenarios/${id}/approve`),
@@ -67,6 +71,9 @@ export const api = {
   },
   employeeProgress: (id: string) => http.get<EmployeeProgress>(`/employees/${id}/progress`),
   confirmReadiness: (id: string, status: 'ready' | 'needs_more_training') => http.post<{ employee: User }>(`/employees/${id}/readiness`, { status }),
+  requestRetry: (id: string, scenarioId: string, note: string) => http.post<{ scenarioId: string; note: string }>(`/employees/${id}/retry`, { scenarioId, note }),
+  priorities: () => http.get<{ priorities: PracticePriority[] }>('/practice/priorities'),
+  lookupPolicy: (message: string) => http.post<PolicyLookup>('/policies/lookup', { message }),
   overview: () => http.get<Overview>('/reports/overview'),
 
   // employee

@@ -16,6 +16,7 @@ const I = {
   chat: <path d="M4 5h16v11H9l-5 4z" />,
   globe: <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />,
   gear: <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19.4 15a7.8 7.8 0 0 0 .1-2l2-1.2-2-3.4-2.3.6a8 8 0 0 0-1.7-1L15 5h-6l-.5 2.9a8 8 0 0 0-1.7 1L4.5 8.4l-2 3.4L4.5 13a7.8 7.8 0 0 0 .1 2l-2 1.2 2 3.4 2.3-.6a8 8 0 0 0 1.7 1L9 23h6l.5-2.9a8 8 0 0 0 1.7-1l2.3.6 2-3.4z" />,
+  book: <path d="M4 5h7a3 3 0 0 1 3 3v12H7a3 3 0 0 0-3 3zM20 5h-7a3 3 0 0 0-3 3v12h7a3 3 0 0 1 3 3z" />,
 };
 const Icon = ({ d }: { d: React.ReactNode }) => (
   <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">
@@ -32,6 +33,7 @@ const ownerNav = [
 ];
 const employeeNav = [
   { to: '/app', label: 'navPractice' as const, icon: <Icon d={I.chat} /> },
+  { to: '/app/rules', label: 'navRulebook' as const, icon: <Icon d={I.book} /> },
   { to: '/app/english', label: 'navEnglish' as const, icon: <Icon d={I.globe} /> },
 ];
 

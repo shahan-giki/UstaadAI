@@ -40,9 +40,23 @@ function EmployeeList() {
   );
 }
 
+function inviteMessage(e: EmployeeSummary) {
+  const link = `${window.location.origin}/login`;
+  return `Assalam o alaikum ${e.name}. SkillPilot login: ${link}\nPIN: ${e.pin ?? ''}`;
+}
+
 function EmployeeRow({ e }: { e: EmployeeSummary }) {
   const tt = useT();
   const lang = useUiLang();
+  const toast = useToast();
+  const share = () => {
+    const text = inviteMessage(e);
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+  };
+  const copy = async () => {
+    await navigator.clipboard.writeText(inviteMessage(e));
+    toast(tt('inviteCopied'));
+  };
   return (
     <li className="flex h-full flex-col space-y-3 rounded-lg border border-line bg-surface p-6">
       <Link to={`/owner/employees/${e.id}`} className="block">
@@ -65,6 +79,14 @@ function EmployeeRow({ e }: { e: EmployeeSummary }) {
         </div>
       </Link>
       {e.readiness_status === 'suggested_ready' && <ConfirmReadiness employeeId={e.id} name={e.name} status={e.readiness_status} />}
+      <div className="mt-auto flex gap-2 pt-2">
+        <button type="button" onClick={copy} disabled={!e.pin} className="min-h-11 flex-1 rounded-lg border border-line font-semibold disabled:opacity-50">
+          {tt('copyInvite')}
+        </button>
+        <button type="button" onClick={share} disabled={!e.pin} className="min-h-11 flex-1 rounded-lg bg-indigo font-semibold text-white disabled:opacity-50">
+          {tt('shareWhatsApp')}
+        </button>
+      </div>
     </li>
   );
 }
@@ -73,6 +95,20 @@ function EmployeeDetail({ id }: { id: string }) {
   const p = useQuery({ queryKey: ['progress', id], queryFn: () => api.employeeProgress(id) });
   const tt = useT();
   const lang = useUiLang();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const [retryId, setRetryId] = useState<string | null>(null);
+  const [note, setNote] = useState('');
+  const retry = useMutation({
+    mutationFn: (scenarioId: string) => api.requestRetry(id, scenarioId, note),
+    onSuccess: () => {
+      setRetryId(null);
+      setNote('');
+      toast(tt('requestRetry'));
+      qc.invalidateQueries({ queryKey: ['priorities'] });
+    },
+    onError: (e) => toast((e as Error).message, 'error'),
+  });
   if (p.isLoading) return <Spinner />;
   if (p.error || !p.data) return <ErrorNote error={p.error ?? tt('notFound')} />;
   const { employee, sessions, weakestCriteria, topics } = p.data;
@@ -127,6 +163,26 @@ function EmployeeDetail({ id }: { id: string }) {
                 <span className="text-[20px] font-bold tabular-nums text-indigo">{s.overall_score ?? (s.status === 'active' ? '…' : '—')}</span>
               </div>
               {s.video_url && <video src={s.video_url} controls className="mt-3 w-full rounded-lg bg-black" />}
+              <button type="button" onClick={() => setRetryId(s.id)} className="mt-3 min-h-11 font-semibold text-indigo">
+                {tt('requestRetry')}
+              </button>
+              {retryId === s.id && (
+                <form
+                  className="mt-2 space-y-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    retry.mutate(s.scenario_id);
+                  }}
+                >
+                  <label className="block text-[14px] text-muted">
+                    {tt('coachingNote')}
+                    <textarea value={note} onChange={(e) => setNote(e.target.value)} required minLength={4} rows={2} className="mt-1 w-full rounded-lg border border-line px-3 py-2" />
+                  </label>
+                  <Button type="submit" busy={retry.isPending}>
+                    {tt('priorityPractice')}
+                  </Button>
+                </form>
+              )}
               {s.policy_violations?.map((v, i) => (
                 <p key={i} className="mt-1 text-[14px] text-lal">
                   ✗ {v.what}

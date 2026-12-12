@@ -2,9 +2,13 @@ import { conflict, notFound } from '../../shared/errors';
 import { AuthService } from '../auth/auth.service';
 import type { Language, UserRepository } from '../auth/user.repository';
 import { type OwnerDecision, readinessAfterOwnerDecision } from './employee.domain';
+import type { CoachingRepository } from './coaching.repository';
 
 export class EmployeeService {
-  constructor(private users: UserRepository) {}
+  constructor(
+    private users: UserRepository,
+    private coaching: CoachingRepository,
+  ) {}
 
   list(businessId: string) {
     return this.users.listEmployees(businessId);
@@ -12,7 +16,8 @@ export class EmployeeService {
 
   async create(businessId: string, input: { name: string; email: string; password: string; jobTitle?: string; preferredLanguage: Language; phone?: string | null }) {
     if (await this.users.findByEmail(input.email)) throw conflict('That email is already used');
-    return this.users.create({
+    const pin = await this.users.unusedPin();
+    const employee = await this.users.create({
       businessId,
       name: input.name,
       email: input.email,
@@ -21,8 +26,22 @@ export class EmployeeService {
       preferredLanguage: input.preferredLanguage,
       jobTitle: input.jobTitle,
       phone: input.phone,
+      pin,
       isSample: false,
     });
+    return { ...employee, pin };
+  }
+
+  async requestRetry(businessId: string, employeeId: string, scenarioId: string, note: string) {
+    const emp = await this.users.findEmployee(businessId, employeeId);
+    if (!emp) throw notFound('Employee');
+    const ok = await this.coaching.assign(businessId, employeeId, scenarioId, note);
+    if (!ok) throw notFound('Approved scenario');
+    return { scenarioId, note };
+  }
+
+  openPractice(employeeId: string) {
+    return this.coaching.openFor(employeeId);
   }
 
   /** Owner confirms the final readiness status. */

@@ -10,6 +10,7 @@ import { OnboardingService, RegisterPayload } from './onboarding.service';
 import type { PublicUser, UserRepository } from './user.repository';
 
 const LoginBody = z.object({ email: z.email(), password: z.string().min(1).max(200) });
+const PinBody = z.object({ pin: z.string().regex(/^\d{4}$/) });
 const PrefsBody = z.object({ preferredLanguage: z.enum(['ur', 'roman_ur', 'en']) });
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024, files: 1 } });
 
@@ -46,6 +47,13 @@ export function authRoutes(service: AuthService, users: UserRepository, onboardi
   r.post('/auth/me/photo', requireAuth, upload.single('photo'), async (req, res) => {
     if (!req.file) throw badRequest('Choose a photo');
     const user = await onboarding.savePhoto(auth(req).userId, req.file);
+    res.json({ user: await present(storage, user) });
+  });
+
+  r.post('/auth/pin', loginLimiter, async (req, res) => {
+    const { pin } = PinBody.parse(req.body);
+    const user = await service.loginWithPin(pin);
+    await startSession(req, user);
     res.json({ user: await present(storage, user) });
   });
 

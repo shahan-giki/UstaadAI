@@ -2,11 +2,23 @@ import { useEffect, useRef, useState } from 'react';
 import { MAX_CLIP_MS, speechRecognitionCtor, startBrowserRecognition, stopSpeaking } from '../voice';
 import { PersonaFace } from './Avatar';
 import { SmartText } from './ui';
+import { useT } from '../prefs';
+
+type CameraBlock = 'denied' | 'missing' | 'insecure';
 
 type Phase =
+  | { kind: 'blocked'; reason: CameraBlock }
   | { kind: 'live' }
   | { kind: 'recording'; started: number }
   | { kind: 'review'; url: string; blob: Blob; transcript: string | null };
+
+const CLIP_BITS = { videoBitsPerSecond: 700_000, audioBitsPerSecond: 64_000 };
+
+function cameraBlock(err: unknown): CameraBlock {
+  if (!window.isSecureContext) return 'insecure';
+  if (err instanceof DOMException && (err.name === 'NotFoundError' || err.name === 'NotReadableError')) return 'missing';
+  return 'denied';
+}
 
 interface Props {
   personaName: string;
@@ -37,6 +49,24 @@ export function VideoStage({ personaName, caption, speechLang, disabled, recordL
   const [elapsed, setElapsed] = useState(0);
   const [typed, setTyped] = useState('');
   const [phase, setPhase] = useState<Phase>({ kind: 'live' });
+  const tt = useT();
+
+  const openCamera = () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setPhase({ kind: 'blocked', reason: window.isSecureContext ? 'missing' : 'insecure' });
+      return;
+    }
+    navigator.mediaDevices
+      .getUserMedia({ video: { facingMode: 'user' }, audio: true })
+      .then((s) => {
+        stream.current?.getTracks().forEach((t) => t.stop());
+        stream.current = s;
+        setCameraOn(true);
+        setPhase({ kind: 'live' });
+        if (cam.current) cam.current.srcObject = s;
+      })
+      .catch((err: unknown) => setPhase({ kind: 'blocked', reason: cameraBlock(err) }));
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -70,7 +100,9 @@ export function VideoStage({ personaName, caption, speechLang, disabled, recordL
         };
         frame = requestAnimationFrame(tick);
       })
-      .catch(() => onError(speechLang === 'en' ? 'Camera is blocked. Type your reply instead.' : 'Camera band hai. Neeche likh kar jawab dein.'));
+      .catch((err: unknown) => {
+        if (!cancelled) setPhase({ kind: 'blocked', reason: cameraBlock(err) });
+      });
     return () => {
       cancelled = true;
       cancelAnimationFrame(frame);
@@ -121,7 +153,7 @@ export function VideoStage({ personaName, caption, speechLang, disabled, recordL
       }
     }
     const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : '';
-    const rec = new MediaRecorder(live, mime ? { mimeType: mime } : undefined);
+    const rec = new MediaRecorder(live, mime ? { mimeType: mime, ...CLIP_BITS } : CLIP_BITS);
     const parts: Blob[] = [];
     rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
     rec.onstop = () => {
@@ -195,7 +227,14 @@ export function VideoStage({ personaName, caption, speechLang, disabled, recordL
         </section>
       </div>
 
-      {phase.kind === 'review' ? (
+      {phase.kind === 'blocked' ? (
+        <div className="space-y-2 rounded-lg border border-line bg-surface p-4">
+          <p>{phase.reason === 'missing' ? tt('cameraMissing') : phase.reason === 'insecure' ? tt('cameraInsecure') : tt('cameraDenied')}</p>
+          <button type="button" onClick={openCamera} className="min-h-12 w-full rounded-lg bg-indigo font-semibold text-white">
+            {tt('tryCamera')}
+          </button>
+        </div>
+      ) : phase.kind === 'review' ? (
         <div className="space-y-2">
           {phase.transcript ? (
             <p className="text-[15px]">{phase.transcript}</p>

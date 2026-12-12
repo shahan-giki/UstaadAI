@@ -3,7 +3,7 @@ import { mockScenarioGeneration } from './mock/scenarios.mock';
 import { mockRoleplayTurn } from './mock/roleplay.mock';
 import { mockEvaluation } from './mock/evaluation.mock';
 import { mockEnglishEvaluation } from './mock/english.mock';
-import { mockHelp } from './mock/help.mock';
+import { mockHelp, mockLookup } from './mock/help.mock';
 
 type Responder = (req: ChatRequest) => unknown;
 
@@ -16,4 +16,5 @@ export const mockResponders: Partial<Record<AiTask, Responder>> = {
   // Offline there is no real STT: pass the transcript through unchanged.
   transcript_cleanup: (req) => ({ text: String(req.meta?.raw ?? '') }),
   help_chat: mockHelp,
+  policy_lookup: mockLookup,
 };

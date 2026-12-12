@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { z } from 'zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/endpoints';
@@ -15,12 +16,15 @@ const SAMPLE = {
 export default function Login() {
   const qc = useQueryClient();
   const nav = useNavigate();
+  const [gate, setGate] = useState<'owner' | 'pin'>('owner');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [pin, setPin] = useState('');
+  const [pinError, setPinError] = useState('');
   const tt = useT();
 
   const login = useMutation({
-    mutationFn: (c: { email: string; password: string }) => api.login(c.email, c.password),
+    mutationFn: (c: { email: string; password: string; pin?: string }) => (c.pin ? api.loginPin(c.pin) : api.login(c.email, c.password)),
     onSuccess: ({ user }) => {
       qc.setQueryData(['me'], user);
       nav(user.role === 'owner' ? '/owner' : '/app', { replace: true });
@@ -43,6 +47,46 @@ export default function Login() {
       </header>
       <main className="mx-auto w-full max-w-xl space-y-5 px-4 py-8 sm:px-6">
         <Banner kicker={tt('bannerFloor')} title={tt('loginTitle')} line={tt('bannerLoginLine')} />
+        <div className="grid grid-cols-2 rounded-lg border border-line bg-surface p-1">
+          <button type="button" onClick={() => setGate('owner')} className={`min-h-12 rounded-md font-semibold ${gate === 'owner' ? 'bg-ink text-cotton' : 'text-muted'}`}>
+            {tt('ownerLogin')}
+          </button>
+          <button type="button" onClick={() => setGate('pin')} className={`min-h-12 rounded-md font-semibold ${gate === 'pin' ? 'bg-ink text-cotton' : 'text-muted'}`}>
+            {tt('staffPin')}
+          </button>
+        </div>
+        {gate === 'pin' ? (
+          <form
+            className="space-y-3 rounded-lg border border-line bg-surface p-6"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const parsed = z.string().regex(/^\d{4}$/).safeParse(pin);
+              if (!parsed.success) {
+                setPinError(tt('pinHint'));
+                return;
+              }
+              setPinError('');
+              login.mutate({ email: '', password: '', pin: parsed.data });
+            }}
+          >
+            <p className="text-muted">{tt('pinHint')}</p>
+            <input
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={4}
+              value={pin}
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+              className="min-h-14 w-full rounded-lg border border-line bg-cotton px-3 text-center text-[28px] tracking-[0.4em]"
+              aria-label={tt('staffPin')}
+            />
+            {pinError && <p className="text-[14px] text-lal">{pinError}</p>}
+            <ErrorNote error={login.error} />
+            <Button type="submit" className="w-full" busy={login.isPending}>
+              {tt('logIn')}
+            </Button>
+          </form>
+        ) : (
+        <>
         <div className="space-y-3">
           <Button className="w-full" onClick={() => login.mutate(SAMPLE.owner)} busy={login.isPending && login.variables?.email === SAMPLE.owner.email}>
             {tt('loginOwner')}
@@ -75,6 +119,8 @@ export default function Login() {
             {tt('loginSubmit')}
           </Button>
         </form>
+        </>
+        )}
       </main>
     </div>
   );
