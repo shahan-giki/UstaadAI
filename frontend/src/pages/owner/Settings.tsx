@@ -16,10 +16,10 @@ export default function Settings() {
   const tt = useT();
   const lang = useUiLang();
   if (business.isLoading || !business.data || !me) return <Spinner label={tt('loading')} />;
-  return <SettingsForm key={business.data.business.id} name={business.data.business.name} industry={business.data.business.industry} city={business.data.business.city ?? ''} logo={business.data.business.logo_url} photo={me.photo_url} owner={me.name} />;
+  return <SettingsForm key={business.data.business.id} name={business.data.business.name} industry={business.data.business.industry} city={business.data.business.city ?? ''} code={business.data.business.code} logo={business.data.business.logo_url} photo={me.photo_url} owner={me.name} />;
 }
 
-function SettingsForm({ name, industry, city, logo, photo, owner }: { name: string; industry: Industry; city: string; logo: string | null; photo: string | null; owner: string }) {
+function SettingsForm({ name, industry, city, code, logo, photo, owner }: { name: string; industry: Industry; city: string; code: string; logo: string | null; photo: string | null; owner: string }) {
   const tt = useT();
   const lang = useUiLang();
   const toast = useToast();
@@ -60,6 +60,9 @@ function SettingsForm({ name, industry, city, logo, photo, owner }: { name: stri
       <h1 className="text-[28px] font-semibold">{tt('settingsTitle')}</h1>
       <ErrorNote error={save.error} />
       <section className="grid gap-4 rounded-lg border border-line bg-surface p-6 md:grid-cols-2">
+        <p className="md:col-span-2 text-[15px] text-muted">
+          {tt('shopCode')}: <span className="font-semibold tracking-wide text-ink">{code}</span>
+        </p>
         <label className="block md:col-span-2">
           {tt('name')}
           <input className={field} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required minLength={2} />

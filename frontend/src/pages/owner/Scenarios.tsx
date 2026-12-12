@@ -4,7 +4,6 @@ import { api } from '../../api/endpoints';
 import type { Scenario, ScenarioStatus } from '../../api/types';
 import { OwnerJourney } from '../../components/Guide';
 import { Button, EmptyState, ErrorNote, Spinner, useToast } from '../../components/ui';
-import { useLogout } from '../../auth';
 import { behaviourLine, personaLine, scenarioDetail, scenarioHeading, typeLabel } from '../../i18n/present';
 import { useT, useUiLang } from '../../prefs';
 
@@ -53,11 +52,9 @@ export default function Scenarios() {
   const shown = filter === 'all' ? all : all.filter((s) => s.status === filter);
   const pending = all.filter((s) => s.status === 'pending_approval').length;
   const approved = all.filter((s) => s.status === 'approved').length;
-  const logout = useLogout();
-
   return (
     <div className="space-y-5">
-      <OwnerJourney place="scenarios" pending={pending} approved={approved} awaiting={0} onLogout={() => logout.mutate()} />
+      <OwnerJourney place="scenarios" pending={pending} approved={approved} awaiting={0} />
       <section className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[24px] font-bold">{tt('scenariosTitle')}</h1>

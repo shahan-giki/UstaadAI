@@ -17,8 +17,10 @@ export default function Employees() {
 
 function EmployeeList() {
   const list = useQuery({ queryKey: ['employees'], queryFn: api.employees });
+  const business = useQuery({ queryKey: ['business'], queryFn: api.business });
   const [adding, setAdding] = useState(false);
   const tt = useT();
+  const code = business.data?.business.code;
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
@@ -27,6 +29,11 @@ function EmployeeList() {
           {adding ? tt('close') : tt('addStaff')}
         </Button>
       </div>
+      {code && (
+        <p className="text-[15px] text-muted">
+          {tt('shopCode')}: <span className="font-semibold tracking-wide text-ink">{code}</span>
+        </p>
+      )}
       {adding && <AddEmployee onDone={() => setAdding(false)} />}
       {list.isLoading && <Spinner />}
       <ErrorNote error={list.error} />
@@ -45,6 +52,7 @@ function EmployeeRow({ e }: { e: EmployeeSummary }) {
   const lang = useUiLang();
   const toast = useToast();
   const qc = useQueryClient();
+  const [shown, setShown] = useState(false);
   const origin = window.location.origin;
   const takeInvite = () => api.staffInvite(e.id, origin);
   const copy = () => {
@@ -107,7 +115,12 @@ function EmployeeRow({ e }: { e: EmployeeSummary }) {
       </Link>
       {e.readiness_status === 'suggested_ready' && <ConfirmReadiness employeeId={e.id} name={e.name} status={e.readiness_status} />}
       <div className="mt-auto space-y-2 border-t border-line pt-3">
-        <p className="text-[28px] font-bold leading-none tracking-[0.28em] tabular-nums">{e.pin ?? '————'}</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[28px] font-bold leading-none tracking-[0.28em] tabular-nums">{shown && e.pin ? e.pin : '••••'}</p>
+          <button type="button" onClick={() => setShown((v) => !v)} className="min-h-11 px-3 font-semibold text-indigo">
+            {shown ? tt('hidePin') : tt('revealPin')}
+          </button>
+        </div>
         <p className="text-[14px] text-muted">{tt('inviteOwnerOnly')}</p>
         <div className="flex gap-2">
           <button type="button" onClick={copy} className="min-h-11 flex-1 rounded-lg border border-line font-semibold">
@@ -234,7 +247,7 @@ function AddEmployee({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient();
   const toast = useToast();
   const tt = useT();
-  const [f, setF] = useState({ name: '', email: '', password: '', jobTitle: '', preferredLanguage: 'en' as Language });
+  const [f, setF] = useState({ name: '', email: '', jobTitle: '', preferredLanguage: 'en' as Language });
   const add = useMutation({
     mutationFn: () => api.addEmployee(f),
     onSuccess: () => {
@@ -261,10 +274,7 @@ function AddEmployee({ onDone }: { onDone: () => void }) {
         <span className="text-[15px] text-muted">{tt('emailLogin')}</span>
         <input className={input} type="email" value={f.email} onChange={set('email')} required />
       </label>
-      <label className="block">
-        <span className="text-[15px] text-muted">{tt('tempPassword')}</span>
-        <input className={input} type="text" value={f.password} onChange={set('password')} required minLength={6} />
-      </label>
+      <p className="text-[14px] text-muted">{tt('pinPrivate')}</p>
       <div className="grid grid-cols-2 gap-2">
         <label className="block">
           <span className="text-[15px] text-muted">{tt('job')}</span>

@@ -56,13 +56,11 @@ export function OwnerJourney({
   pending,
   approved,
   awaiting,
-  onLogout,
   place = 'home',
 }: {
   pending: number;
   approved: number;
   awaiting: number;
-  onLogout: () => void;
   place?: 'home' | 'scenarios';
 }) {
   const { open, dismiss, show } = useOpen('owner');
@@ -95,7 +93,7 @@ export function OwnerJourney({
       n: 3,
       title: tt('stepPractice'),
       body: tt('stepPracticeBody'),
-      action: { label: tt('stepPracticeAction'), onClick: onLogout },
+      action: { label: tt('stepPracticeAction'), to: '/owner/employees' as const },
     },
     {
       n: 4,
@@ -129,15 +127,10 @@ export function OwnerJourney({
                 {s.n}. {s.title}
               </p>
               {on && <p className="mt-1 text-[16px]">{s.body}</p>}
-              {on && s.action?.to && (
+              {on && s.action && (
                 <Link to={s.action.to} className="mt-3 inline-flex min-h-12 items-center justify-center rounded-xl bg-indigo px-4 font-semibold text-white">
                   {s.action.label}
                 </Link>
-              )}
-              {on && s.action?.onClick && (
-                <button type="button" onClick={s.action.onClick} className="mt-3 inline-flex min-h-12 items-center justify-center rounded-xl bg-indigo px-4 font-semibold text-white">
-                  {s.action.label}
-                </button>
               )}
             </li>
           );

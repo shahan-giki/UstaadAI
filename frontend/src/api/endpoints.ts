@@ -25,7 +25,7 @@ export const api = {
 
   // auth
   login: (email: string, password: string) => http.post<{ user: User }>('/auth/login', { email, password }),
-  loginPin: (pin: string) => http.post<{ user: User }>('/auth/pin', { pin }),
+  loginPin: (shop: string, pin: string) => http.post<{ user: User }>('/auth/pin', { shop, pin }),
   register: (body: FormData) => http.post<{ user: User; staff: User[] }>('/auth/register', body),
   uploadMyPhoto: (file: File) => {
     const fd = new FormData();
@@ -64,7 +64,7 @@ export const api = {
   rejectScenario: (id: string) => http.post<{ scenario: Scenario }>(`/scenarios/${id}/reject`),
 
   employees: () => http.get<{ employees: EmployeeSummary[] }>('/employees'),
-  addEmployee: (body: { name: string; email: string; password: string; jobTitle?: string; preferredLanguage: Language }) => http.post<{ employee: User }>('/employees', body),
+  addEmployee: (body: { name: string; email: string; jobTitle?: string; preferredLanguage: Language }) => http.post<{ employee: User }>('/employees', body),
   uploadStaffPhoto: (id: string, file: File) => {
     const fd = new FormData();
     fd.append('photo', file);

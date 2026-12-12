@@ -6,11 +6,15 @@ import { badRequest, unauthorized } from '../../shared/errors';
 import type { FileStorage } from '../../shared/storage';
 import { auth, requireAuth } from './auth.middleware';
 import type { AuthService } from './auth.service';
+import type { StaffSignIn } from './staffSignIn';
 import { OnboardingService, RegisterPayload } from './onboarding.service';
 import type { PublicUser, UserRepository } from './user.repository';
 
 const LoginBody = z.object({ email: z.email(), password: z.string().min(1).max(200) });
-const PinBody = z.object({ pin: z.string().trim().min(1).max(32) });
+const PinBody = z.object({
+  shop: z.string().trim().min(3).max(40),
+  pin: z.string().trim().min(1).max(32),
+});
 const PrefsBody = z.object({ preferredLanguage: z.enum(['ur', 'roman_ur', 'en']) });
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024, files: 1 } });
 
@@ -27,7 +31,7 @@ async function startSession(req: Request, user: PublicUser) {
   req.session.role = user.role;
 }
 
-export function authRoutes(service: AuthService, users: UserRepository, onboarding: OnboardingService, storage: FileStorage) {
+export function authRoutes(service: AuthService, users: UserRepository, onboarding: OnboardingService, storage: FileStorage, staffSignIn: StaffSignIn) {
   const r = Router();
   const loginLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false });
 
@@ -51,8 +55,8 @@ export function authRoutes(service: AuthService, users: UserRepository, onboardi
   });
 
   r.post('/auth/pin', loginLimiter, async (req, res) => {
-    const { pin } = PinBody.parse(req.body);
-    const user = await service.loginWithPin(pin);
+    const { shop, pin } = PinBody.parse(req.body);
+    const user = await staffSignIn.signIn(shop, pin);
     await startSession(req, user);
     res.json({ user: await present(storage, user) });
   });

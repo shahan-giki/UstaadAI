@@ -11,7 +11,6 @@ import { storeImage } from '../media/store';
 const Staff = z.object({
   name: z.string().trim().min(2).max(80),
   email: z.email(),
-  password: z.string().min(6).max(100),
   jobTitle: z.string().trim().min(2).max(80),
   preferredLanguage: z.enum(['ur', 'roman_ur', 'en']),
 });

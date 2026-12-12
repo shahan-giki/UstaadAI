@@ -24,6 +24,7 @@ export interface Business {
   industry: Industry;
   city: string | null;
   logo_url: string | null;
+  code: string;
   is_sample: boolean;
 }
 
