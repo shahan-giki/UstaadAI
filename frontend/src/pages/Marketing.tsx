@@ -94,9 +94,9 @@ export function Marketing() {
   const chip = urdu ? 'urdu-chip' : '';
 
   const steps = [
-    { id: 'owners', n: '01', title: tt('stepUploadTitle'), body: tt('stepUploadBody') },
+    { id: undefined, n: '01', title: tt('stepUploadTitle'), body: tt('stepUploadBody') },
     { id: undefined, n: '02', title: tt('stepGenerateTitle'), body: tt('stepGenerateBody') },
-    { id: 'video', n: '03', title: tt('stepCameraTitle'), body: tt('stepCameraBody') },
+    { id: undefined, n: '03', title: tt('stepCameraTitle'), body: tt('stepCameraBody') },
   ];
   const features = [
     { d: icon.mic, title: tt('featVoiceTitle'), body: tt('featVoiceBody'), wide: true },

@@ -307,7 +307,6 @@ const strings = {
   aiCustomer: { ur: 'اے آئی گاہک', roman_ur: 'AI gahak', en: 'AI customer' },
   navHow: { ur: 'طریقہ', roman_ur: 'Tareeqa', en: 'How it works' },
   navOwners: { ur: 'مالکان', roman_ur: 'Maalik', en: 'For shop owners' },
-  navVideoNav: { ur: 'ویڈیو', roman_ur: 'Video', en: 'Video roleplay' },
   navSettings: { ur: 'ترتیبات', roman_ur: 'Settings', en: 'Settings' },
   heroTitle: { ur: 'اپنے عملے کو دکان کے قواعد اور گاہک سے نمٹنے کی تربیت دیں', roman_ur: 'Apne amle ko dukaan ke qawaid aur gahak se nimtne ki tarbiyat dein', en: 'Train your staff on shop rules and customer handling' },
   heroLine: { ur: 'اے آئی رول پلے سے عملہ لکھ کر، بول کر، اور ویڈیو میں مشق کرتا ہے۔ نمبر آپ کے قواعد پر۔', roman_ur: 'AI roleplay se amla likh kar, bol kar, aur video mein mashq karta hai. Number aap ke qawaid par.', en: 'AI roleplay for your shop. Staff practise in text, voice, and video, scored on your own rules.' },
