@@ -27,21 +27,21 @@ const Glyph = ({ d, className = 'h-5 w-5' }: { d: React.ReactNode; className?: s
 function HeroDemo() {
   const tt = useT();
   return (
-    <div className="float-y relative w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.06] p-4 shadow-[0_30px_80px_-30px_rgba(124,58,237,0.6)] backdrop-blur-xl sm:p-5">
+    <div className="relative w-full max-w-md rounded-xl border border-slate-700 bg-slate-800/70 p-4 sm:p-5">
       <div className="flex items-center justify-between text-[13px] text-white/70">
         <span className="flex items-center gap-2">
-          <span className="live-dot h-2 w-2 rounded-full bg-cyan-300" />
+          <span className="live-dot h-2 w-2 rounded-full bg-emerald-400" />
           {tt('mockLive')}
         </span>
         <span className="rounded-full border border-white/15 px-2 py-0.5 text-[11px]">{tt('mockSample')}</span>
       </div>
       <div className="bubble-seq mt-4 space-y-3">
         <div className="max-w-[85%] rounded-2xl rounded-ss-sm bg-white/10 px-4 py-3">
-          <p className="text-[12px] font-semibold text-cyan-200">{tt('mockCustomer')}</p>
+          <p className="text-[12px] font-semibold text-sky-200">{tt('mockCustomer')}</p>
           <p className="mt-0.5 text-[15px] leading-snug text-white">{tt('mockCustomerLine')}</p>
         </div>
-        <div className="ms-auto max-w-[85%] rounded-2xl rounded-se-sm bg-gradient-to-br from-violet-600 to-indigo-deep px-4 py-3">
-          <p className="text-[12px] font-semibold text-violet-200">{tt('mockStaff')}</p>
+        <div className="ms-auto max-w-[85%] rounded-2xl rounded-se-sm bg-indigo px-4 py-3">
+          <p className="text-[12px] font-semibold text-sky-100">{tt('mockStaff')}</p>
           <p className="mt-0.5 text-[15px] leading-snug text-white">{tt('mockStaffLine')}</p>
         </div>
         <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-black/30 p-3">
@@ -62,8 +62,8 @@ function HeroDemo() {
             />
             <defs>
               <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#a78bfa" />
-                <stop offset="1" stopColor="#22d3ee" />
+                <stop offset="0" stopColor="#38bdf8" />
+                <stop offset="1" stopColor="#38bdf8" />
               </linearGradient>
             </defs>
           </svg>
@@ -74,7 +74,7 @@ function HeroDemo() {
               <span className="text-[15px] text-white/50">/100</span>
             </p>
             <p className="mt-1 truncate text-[12px] text-white/70">
-              {tt('mockRule')}: <span className="text-cyan-200">“{tt('mockRuleText')}”</span>
+              {tt('mockRule')}: <span className="text-sky-200">“{tt('mockRuleText')}”</span>
             </p>
           </div>
         </div>
@@ -123,7 +123,7 @@ export function Marketing() {
             <Link to="/login" className={`inline-flex min-h-11 items-center px-2 text-[15px] font-semibold transition-colors hover:text-indigo sm:px-3 ${chip}`}>
               {tt('signIn')}
             </Link>
-            <Link to="/register" className="btn-glow hidden min-h-11 items-center whitespace-nowrap rounded-full bg-indigo px-4 text-[15px] font-semibold text-white hover:bg-indigo-deep sm:inline-flex sm:px-5">
+            <Link to="/register" className="btn-glow hidden min-h-11 items-center whitespace-nowrap rounded-lg bg-indigo px-4 text-[15px] font-semibold text-white hover:bg-indigo-deep sm:inline-flex sm:px-5">
               <span className={chip}>{tt('ctaRegister')}</span>
             </Link>
           </div>
@@ -133,25 +133,22 @@ export function Marketing() {
       <main>
         {/* Hero */}
         <section className="space-hero">
-          <span className="orb orb-a" />
-          <span className="orb orb-b" />
-          <span className="orb orb-c" />
-          <div className={`${frame} grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:py-28`}>
+                                        <div className={`${frame} grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:py-28`}>
             <div className="stagger min-w-0">
               <p className={`inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[13px] text-white/80 ${chip}`}>
-                <span className="h-1.5 w-1.5 rounded-full bg-cyan-300" />
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 {tt('heroEyebrow')}
               </p>
               <h1 className="tight-urdu mt-5 text-[38px] font-semibold leading-[1.08] sm:text-[54px] lg:text-[62px]">
-                <span className="text-gradient">{tt('heroTitle')}</span>
+                {tt('heroTitle')}
               </h1>
               <p className="mt-5 max-w-xl text-[18px] leading-relaxed text-white/75">{tt('heroLine')}</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link to="/register" className="btn-glow group inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-indigo px-7 text-[17px] font-semibold text-white hover:bg-indigo-deep">
+                <Link to="/register" className="btn-glow group inline-flex min-h-14 items-center justify-center gap-2 rounded-lg bg-indigo px-7 text-[17px] font-semibold text-white hover:bg-indigo-deep">
                   <span className={chip}>{tt('ctaRegister')}</span>
                   <Glyph d={icon.arrow} className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
-                <Link to="/login" className="inline-flex min-h-14 items-center justify-center rounded-full border border-white/25 px-7 text-[17px] font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/5">
+                <Link to="/login" className="inline-flex min-h-14 items-center justify-center rounded-lg border border-white/25 px-7 text-[17px] font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/5">
                   <span className={chip}>{tt('signIn')}</span>
                 </Link>
               </div>
@@ -170,10 +167,10 @@ export function Marketing() {
             <h2 className="mt-2 text-[30px] font-semibold sm:text-[38px]">{tt('howTitle')}</h2>
           </Reveal>
           <ol className="relative mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-            <span aria-hidden className="absolute left-0 right-0 top-[38px] hidden h-px bg-gradient-to-r from-transparent via-indigo/40 to-transparent md:block" />
+            <span aria-hidden className="absolute left-0 right-0 top-[38px] hidden h-px bg-line md:block" />
             {steps.map((s, i) => (
-              <Reveal as="li" key={s.n} id={s.id} delay={i * 120} className="card-hover relative scroll-mt-24 rounded-2xl border border-line bg-surface p-6">
-                <span className="font-display inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-indigo to-cyan text-[16px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(109,40,217,0.8)]">
+              <Reveal as="li" key={s.n} id={s.id} delay={i * 120} className="card-hover relative scroll-mt-24 rounded-xl border border-line bg-surface p-6">
+                <span className="font-display inline-flex h-12 w-12 items-center justify-center rounded-lg bg-indigo-soft text-[16px] font-semibold text-indigo">
                   {s.n}
                 </span>
                 <h3 className="mt-5 text-[20px] font-semibold">{s.title}</h3>
@@ -191,8 +188,8 @@ export function Marketing() {
             </Reveal>
             <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
               {features.map((f, i) => (
-                <Reveal key={f.title} delay={i * 100} className={`card-hover group rounded-2xl border border-line bg-surface p-6 ${f.wide ? 'md:col-span-2' : ''}`}>
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-soft text-indigo transition-transform duration-300 group-hover:scale-110">
+                <Reveal key={f.title} delay={i * 100} className={`card-hover group rounded-xl border border-line bg-surface p-6 ${f.wide ? 'md:col-span-2' : ''}`}>
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-soft text-indigo transition-transform duration-300 ">
                     <Glyph d={f.d} className="h-6 w-6" />
                   </span>
                   <h3 className="mt-4 text-[20px] font-semibold">{f.title}</h3>
@@ -205,14 +202,12 @@ export function Marketing() {
 
         {/* CTA */}
         <section className={`${frame} py-16 sm:py-24`}>
-          <Reveal className="space-hero rounded-3xl px-6 py-12 text-center sm:px-12 sm:py-16">
-            <span className="orb orb-a" />
-            <span className="orb orb-b" />
-            <h2 className="tight-urdu text-[30px] font-semibold sm:text-[40px]">
-              <span className="text-gradient">{tt('ctaTitle')}</span>
+          <Reveal className="space-hero rounded-xl px-6 py-12 text-center sm:px-12 sm:py-16">
+                                    <h2 className="tight-urdu text-[30px] font-semibold sm:text-[40px]">
+              {tt('ctaTitle')}
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-[17px] text-white/75">{tt('ctaBody')}</p>
-            <Link to="/register" className="btn-glow group mt-8 inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-white px-7 text-[17px] font-semibold text-space hover:bg-white">
+            <Link to="/register" className="btn-glow group mt-8 inline-flex min-h-14 items-center justify-center gap-2 rounded-lg bg-white px-7 text-[17px] font-semibold text-space hover:bg-white">
               <span className={chip}>{tt('ctaRegister')}</span>
               <Glyph d={icon.arrow} className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>

@@ -71,7 +71,7 @@ export function Shell() {
         </div>
         <nav className="flex flex-1 flex-col gap-1 px-3">
           {nav.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.to === '/owner' || n.to === '/app'} className={({ isActive }) => `flex min-h-12 items-center gap-3 rounded-xl px-3 text-[15px] transition-all duration-200 ${isActive ? 'bg-gradient-to-r from-indigo to-indigo-deep font-semibold text-white shadow-[0_10px_24px_-14px_rgba(109,40,217,0.9)]' : 'text-muted hover:bg-indigo-soft hover:text-ink'}`}>
+            <NavLink key={n.to} to={n.to} end={n.to === '/owner' || n.to === '/app'} className={({ isActive }) => `flex min-h-12 items-center gap-3 rounded-xl px-3 text-[15px] transition-all duration-200 ${isActive ? 'bg-ink font-semibold text-white' : 'text-muted hover:bg-indigo-soft hover:text-ink'}`}>
               {n.icon}
               <span className={lang === 'ur' ? 'urdu-chip' : ''}>{tt(n.label)}</span>
             </NavLink>
@@ -83,7 +83,7 @@ export function Shell() {
       </aside>
       <div className="flex min-h-dvh min-w-0 flex-col">
       {view?.kind === 'preview' && (
-        <div className="bg-gradient-to-r from-indigo-deep to-cyan text-white">
+        <div className="bg-ink text-white">
           <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
             <p className="text-[15px] font-semibold">{tt('previewBanner')}</p>
             <Link to={view.back} className="inline-flex min-h-11 items-center font-semibold underline">
@@ -106,7 +106,7 @@ export function Shell() {
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             {view?.kind === 'owner' && view.addScenarios && (
-              <Link to={view.addScenarios} className="btn-glow inline-flex min-h-11 items-center rounded-full bg-indigo px-4 text-[15px] font-semibold text-white hover:bg-indigo-deep">
+              <Link to={view.addScenarios} className="btn-glow inline-flex min-h-11 items-center rounded-lg bg-indigo px-4 text-[15px] font-semibold text-white hover:bg-indigo-deep">
                 {tt('addScenarios')}
               </Link>
             )}
@@ -119,7 +119,7 @@ export function Shell() {
             <NightButton />
             <HelpButton icon />
             <Avatar name={me?.name ?? ''} src={me?.photo_url} />
-            <button type="button" onClick={() => logout.mutate()} className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-[15px] font-semibold transition-colors hover:border-indigo hover:text-indigo">
+            <button type="button" onClick={() => logout.mutate()} className="inline-flex min-h-11 items-center rounded-lg border border-line px-4 text-[15px] font-semibold transition-colors hover:border-indigo hover:text-indigo">
               {tt('logout')}
             </button>
           </div>

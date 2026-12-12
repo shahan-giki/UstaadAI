@@ -82,7 +82,7 @@ export default function EmployeeHome() {
       <ErrorNote error={list.error} />
 
       {today && (
-        <article className="rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-4">
+        <article className="rounded-xl border border-line bg-surface p-4">
           <p className="text-[13px] font-semibold text-muted">{tt('startHere')}</p>
           <h2 className="tight-urdu mt-1 text-[20px] font-semibold leading-snug">{scenarioHeading(today, lang)}</h2>
           <p className="mt-1 text-[14px] text-muted">{personaLine(today.persona, lang)}</p>

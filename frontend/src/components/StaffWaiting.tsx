@@ -7,7 +7,7 @@ export function StaffWaiting({ manager, onRefresh, busy }: { manager: string; on
   const tt = useT();
   const logout = useLogout();
   return (
-    <section className="mx-auto max-w-xl rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] px-6 py-8 text-center">
+    <section className="mx-auto max-w-xl rounded-xl border border-line bg-surface px-6 py-8 text-center">
       <h1 className="text-[22px] font-semibold">{tt('staffWaitingTitle')}</h1>
       <p className="mt-2 text-[16px] text-muted">{tt('staffWaitingBody', { manager })}</p>
       <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">

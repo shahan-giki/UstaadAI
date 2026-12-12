@@ -45,7 +45,7 @@ export default function EnglishPractice() {
       <ul className="space-y-3">
         {english.map((s) => (
           <li key={s.id}>
-            <article className="rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-4">
+            <article className="rounded-xl border border-line bg-surface p-4">
               <h2 className="text-[18px] font-semibold leading-snug">{s.title}</h2>
               <p className="mt-1 text-[16px] text-ink/85">{s.situation_ur}</p>
               <p className="mt-2 text-[14px] text-muted">

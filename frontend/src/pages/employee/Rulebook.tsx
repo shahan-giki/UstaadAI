@@ -31,7 +31,7 @@ export default function Rulebook() {
     <div className="mx-auto max-w-3xl space-y-5">
       <Banner kicker={tt('navRulebook')} title={tt('rulebookTitle')} line={tt('rulebookHint')} />
       <form
-        className="space-y-3 rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-6"
+        className="space-y-3 rounded-xl border border-line bg-surface p-6"
         onSubmit={(e) => {
           e.preventDefault();
           send(question);
@@ -54,7 +54,7 @@ export default function Rulebook() {
         </div>
       </form>
       {answer && (
-        <section className="space-y-3 rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-6">
+        <section className="space-y-3 rounded-xl border border-line bg-surface p-6">
           <SmartText text={answer.display_text} className="text-[17px]" />
           {answer.found &&
             answer.citations.map((quote) => (

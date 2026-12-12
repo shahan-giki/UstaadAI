@@ -45,7 +45,7 @@ export default function Policies() {
         <p className="text-muted">{tt('policiesIntro')}</p>
       </section>
 
-      <section className="rounded-2xl border border-line bg-surface p-4">
+      <section className="rounded-xl border border-line bg-surface p-4">
         <div role="tablist" className="mb-4 grid grid-cols-2 rounded-xl bg-cotton p-1">
           {(['type', 'upload'] as const).map((m) => (
             <button
@@ -112,7 +112,7 @@ function PolicyItem({ p, onDelete }: { p: Policy; onDelete: () => void }) {
   const [open, setOpen] = useState(false);
   const tt = useT();
   return (
-    <article className="rounded-2xl border border-line bg-surface p-4">
+    <article className="rounded-xl border border-line bg-surface p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-semibold leading-snug">{p.title}</h3>

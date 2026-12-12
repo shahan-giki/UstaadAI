@@ -74,7 +74,7 @@ export default function Login() {
           <div className="ml-auto flex items-center gap-2">
             <LangToggle />
             <NightButton />
-            <Link to="/register" className="btn-glow inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-indigo px-5 text-[15px] font-semibold text-white hover:bg-indigo-deep">
+            <Link to="/register" className="btn-glow inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-indigo px-5 text-[15px] font-semibold text-white hover:bg-indigo-deep">
               {tt('ctaRegister')}
             </Link>
           </div>
@@ -95,7 +95,7 @@ export default function Login() {
         </div>
         {gate.kind === 'staff' ? (
           <form
-            className="space-y-3 rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-6"
+            className="space-y-3 rounded-xl border border-line bg-surface p-6"
             onSubmit={(e) => {
               e.preventDefault();
               const parsed = StaffLogin.safeParse({ shop, pin });
@@ -131,7 +131,7 @@ export default function Login() {
           </form>
         ) : (
           <form
-            className="space-y-3 rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-6"
+            className="space-y-3 rounded-xl border border-line bg-surface p-6"
             onSubmit={(e) => {
               e.preventDefault();
               const parsed = OwnerLogin.safeParse({ email, password });

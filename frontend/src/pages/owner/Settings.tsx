@@ -8,7 +8,7 @@ import { useMe } from '../../auth';
 import { useT, useUiLang } from '../../prefs';
 import { INDUSTRY_OPTIONS } from '../../register/schema';
 
-const field = 'mt-1 min-h-12 w-full rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] px-3';
+const field = 'mt-1 min-h-12 w-full rounded-lg border border-line bg-surface px-3';
 
 export default function Settings() {
   const business = useQuery({ queryKey: ['business'], queryFn: api.business });
@@ -59,7 +59,7 @@ function SettingsForm({ name, industry, city, code, logo, photo, owner }: { name
     >
       <h1 className="text-[28px] font-semibold">{tt('settingsTitle')}</h1>
       <ErrorNote error={save.error} />
-      <section className="grid gap-4 rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-6 md:grid-cols-2">
+      <section className="grid gap-4 rounded-xl border border-line bg-surface p-6 md:grid-cols-2">
         <p className="md:col-span-2 text-[15px] text-muted">
           {tt('shopCode')}: <span className="font-semibold tracking-wide text-ink">{code}</span>
         </p>

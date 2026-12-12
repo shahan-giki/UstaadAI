@@ -115,15 +115,15 @@ function ScoreHeader({ ev, title }: { ev: Evaluation; title: string }) {
   const tt = useT();
   const b = band(ev.overall_score, { good: tt('bandGood'), mid: tt('bandMid'), low: tt('bandLow') });
   return (
-    <section className="space-hero page-enter rounded-2xl shadow-[0_24px_60px_-30px_rgba(109,40,217,0.7)]">
+    <section className="space-hero page-enter rounded-xl">
       <span className="orb orb-a" />
       <span className="orb orb-b" />
       <div className="flex items-end justify-between gap-4 px-5 py-6">
         <div className="min-w-0">
           <p className="text-[22px] font-semibold leading-tight">{b.word}</p>
-          <p className="mt-1 text-[15px] leading-snug text-[#eef0ff]/80">{title}</p>
+          <p className="mt-1 text-[15px] leading-snug text-[#f8fafc]/80">{title}</p>
         </div>
-        <p className="font-display text-gradient text-[64px] font-semibold leading-none tabular-nums">{ev.overall_score}</p>
+        <p className="font-display text-[64px] font-semibold leading-none tabular-nums">{ev.overall_score}</p>
       </div>
       <div className="ajrak-band" />
     </section>

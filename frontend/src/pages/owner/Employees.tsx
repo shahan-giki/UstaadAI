@@ -93,7 +93,7 @@ function EmployeeRow({ e }: { e: EmployeeSummary }) {
     onError: (err) => toast((err as Error).message, 'error'),
   });
   return (
-    <li className="flex h-full flex-col space-y-3 rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-6">
+    <li className="flex h-full flex-col space-y-3 rounded-xl border border-line bg-surface p-6">
       <Link to={`/owner/employees/${e.id}`} className="block">
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 items-center gap-3">
@@ -164,7 +164,7 @@ function EmployeeDetail({ id }: { id: string }) {
       <Link to="/owner/employees" className="inline-flex min-h-11 items-center font-semibold text-indigo">
         ← {tt('allStaffLink')}
       </Link>
-      <section className="space-y-3 rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,16,36,0.04)] p-6">
+      <section className="space-y-3 rounded-xl border border-line bg-surface p-6">
         <div className="flex items-center gap-3">
           <Avatar name={employee.name} src={employee.photo_url} className="h-16 w-16" />
           <div>
@@ -180,7 +180,7 @@ function EmployeeDetail({ id }: { id: string }) {
       </section>
 
       {(weakestCriteria.length > 0 || topics.length > 0) && (
-        <section className="space-y-3 rounded-2xl border border-line bg-surface p-4">
+        <section className="space-y-3 rounded-xl border border-line bg-surface p-4">
           <h2 className="text-[19px] font-semibold">{tt('weakestAreas')}</h2>
           <ul className="space-y-2.5">
             {topics.slice(0, 3).map((t) => (
@@ -198,7 +198,7 @@ function EmployeeDetail({ id }: { id: string }) {
         {sessions.length === 0 && <EmptyState title={tt('noPracticeYet')} />}
         <ul className="space-y-2">
           {sessions.map((s) => (
-            <li key={s.id} className="rounded-2xl border border-line bg-surface p-3">
+            <li key={s.id} className="rounded-xl border border-line bg-surface p-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-semibold leading-snug">{s.scenario_title}</p>
@@ -260,7 +260,7 @@ function AddEmployee({ onDone }: { onDone: () => void }) {
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <form
-      className="space-y-3 rounded-2xl border border-line bg-surface p-4"
+      className="space-y-3 rounded-xl border border-line bg-surface p-4"
       onSubmit={(e) => {
         e.preventDefault();
         add.mutate();

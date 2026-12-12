@@ -128,7 +128,7 @@ export default function Training() {
   return (
     <div className="mx-auto flex h-dvh w-full max-w-5xl flex-col bg-cotton">
       {/* Header: who you're talking to */}
-      <header className="bg-[#0b0b1a] text-[#eef0ff]">
+      <header className="bg-[#0f172a] text-[#f8fafc]">
         <div className="flex items-center gap-2 px-2 py-2">
           <Link to="/app" onClick={stopSpeaking} aria-label={t('back', uiLang)} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M15 5l-7 7 7 7" /></svg>
@@ -255,7 +255,7 @@ function Bubble({ m, lang }: { m: ChatMessage; lang: 'ur' | 'en' }) {
   const pending = m.id.startsWith('tmp-');
   return (
     <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-      <div className={`max-w-[85%] rounded-2xl px-3.5 py-2 shadow-[0_1px_0_rgba(27,30,44,0.08)] ${mine ? 'rounded-tr-sm bg-bubble-me' : 'rounded-tl-sm bg-bubble-ai'} ${pending ? 'opacity-60' : ''}`}>
+      <div className={`max-w-[85%] rounded-2xl px-3.5 py-2 ${mine ? 'rounded-tr-sm bg-bubble-me' : 'rounded-tl-sm bg-bubble-ai'} ${pending ? 'opacity-60' : ''}`}>
         <SmartText text={m.display_text} className="text-[17px]" />
         {m.transcript_raw && m.transcript_raw !== m.display_text && <p className="mt-1 text-[12px] text-muted">heard: {m.transcript_raw}</p>}
         {!mine && (
