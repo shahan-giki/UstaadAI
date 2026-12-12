@@ -12,7 +12,7 @@ Phases 1–8 are in the repo and run locally with mock AI (no AWS tokens): auth,
 
 Still open:
 
-- **AWS deploy (phase 9).** The AWS CLI is not installed here and there are no credentials, so nothing in the cloud has been created. The steps are at the bottom of this file.
+- **AWS deploy (phase 9).** AWS CLI v2 is installed on the build laptop, but nobody has signed in yet (`aws login --region us-east-1`), so nothing in the cloud exists. The steps are at the bottom of this file.
 - **Demo video.** Record the script below on a phone-sized window.
 
 ## Architecture
@@ -76,7 +76,14 @@ cp .env.example .env
 docker compose up --build
 ```
 
-API on http://localhost:8080, Postgres (pgvector) on localhost:5432. The frontend is still `npm --prefix frontend run dev` unless you build it and point the API at the `frontend/dist` folder with `FRONTEND_DIST`.
+Open http://localhost:8080. The image builds the React app and the API serves it from the same port (`FRONTEND_DIST=/app/public`), so the session cookie stays first-party, exactly as behind CloudFront. Postgres with pgvector is on localhost:5432.
+
+The same single-port setup works without Docker:
+
+```bash
+npm --prefix frontend run build && npm --prefix backend run build
+cd backend && NODE_ENV=production COOKIE_SECURE=false SESSION_SECRET=<long-random> FRONTEND_DIST=../frontend/dist node dist/main.js
+```
 
 ## Demo script (about 2 minutes)
 
@@ -124,8 +131,8 @@ Not created, on purpose: NAT Gateway, WAF, App Runner, a custom domain, Secrets 
 
 Before any of that, a person has to:
 
-1. Install the AWS CLI v2.
-2. Configure credentials (`aws configure`, or export a temporary access key and session token).
+1. Install the AWS CLI v2 (`winget install Amazon.AWSCLI` on Windows; done on the build laptop).
+2. Sign in: `aws login --region us-east-1` (opens a browser), or `aws configure` with an access key.
 3. Run `aws sts get-caller-identity` and confirm the account.
 4. In Bedrock, us-east-1, enable a small chat model and `amazon.titan-embed-text-v2:0`.
 5. Put the model id in `BEDROCK_MODEL_ID`. Check `aws bedrock list-inference-profiles` if the region wants a `us.` profile id.
