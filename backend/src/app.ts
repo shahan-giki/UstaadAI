@@ -64,7 +64,7 @@ export function createApp({ config, db, routers }: AppDeps) {
 
   app.get('/api/health', async (_req, res) => {
     await db.query('SELECT 1');
-    res.json({ ok: true, service: 'skillpilot', time: new Date().toISOString() });
+    res.json({ ok: true, service: 'ustaadai', time: new Date().toISOString() });
   });
 
   for (const r of routers) app.use('/api', r);

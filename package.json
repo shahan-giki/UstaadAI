@@ -1,5 +1,5 @@
 {
-  "name": "skillpilot",
+  "name": "ustaadai",
   "private": true,
   "scripts": {
     "dev:api": "npm --prefix backend run dev",

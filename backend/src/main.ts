@@ -18,7 +18,7 @@ async function main() {
 
   const app = createApp({ config, db, routers: container.routers });
   const server = app.listen(config.PORT, () =>
-    logger.info('SkillPilot API listening', { port: config.PORT, ai: config.AI_PROVIDER, voice: config.VOICE_PROVIDER, storage: config.STORAGE }),
+    logger.info('UstaadAI API listening', { port: config.PORT, ai: config.AI_PROVIDER, voice: config.VOICE_PROVIDER, storage: config.STORAGE }),
   );
 
   const shutdown = () => {

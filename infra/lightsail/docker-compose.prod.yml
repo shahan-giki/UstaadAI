@@ -5,12 +5,12 @@ services:
     image: pgvector/pgvector:pg16
     restart: always
     environment:
-      POSTGRES_USER: skillpilot
+      POSTGRES_USER: ustaadai
       POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
-      POSTGRES_DB: skillpilot
+      POSTGRES_DB: ustaadai
     volumes: [dbdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U skillpilot"]
+      test: ["CMD-SHELL", "pg_isready -U ustaadai"]
       interval: 3s
       retries: 30
 
@@ -24,7 +24,7 @@ services:
       PORT: "8080"
       COOKIE_SECURE: "false"          # plain http on the Lightsail IP
       SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET}
-      DATABASE_URL: postgres://skillpilot:${DB_PASSWORD}@db:5432/skillpilot
+      DATABASE_URL: postgres://ustaadai:${DB_PASSWORD}@db:5432/ustaadai
       AI_PROVIDER: ${AI_PROVIDER:-mock}
       VOICE_PROVIDER: browser
       STORAGE: local

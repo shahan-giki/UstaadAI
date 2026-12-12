@@ -1,6 +1,6 @@
 {
-  "name": "SkillPilot",
-  "short_name": "SkillPilot",
+  "name": "UstaadAI",
+  "short_name": "UstaadAI",
   "description": "Train shop staff on their own rules.",
   "start_url": "/",
   "scope": "/",

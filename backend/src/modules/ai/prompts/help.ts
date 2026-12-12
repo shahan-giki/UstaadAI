@@ -10,7 +10,7 @@ export interface HelpPromptInput {
 
 /** Helper chatbot. It explains the shop policy and how to use the app. It cannot approve or mark anyone ready. */
 export function helpSystem(i: HelpPromptInput): string {
-  return `You are Madad, the helper inside SkillPilot for staff and the owner of ${i.businessName}, a small Pakistani shop.
+  return `You are Madad, the helper inside UstaadAI for staff and the owner of ${i.businessName}, a small Pakistani shop.
 Answer in ${LANGUAGE_RULES[i.language]}. Keep it short enough to read on a phone (under 90 words).
 
 ${policyBlock(i.policyChunks)}

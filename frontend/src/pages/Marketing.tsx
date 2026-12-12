@@ -16,7 +16,7 @@ export function Marketing() {
         <div className={`${frame} flex min-h-16 flex-wrap items-center gap-2 py-2`}>
           <Link to="/" className="flex items-center gap-2 font-semibold">
             <BrandMark />
-            <span>SkillPilot</span>
+            <span>UstaadAI</span>
           </Link>
           <nav className={`hidden flex-1 items-center justify-center gap-6 text-[15px] lg:flex ${chip}`}>
             <a href="#how" className="hover:text-indigo">{tt('navHow')}</a>
@@ -38,7 +38,7 @@ export function Marketing() {
         <section className="overflow-hidden rounded-lg bg-[#1c1917] text-[#f3efe6] shadow-[inset_0_0_0_1px_rgba(243,239,230,0.16)]">
           <div className="flex items-end justify-between gap-6 px-5 pb-6 pt-7 sm:px-8">
             <div className="min-w-0 max-w-3xl">
-              <p className={urdu ? 'text-[16px] text-[#f3efe6]/80' : 'text-[12px] font-semibold uppercase tracking-[0.14em] text-[#f3efe6]/70'}>SkillPilot</p>
+              <p className={urdu ? 'text-[16px] text-[#f3efe6]/80' : 'text-[12px] font-semibold uppercase tracking-[0.14em] text-[#f3efe6]/70'}>UstaadAI</p>
               <h1 className="tight-urdu mt-3 text-[34px] font-semibold leading-tight sm:text-[48px]">{tt('heroTitle')}</h1>
               <p className="mt-3 max-w-xl text-[17px] leading-snug text-[#f3efe6]/80">{tt('heroLine')}</p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -59,7 +59,7 @@ export function Marketing() {
           <div className="ajrak-band" />
         </section>
 
-        <section id="how">
+        <section id="how" className="scroll-mt-20">
           <h2 className="text-[22px] font-semibold">{tt('howTitle')}</h2>
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             <article id="owners" className="flex h-full flex-col rounded-lg border border-line bg-surface p-6">
@@ -72,7 +72,7 @@ export function Marketing() {
               <h3 className="mt-3 text-[20px] font-semibold">{tt('stepGenerateTitle')}</h3>
               <p className="mt-2 text-muted">{tt('stepGenerateBody')}</p>
             </article>
-            <article id="video" className="flex h-full flex-col rounded-lg border border-line bg-surface p-6 md:col-span-2 lg:col-span-1">
+            <article id="video" className="scroll-mt-20 flex h-full flex-col rounded-lg border border-line bg-surface p-6 md:col-span-2 lg:col-span-1">
               <p className="text-[13px] font-semibold text-muted">03</p>
               <h3 className="mt-3 text-[20px] font-semibold">{tt('stepCameraTitle')}</h3>
               <p className="mt-2 text-muted">{tt('stepCameraBody')}</p>
@@ -85,7 +85,7 @@ export function Marketing() {
         <div className={`${frame} grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-4`}>
           <div>
             <BrandMark />
-            <p className="mt-3 font-semibold">SkillPilot</p>
+            <p className="mt-3 font-semibold">UstaadAI</p>
           </div>
           <div>
             <p className="text-[13px] font-semibold text-muted">{tt('footerProduct')}</p>

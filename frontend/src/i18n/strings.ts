@@ -237,9 +237,9 @@ const strings = {
   scenarioSaved: { ur: 'مشق محفوظ ہو گئی', roman_ur: 'Mashq mehfooz ho gayi', en: 'Scenario saved' },
   policiesTitle: { ur: 'دکان کے قواعد', roman_ur: 'Dukaan ke qawaid', en: 'Shop policies' },
   policiesIntro: {
-    ur: 'سکل پائلٹ صرف انہی قواعد پر تربیت اور نمبر دیتا ہے۔ جو یہاں نہیں لکھا، اے آئی اس پر فیصلہ نہیں کرے گا۔',
-    roman_ur: 'SkillPilot sirf inhi qawaid par tarbiyat aur number deta hai. Jo yahan nahi likha, AI us par faisla nahi karega.',
-    en: 'SkillPilot trains and scores only on these rules. If it is not written here, the AI will not decide it.',
+    ur: 'استاد اے آئی صرف انہی قواعد پر تربیت اور نمبر دیتا ہے۔ جو یہاں نہیں لکھا، اے آئی اس پر فیصلہ نہیں کرے گا۔',
+    roman_ur: 'UstaadAI sirf inhi qawaid par tarbiyat aur number deta hai. Jo yahan nahi likha, AI us par faisla nahi karega.',
+    en: 'UstaadAI trains and scores only on these rules. If it is not written here, the AI will not decide it.',
   },
   typeIt: { ur: 'لکھ کر', roman_ur: 'Likh kar', en: 'Type' },
   uploadFile: { ur: 'پی ڈی ایف / ٹیکسٹ', roman_ur: 'PDF ya TXT file', en: 'PDF / TXT upload' },

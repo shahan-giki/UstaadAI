@@ -50,8 +50,8 @@ function inviteMessage(name: string, pin: string, shopCode: string, link: string
   const host = new URL(link).hostname;
   const where =
     host === 'localhost' || host === '127.0.0.1' || host === '::1'
-      ? 'On the shop computer, open SkillPilot, choose Staff PIN, and enter the shop code.'
-      : `SkillPilot staff login: ${link}`;
+      ? 'On the shop computer, open UstaadAI, choose Staff PIN, and enter the shop code.'
+      : `UstaadAI staff login: ${link}`;
   return `Assalam o alaikum ${name}.\n${where}\nShop code: ${shopCode}\nPIN: ${pin}\nYour shop owner sent this. Do not forward it.`;
 }
 

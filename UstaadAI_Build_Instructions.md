@@ -1,18 +1,18 @@
-# SkillPilot — Build Instructions for Claude Code
+# UstaadAI — Build Instructions for Claude Code
 
-> Paste this whole file as your first message to Claude Code, or save it as `CLAUDE.md` in an empty repo folder and say: **"Read CLAUDE.md and build SkillPilot end to end, phase by phase. Do not stop between phases unless something is blocked."**
+> Paste this whole file as your first message to Claude Code, or save it as `CLAUDE.md` in an empty repo folder and say: **"Read CLAUDE.md and build UstaadAI end to end, phase by phase. Do not stop between phases unless something is blocked."**
 
 ---
 
 ## 0. Context (read first)
 
-- **What we are building:** SkillPilot, an AI trainer for **new local employees of Pakistani small businesses (SMBs)**. A shop owner uploads or types the company's policies (returns, discounts, greeting, complaints, cash handling, etc.). SkillPilot turns them into **realistic workplace scenarios**, then **role-plays the customer/manager in Urdu** (text or voice). The employee replies, and the AI **scores the reply against the company's own policy** and explains **how to improve**. There is also an **English practice mode** to improve the employee's spoken and written English.
+- **What we are building:** UstaadAI, an AI trainer for **new local employees of Pakistani small businesses (SMBs)**. A shop owner uploads or types the company's policies (returns, discounts, greeting, complaints, cash handling, etc.). UstaadAI turns them into **realistic workplace scenarios**, then **role-plays the customer/manager in Urdu** (text or voice). The employee replies, and the AI **scores the reply against the company's own policy** and explains **how to improve**. There is also an **English practice mode** to improve the employee's spoken and written English.
 - **Event:** AWSome Build Hackathon (GIKI), theme "Karobar, Redefined", track **People & Teams** (hiring, onboarding, training).
 - **Hard deadline:** code + demo video submitted by **09:00 PKT, 12 Dec 2026**. Optimise for a **working end-to-end demo on realistic inputs**, not for completeness.
 - **Judging (keep in mind while building):** real problem 20%, smart/original + fits WhatsApp/Urdu/low-cost 20%, **working live demo 25%**, build quality + **human approval of risky actions** + **made-up, labelled data** 10%, presentation 15%, **real use of AWS** 10%.
 - **Rules that affect code:**
   1. Use **only made-up data**. Every seeded record and every screen that shows seed data shows a small badge: **"Sample data — made up"**.
-  2. **A human approves risky actions.** In SkillPilot: AI-generated scenarios must be **approved by the owner before employees see them**; the AI **never marks an employee "not ready / failed" on its own** — it suggests, the owner confirms.
+  2. **A human approves risky actions.** In UstaadAI: AI-generated scenarios must be **approved by the owner before employees see them**; the AI **never marks an employee "not ready / failed" on its own** — it suggests, the owner confirms.
 
 ---
 
@@ -51,7 +51,7 @@ The **aws-core** plugin and the **frontend-design** skill are installed. **Befor
 | **Phase 9–10**: when something fails and the cause isn't obvious | `aws-core:aws-investigation` | Trace a failed request across CloudFront → App Runner → RDS/Bedrock using the logs already recorded |
 | **Phase 9**: before creating paid resources, and once at the end | `aws-core:aws-billing-and-cost-management` | Rough cost estimate for RDS, App Runner, CloudFront, Bedrock, Transcribe and Polly. Add a small budget alert (e.g. US$20) so the team isn't surprised |
 | **Optional** (only if Amplify is chosen instead of S3 + CloudFront for the frontend) | `aws-core:aws-amplify` | Fastest path to host the React build from GitHub. Not the default plan; use only if CloudFront setup is blocked |
-| **Phase 1**: right after `frontend-design`, before building any screen. **Phase 5–8**: each new page. **Phase 10**: final UI check | `ui-ux-pro-max` (third-party, see install below) | Generate SkillPilot's **design system** (style, colour palette, font pairing, UX rules, anti-patterns, pre-delivery checklist) for a mobile-first, React + Tailwind training app for Pakistani shop staff. Use its UX guidelines for the chat screen, mic button, score/rubric charts and owner dashboard. Run its pre-delivery checklist on every page in Phase 10 |
+| **Phase 1**: right after `frontend-design`, before building any screen. **Phase 5–8**: each new page. **Phase 10**: final UI check | `ui-ux-pro-max` (third-party, see install below) | Generate UstaadAI's **design system** (style, colour palette, font pairing, UX rules, anti-patterns, pre-delivery checklist) for a mobile-first, React + Tailwind training app for Pakistani shop staff. Use its UX guidelines for the chat screen, mic button, score/rubric charts and owner dashboard. Run its pre-delivery checklist on every page in Phase 10 |
 
 ### Installing `ui-ux-pro-max` (third-party, open-source MIT skill)
 Source: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill. It is **not** part of aws-core, so install it once in Claude Code:
@@ -64,7 +64,7 @@ Alternative (project-level): `npm install -g ui-ux-pro-max-cli`, then in the rep
 
 - It activates automatically for UI/UX work in Claude Code. You can also call its search script directly (needs **Python 3**; if Python is missing, ask the human to install it rather than installing it yourself):
   ```
-  python3 .claude/skills/ui-ux-pro-max/scripts/search.py "employee training app retail Pakistan chat mobile" --design-system -p "SkillPilot"
+  python3 .claude/skills/ui-ux-pro-max/scripts/search.py "employee training app retail Pakistan chat mobile" --design-system -p "UstaadAI"
   ```
 - Save the generated design system to `frontend/DESIGN.md` and follow it on every screen.
 - **How it works with `frontend-design`:** use `ui-ux-pro-max` for the concrete design system (palette, fonts, UX rules, checklist) and `frontend-design` for the overall look and to stop the UI looking like a template. If they disagree, keep **readability on a cheap Android phone, Urdu RTL support and big tap targets** first.
@@ -161,7 +161,7 @@ Alternative (project-level): `npm install -g ui-ux-pro-max-cli`, then in the rep
 ## 4. Folder structure
 
 ```
-skillpilot/
+ustaadai/
   docker-compose.yml
   .env.example
   README.md                 # how to run locally + deploy + demo script
@@ -502,7 +502,7 @@ Prefer AWS CLI scripts in `infra/deploy.sh` (idempotent where easy). Do not use 
 ```
 NODE_ENV=development
 PORT=8080
-DATABASE_URL=postgres://skillpilot:skillpilot@localhost:5432/skillpilot
+DATABASE_URL=postgres://ustaadai:ustaadai@localhost:5432/ustaadai
 SESSION_SECRET=change-me
 AWS_REGION=us-east-1
 BEDROCK_MODEL_ID=            # a Claude model or inference profile ID you have access to

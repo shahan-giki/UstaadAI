@@ -2,13 +2,13 @@ services:
   db:
     image: pgvector/pgvector:pg16
     environment:
-      POSTGRES_USER: skillpilot
-      POSTGRES_PASSWORD: skillpilot
-      POSTGRES_DB: skillpilot
+      POSTGRES_USER: ustaadai
+      POSTGRES_PASSWORD: ustaadai
+      POSTGRES_DB: ustaadai
     ports: ["5432:5432"]
     volumes: [dbdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U skillpilot"]
+      test: ["CMD-SHELL", "pg_isready -U ustaadai"]
       interval: 3s
       retries: 20
 
@@ -23,7 +23,7 @@ services:
       NODE_ENV: production
       COOKIE_SECURE: "false"            # plain http://localhost
       SESSION_SECRET: ${SESSION_SECRET:-local-docker-secret-change-me}
-      DATABASE_URL: postgres://skillpilot:skillpilot@db:5432/skillpilot
+      DATABASE_URL: postgres://ustaadai:ustaadai@db:5432/ustaadai
       # AWS credentials for Bedrock/Polly/Transcribe when AI_PROVIDER=bedrock (mounted read-only)
       AWS_PROFILE: ${AWS_PROFILE:-default}
     volumes:

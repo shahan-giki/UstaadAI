@@ -1,6 +1,6 @@
-# SkillPilot
+# UstaadAI
 
-AI trainer for new staff at a Pakistani shop. The owner writes the shop's own rules. SkillPilot turns them into workplace scenarios, role-plays the customer in Urdu (text or voice), and scores the reply against those rules. The owner approves every scenario before staff see it, and the owner confirms when someone is ready. The AI only suggests.
+AI trainer for new staff at a Pakistani shop. The owner writes the shop's own rules. UstaadAI turns them into workplace scenarios, role-plays the customer in Urdu (text or voice), and scores the reply against those rules. The owner approves every scenario before staff see it, and the owner confirms when someone is ready. The AI only suggests.
 
 All seeded records are invented. Screens that show them carry the badge **Sample data — made up**.
 
@@ -144,13 +144,13 @@ Region is `us-east-1`. Free path: EC2 in the same VPC as a private RDS, so no NA
 ```bash
 # Stop compute first so the hourly bill stops.
 aws ec2 stop-instances --instance-ids <ec2-id> --region us-east-1
-aws rds stop-db-instance --db-instance-identifier skillpilot --region us-east-1
+aws rds stop-db-instance --db-instance-identifier ustaadai --region us-east-1
 
 # Delete when the demo is finished and you do not need the data.
 aws cloudfront delete-distribution --id <distribution-id> --if-match <etag>
 aws s3 rb s3://<frontend-bucket> --force
 aws s3 rb s3://<uploads-bucket> --force
-aws rds delete-db-instance --db-instance-identifier skillpilot --skip-final-snapshot --region us-east-1
+aws rds delete-db-instance --db-instance-identifier ustaadai --skip-final-snapshot --region us-east-1
 aws ec2 terminate-instances --instance-ids <ec2-id> --region us-east-1
 ```
 

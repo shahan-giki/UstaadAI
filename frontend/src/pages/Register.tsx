@@ -117,7 +117,7 @@ export default function Register() {
         <div className="mx-auto flex h-16 w-full max-w-3xl items-center gap-3 px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2 font-semibold">
             <BrandMark />
-            SkillPilot
+            UstaadAI
           </Link>
           <div className="ml-auto flex items-center gap-1">
             <LangToggle />

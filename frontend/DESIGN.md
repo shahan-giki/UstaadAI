@@ -1,4 +1,4 @@
-# SkillPilot design system
+# UstaadAI design system
 
 Mobile-first training app for shop staff on a cheap Android phone. WhatsApp-like chat, large tap targets. The screens open in English, left to right. A header control switches every menu and label into Urdu script (Nastaliq, right to left). Generated with `ui-ux-pro-max` on 12 Dec 2026, then locked against the build rules.
 
@@ -7,7 +7,7 @@ Mobile-first training app for shop staff on a cheap Android phone. WhatsApp-like
 Search (the query from the build instructions):
 
 ```bash
-python3 .cursor/skills/ui-ux-pro-max/scripts/search.py "employee training retail chat mobile" --design-system -p "SkillPilot" -f markdown
+python3 .cursor/skills/ui-ux-pro-max/scripts/search.py "employee training retail chat mobile" --design-system -p "UstaadAI" -f markdown
 ```
 
 That run recommended Swiss minimalism, messenger blue `#2563EB`, and Rubik / Nunito Sans, with an ecommerce mood. A narrower retry (`workplace training mobile app`) recommended claymorphism, indigo `#4F46E5` plus orange, and Inter / Playfair Display.
