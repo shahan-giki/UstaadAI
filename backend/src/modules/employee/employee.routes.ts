@@ -12,7 +12,6 @@ import type { ReportingService } from '../reporting/reporting.service';
 const CreateBody = z.object({
   name: z.string().trim().min(2).max(80),
   email: z.email(),
-  password: z.string().min(6).max(100),
   jobTitle: z.string().trim().max(80).optional(),
   preferredLanguage: z.enum(['ur', 'roman_ur', 'en']).default('roman_ur'),
 });

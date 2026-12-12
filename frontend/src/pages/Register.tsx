@@ -222,6 +222,7 @@ export default function Register() {
           )}
           {step === 3 && (
             <>
+              <p className="text-muted">{tt('pinPrivate')}</p>
               {staff.map((member, i) => (
                 <StaffFields
                   key={i}
@@ -284,10 +285,6 @@ function StaffFields({ member, onChange, onRemove }: { member: StaffDraft; onCha
         <input className={field} type="email" value={member.email} onChange={set('email')} />
       </label>
       <label>
-        {tt('loginPin')}
-        <input className={field} value={member.password} onChange={set('password')} />
-      </label>
-      <label>
         {tt('language')}
         <select className={field} value={member.preferredLanguage} onChange={(e) => onChange({ ...member, preferredLanguage: e.target.value as Language })}>
           <option value="en">English</option>
@@ -296,7 +293,7 @@ function StaffFields({ member, onChange, onRemove }: { member: StaffDraft; onCha
         </select>
       </label>
       <label>
-        {tt('ownerPhoto')}
+        {tt('staffPhoto')}
         <input type="file" accept="image/png,image/jpeg,image/webp" className="mt-2 block" onChange={(e) => onChange({ ...member, photo: e.target.files?.[0] ?? null })} />
       </label>
       <button type="button" onClick={onRemove} className="min-h-11 text-start text-[14px] font-semibold text-lal">

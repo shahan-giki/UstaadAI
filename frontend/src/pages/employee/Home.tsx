@@ -7,7 +7,9 @@ import { useMe } from '../../auth';
 import { personaLine, scenarioHeading } from '../../i18n/present';
 import { Banner } from '../../components/Banner';
 import { PracticeModePicker, type InputMode } from '../../components/PracticeMode';
-import { Button, EmptyState, ErrorNote, Spinner, useToast } from '../../components/ui';
+import { StaffWaiting } from '../../components/StaffWaiting';
+import { Button, ErrorNote, Spinner, useToast } from '../../components/ui';
+import { staffFloor } from '../../portal';
 import { useT, useUiLang } from '../../prefs';
 
 function practiceLabel(s: Scenario, tt: (key: 'videoDone' | 'bestScore' | 'notStarted', vars?: Record<string, string | number>) => string) {
@@ -30,7 +32,25 @@ export default function EmployeeHome() {
     onSuccess: (r) => nav(`/app/session/${r.session.id}`, { state: r }),
     onError: (e) => toast((e as Error).message, 'error'),
   });
+  const business = useQuery({ queryKey: ['business'], queryFn: api.business });
   const urdu = list.data?.scenarios.filter((s) => s.type !== 'english_conversation') ?? [];
+  const manager = business.data?.business.owner_name || business.data?.business.name || '';
+
+  if (!list.isLoading && urdu.length === 0 && staffFloor(urdu.length).kind === 'waiting') {
+    return (
+      <div className="space-y-5">
+        <ErrorNote error={list.error} />
+        <StaffWaiting manager={manager} busy={list.isFetching} onRefresh={() => list.refetch()} />
+        <Link to="/app/english" className="flex min-h-14 items-center justify-between gap-3 border-b border-line py-3">
+          <span>
+            <span className="block font-medium">{tt('englishCardTitle')}</span>
+            <span className="block text-[14px] text-muted">{tt('englishCardBody')}</span>
+          </span>
+          <span className="shrink-0 text-[14px] font-semibold text-ink">{tt('openLesson')}</span>
+        </Link>
+      </div>
+    );
+  }
 
   const [today, ...rest] = urdu;
 
@@ -60,7 +80,6 @@ export default function EmployeeHome() {
 
       {list.isLoading && <Spinner />}
       <ErrorNote error={list.error} />
-      {!list.isLoading && urdu.length === 0 && <EmptyState title={tt('noScenarios')} />}
 
       {today && (
         <article className="rounded-lg border border-line bg-surface p-4">

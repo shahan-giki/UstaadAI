@@ -56,8 +56,8 @@ export class UserRepository {
     return r.rows[0];
   }
 
-  async findEmployeeByPin(pin: string): Promise<PublicUser | null> {
-    const r = await this.db.query<PublicUser>(`SELECT ${PUBLIC_COLS} FROM users WHERE pin = $1 AND role = 'employee'`, [pin]);
+  async findEmployeeInShop(businessId: string, pin: string): Promise<PublicUser | null> {
+    const r = await this.db.query<PublicUser>(`SELECT ${PUBLIC_COLS} FROM users WHERE business_id = $1 AND pin = $2 AND role = 'employee'`, [businessId, pin]);
     return r.rows[0] ?? null;
   }
 
@@ -75,11 +75,11 @@ export class UserRepository {
     if (!r.rows.length) throw new Error('Employee PIN was not saved');
   }
 
-  /** Four digits that no other person already uses. */
-  async unusedPin(): Promise<string> {
+  /** Four digits no other employee of this shop already uses. Another shop may use the same digits. */
+  async unusedPin(businessId: string): Promise<string> {
     for (let i = 0; i < 30; i++) {
       const pin = String(1000 + Math.floor(Math.random() * 9000));
-      const taken = await this.db.query('SELECT 1 FROM users WHERE pin = $1', [pin]);
+      const taken = await this.db.query('SELECT 1 FROM users WHERE business_id = $1 AND pin = $2 AND role = $3', [businessId, pin, 'employee']);
       if (!taken.rows.length) return pin;
     }
     throw new Error('No free PIN');

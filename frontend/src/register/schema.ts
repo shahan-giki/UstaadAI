@@ -65,7 +65,6 @@ export const RulesStep = z
 export const StaffMember = z.object({
   name: z.string().trim().min(2).max(80),
   email: z.email(),
-  password: z.string().min(6).max(100),
   jobTitle: z.string().trim().min(2).max(80),
   preferredLanguage: z.enum(['en', 'ur', 'roman_ur']),
 });
@@ -75,7 +74,6 @@ export type StaffDraft = z.infer<typeof StaffMember> & { photo: File | null };
 export const emptyStaff = (): StaffDraft => ({
   name: '',
   email: '',
-  password: '',
   jobTitle: 'Salesman',
   preferredLanguage: 'en' as Language,
   photo: null,

@@ -24,7 +24,10 @@ export interface Business {
   industry: Industry;
   city: string | null;
   logo_url: string | null;
+  code: string;
   is_sample: boolean;
+  owner_name?: string | null;
+  policy_count?: number;
 }
 
 export interface Policy {

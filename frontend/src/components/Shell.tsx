@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useMatch } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/endpoints';
 import { useLogout, useMe } from '../auth';
@@ -6,6 +6,7 @@ import { LangToggle, NightButton } from './Appearance';
 import { Avatar, BrandMark } from './Avatar';
 import { HelpButton } from './HelpChat';
 import { shortLabel } from '../i18n/present';
+import { portal } from '../portal';
 import { useT, useUiLang } from '../prefs';
 
 const I = {
@@ -40,13 +41,22 @@ const employeeNav = [
 export function Shell() {
   const me = useMe().data;
   const business = useQuery({ queryKey: ['business'], queryFn: api.business, enabled: !!me });
+  const scenarios = useQuery({ queryKey: ['scenarios'], queryFn: () => api.scenarios(), enabled: me?.role === 'owner' });
+  const previewing = useMatch('/owner/preview');
   const logout = useLogout();
   const tt = useT();
   const lang = useUiLang();
-  const nav = me?.role === 'owner' ? ownerNav : employeeNav;
-
   const shop = business.data?.business;
-  const role = me?.role === 'owner' ? tt('roleOwner') : tt('navStaff');
+  const view = me
+    ? portal({
+        role: me.role,
+        preview: Boolean(previewing),
+        scenarios: scenarios.data ? scenarios.data.scenarios.length : 1,
+        policies: shop?.policy_count ?? 0,
+      })
+    : null;
+  const nav = !view || view.kind === 'preview' ? [] : view.kind === 'owner' ? ownerNav : view.rulebook ? employeeNav : employeeNav.filter((item) => item.to !== '/app/rules');
+  const role = view?.kind === 'owner' ? tt('roleOwner') : tt('navStaff');
 
   return (
     <div className="min-h-dvh bg-cotton lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
@@ -68,33 +78,53 @@ export function Shell() {
         </nav>
       </aside>
       <div className="flex min-h-dvh min-w-0 flex-col">
+      {view?.kind === 'preview' && (
+        <div className="bg-ink text-cotton">
+          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
+            <p className="text-[15px] font-semibold">{tt('previewBanner')}</p>
+            <Link to={view.back} className="inline-flex min-h-11 items-center font-semibold underline">
+              {tt('backOwner')}
+            </Link>
+          </div>
+        </div>
+      )}
       <header className="sticky top-0 z-20 border-b border-line bg-surface text-ink">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3" dir="ltr">
-            {shop?.logo_url ? <img src={shop.logo_url} alt="" className="h-9 w-9 rounded-md object-cover lg:hidden" /> : <span className="lg:hidden">{shop ? <BrandMark className="h-9 w-9" /> : <span className="block h-9 w-9 animate-pulse rounded-md bg-line" />}</span>}
+            {shop?.logo_url ? <img src={shop.logo_url} alt="" className="h-9 w-9 rounded-md object-cover" /> : shop ? <BrandMark className="h-9 w-9" /> : <span className="block h-9 w-9 animate-pulse rounded-md bg-line" />}
             <div className="min-w-0">
               {shop ? <p className="truncate text-[17px] font-semibold leading-tight">{shortLabel(shop.name)}</p> : <span className="block h-5 w-36 animate-pulse rounded bg-line" />}
-              <p className="text-[14px] leading-tight text-muted">{me ? shortLabel(me.name) : ''} · {role}</p>
+              <p className="flex items-center gap-2 text-[14px] leading-tight text-muted">
+                <span className="truncate">{me ? shortLabel(me.name) : ''}</span>
+                <span className="rounded-full border border-line px-2 py-0.5 text-[12px] font-semibold text-ink">{role}</span>
+              </p>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {view?.kind === 'owner' && view.addScenarios && (
+              <Link to={view.addScenarios} className="inline-flex min-h-11 items-center rounded-lg bg-indigo px-3 text-[15px] font-semibold text-white hover:bg-indigo-deep">
+                {tt('addScenarios')}
+              </Link>
+            )}
+            {view?.kind === 'owner' && (
+              <Link to={view.preview} className="inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-indigo">
+                {tt('previewStaff')}
+              </Link>
+            )}
             <LangToggle />
             <NightButton />
             <HelpButton icon />
             <Avatar name={me?.name ?? ''} src={me?.photo_url} />
-            <button onClick={() => logout.mutate()} aria-label={tt('logout')} className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-ink hover:bg-ink/5">
-              <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 6H6a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
-                <path d="M10 12h10M16 8l4 4-4 4" />
-              </svg>
+            <button type="button" onClick={() => logout.mutate()} className="inline-flex min-h-11 items-center rounded-lg border border-ink px-3 text-[15px] font-semibold">
+              {tt('logout')}
             </button>
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-10">
+      <main className={`mx-auto w-full max-w-7xl flex-1 px-4 pt-6 sm:px-6 lg:px-8 ${nav.length > 0 ? 'pb-28 lg:pb-10' : 'pb-10'}`}>
         <Outlet />
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+      {nav.length > 0 && <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
         <ul className="flex">
           {nav.map((n) => (
             <li key={n.to} className="flex-1">
@@ -109,7 +139,7 @@ export function Shell() {
             </li>
           ))}
         </ul>
-      </nav>
+      </nav>}
       </div>
     </div>
   );

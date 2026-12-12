@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import type { Role } from './api/types';
-import { useMe } from './auth';
+import { useSession } from './auth';
 import { Shell } from './components/Shell';
 import { Spinner, ToastProvider } from './components/ui';
 import { useT } from './prefs';
@@ -19,22 +19,27 @@ const Result = lazy(() => import('./pages/employee/Result'));
 const EnglishPractice = lazy(() => import('./pages/employee/EnglishPractice'));
 const Rulebook = lazy(() => import('./pages/employee/Rulebook'));
 const Settings = lazy(() => import('./pages/owner/Settings'));
+const StaffPreview = lazy(() => import('./pages/owner/Preview'));
+
+function homeFor(role: Role) {
+  return role === 'owner' ? '/owner' : '/app';
+}
 
 function RequireRole({ role }: { role: Role }) {
-  const me = useMe();
+  const session = useSession();
   const tt = useT();
-  if (me.isLoading) return <Spinner label={tt('loading')} />;
-  if (!me.data) return <Navigate to="/login" replace />;
-  if (me.data.role !== role) return <Navigate to={me.data.role === 'owner' ? '/owner' : '/app'} replace />;
+  if (session.status === 'loading') return <Spinner label={tt('loading')} />;
+  if (session.status === 'unauthenticated') return <Navigate to="/login" replace />;
+  if (session.user.role !== role) return <Navigate to={homeFor(session.user.role)} replace />;
   return <Outlet />;
 }
 
 function Landing() {
-  const me = useMe();
+  const session = useSession();
   const tt = useT();
-  if (me.isLoading) return <Spinner label={tt('loading')} />;
-  if (!me.data) return <Marketing />;
-  return <Navigate to={me.data.role === 'owner' ? '/owner' : '/app'} replace />;
+  if (session.status === 'loading') return <Spinner label={tt('loading')} />;
+  if (session.status === 'unauthenticated') return <Marketing />;
+  return <Navigate to={homeFor(session.user.role)} replace />;
 }
 
 export function App() {
@@ -44,6 +49,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
           <Route path="/register/owner" element={<Register />} />
           <Route element={<RequireRole role="owner" />}>
             <Route element={<Shell />}>
@@ -53,6 +59,7 @@ export function App() {
               <Route path="/owner/employees" element={<Employees />} />
               <Route path="/owner/employees/:id" element={<Employees />} />
               <Route path="/owner/settings" element={<Settings />} />
+              <Route path="/owner/preview" element={<StaffPreview />} />
             </Route>
           </Route>
           <Route element={<RequireRole role="employee" />}>

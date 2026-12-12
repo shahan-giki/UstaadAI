@@ -1,11 +1,12 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import type { Scenario, ScenarioStatus } from '../../api/types';
 import { OwnerJourney } from '../../components/Guide';
 import { Button, EmptyState, ErrorNote, Spinner, useToast } from '../../components/ui';
-import { useLogout } from '../../auth';
 import { behaviourLine, personaLine, scenarioDetail, scenarioHeading, typeLabel } from '../../i18n/present';
+import { scenarioDesk } from '../../portal';
 import { useT, useUiLang } from '../../prefs';
 
 const FILTERS: { key: ScenarioStatus | 'all'; label: 'filterPending' | 'filterApproved' | 'filterRejected' | 'filterAll' }[] = [
@@ -25,6 +26,7 @@ export default function Scenarios() {
   const [incidentOpen, setIncidentOpen] = useState(false);
   const [incident, setIncident] = useState('');
   const list = useQuery({ queryKey: ['scenarios'], queryFn: () => api.scenarios() });
+  const business = useQuery({ queryKey: ['business'], queryFn: api.business });
   const types = useQuery({ queryKey: ['scenario-types'], queryFn: api.scenarioTypes, staleTime: Infinity });
 
   const incidentDraft = useMutation({
@@ -50,14 +52,13 @@ export default function Scenarios() {
   });
 
   const all = list.data?.scenarios ?? [];
+  const desk = scenarioDesk(list.data ? all.length : 1);
   const shown = filter === 'all' ? all : all.filter((s) => s.status === filter);
   const pending = all.filter((s) => s.status === 'pending_approval').length;
   const approved = all.filter((s) => s.status === 'approved').length;
-  const logout = useLogout();
-
   return (
     <div className="space-y-5">
-      <OwnerJourney place="scenarios" pending={pending} approved={approved} awaiting={0} onLogout={() => logout.mutate()} />
+      <OwnerJourney place="scenarios" pending={pending} approved={approved} awaiting={0} />
       <section className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[24px] font-bold">{tt('scenariosTitle')}</h1>
@@ -117,7 +118,26 @@ export default function Scenarios() {
 
       {list.isLoading && <Spinner />}
       <ErrorNote error={list.error} />
-      {!list.isLoading && shown.length === 0 && (
+      {!list.isLoading && desk.kind === 'empty' && (
+        <section className="rounded-lg border border-line bg-surface p-6">
+          <h2 className="text-[22px] font-semibold">{tt('ownerEmptyTitle')}</h2>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            {(business.data?.business.policy_count ?? 0) > 0 ? (
+              <Button type="button" onClick={() => generate.mutate()} busy={generate.isPending}>
+                {tt('generateFromPolicies')}
+              </Button>
+            ) : (
+              <Link to="/owner/policies" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-indigo px-4 font-semibold text-white hover:bg-indigo-deep">
+                {tt('generateFromPolicies')}
+              </Link>
+            )}
+            <Button type="button" variant="secondary" onClick={() => setIncidentOpen(true)}>
+              {tt('createCustom')}
+            </Button>
+          </div>
+        </section>
+      )}
+      {!list.isLoading && desk.kind === 'list' && shown.length === 0 && (
         <EmptyState title={filter === 'pending_approval' ? tt('emptyPending') : tt('emptyHere')}>
           {filter === 'pending_approval' ? tt('emptyPendingHint') : null}
         </EmptyState>

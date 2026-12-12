@@ -15,6 +15,7 @@ import { StaffInvites } from './modules/employee/staffInvite';
 import { ReportingRepository } from './modules/reporting/reporting.repository';
 import { ReportingService } from './modules/reporting/reporting.service';
 import { reportingRoutes } from './modules/reporting/reporting.routes';
+import { StaffSignIn } from './modules/auth/staffSignIn';
 import { seedSampleData } from './seed/seed';
 import { BedrockProvider } from './modules/ai/bedrock.provider';
 import { MockProvider } from './modules/ai/mock.provider';
@@ -128,7 +129,7 @@ export function buildContainer(config: Config, db: Db) {
     events,
     llm,
     policies,
-    routers: [publicRouter, authRoutes(authService, users, onboarding, storage), businessRoutes(businesses, onboarding, storage), policyRoutes(policies), scenarioRoutes(scenarios), trainingRoutes(training, stt), voiceRoutes(voice), helpRoutes(help, users, businesses), employeeRoutes(employeeService, reporting, users, onboarding, new StaffInvites(users)), reportingRoutes(reporting)],
+    routers: [publicRouter, authRoutes(authService, users, onboarding, storage, new StaffSignIn(users, businesses)), businessRoutes(businesses, onboarding, storage), policyRoutes(policies), scenarioRoutes(scenarios), trainingRoutes(training, stt), voiceRoutes(voice), helpRoutes(help, users, businesses), employeeRoutes(employeeService, reporting, users, onboarding, new StaffInvites(users, businesses)), reportingRoutes(reporting)],
     seed: () =>
       seedSampleData({
         businesses,

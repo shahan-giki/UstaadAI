@@ -5,13 +5,15 @@ import { AuthService } from '../src/modules/auth/auth.service';
 import { UserRepository } from '../src/modules/auth/user.repository';
 import { BusinessRepository } from '../src/modules/business/business.repository';
 import { AppError } from '../src/shared/errors';
+import { StaffSignIn } from '../src/modules/auth/staffSignIn';
 import { StaffInvites } from '../src/modules/employee/staffInvite';
 
 let db: Db;
 let users: UserRepository;
 let invites: StaffInvites;
-let auth: AuthService;
+let signIn: StaffSignIn;
 let shopId: string;
+let shopCode: string;
 let otherShopId: string;
 let bilalId: string;
 
@@ -19,11 +21,13 @@ beforeAll(async () => {
   db = await createDb('pglite://memory');
   await runMigrations(db);
   const businesses = new BusinessRepository(db);
-  shopId = (await businesses.create({ name: 'Noor Fabrics', industry: 'retail_clothing', city: 'Lahore', isSample: false })).id;
+  const shop = await businesses.create({ name: 'Noor Fabrics', industry: 'retail_clothing', city: 'Lahore', isSample: false });
+  shopId = shop.id;
+  shopCode = shop.code;
   otherShopId = (await businesses.create({ name: 'Other Shop', industry: 'retail_clothing', city: 'Karachi', isSample: false })).id;
   users = new UserRepository(db);
-  invites = new StaffInvites(users);
-  auth = new AuthService(users);
+  invites = new StaffInvites(users, businesses);
+  signIn = new StaffSignIn(users, businesses);
   const bilal = await users.create({
     businessId: shopId,
     name: 'Bilal',
@@ -49,6 +53,7 @@ describe('staff invite', () => {
     expect(invite.sentBy).toBe('owner');
     expect(invite.message).not.toContain('127.0.0.1');
     expect(invite.message).toContain('shop computer');
+    expect(invite.message).toContain(`Shop code: ${shopCode}`);
     expect(invite.message).toContain('PIN: 2468');
     expect(invite.message).toContain('Your shop owner sent this');
     expect(invite.whatsappUrl.startsWith('https://wa.me/?text=')).toBe(true);
@@ -69,7 +74,7 @@ describe('staff invite', () => {
     const next = await invites.issue(shopId, bilalId, 'http://127.0.0.1:5173', true);
     expect(next.pin).toMatch(/^\d{4}$/);
     expect(next.pin).not.toBe('2468');
-    await expect(auth.loginWithPin('2468')).rejects.toMatchObject({ status: 401 });
-    expect((await auth.loginWithPin(next.pin)).id).toBe(bilalId);
+    await expect(signIn.signIn(shopCode, '2468')).rejects.toMatchObject({ status: 401 });
+    expect((await signIn.signIn(shopCode, next.pin)).id).toBe(bilalId);
   });
 });

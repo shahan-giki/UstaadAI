@@ -25,7 +25,7 @@ const EnvSchema = z.object({
   TRANSCRIBE_UR_LANG: z.string().default('hi-IN'),
   TRANSCRIBE_EN_LANG: z.string().default('en-US'),
   RUN_MIGRATIONS: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
-  SEED_ON_START: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
+  SEED_ON_START: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
   FRONTEND_DIST: z.string().default(''),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
 });
