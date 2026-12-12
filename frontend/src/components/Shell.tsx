@@ -62,14 +62,16 @@ export function Shell() {
   return (
     <div className="min-h-dvh bg-cotton lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside className="hidden border-e border-line bg-surface lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
-        <div className="flex items-center gap-2 px-4 py-5">
-          {shop?.logo_url ? <img src={shop.logo_url} alt="" className="h-9 w-9 rounded-md object-cover" /> : <BrandMark className="h-9 w-9" />}
-          <div className="min-w-0">
-            {shop ? <p className="truncate font-semibold">{shortLabel(shop.name)}</p> : <span className="block h-4 w-28 animate-pulse rounded bg-line" />}
-            <p className="text-[13px] text-muted">{role}</p>
+        <div className="border-b border-line">
+          <div className="flex h-16 items-center gap-3 px-4">
+            {shop?.logo_url ? <img src={shop.logo_url} alt="" className="h-9 w-9 shrink-0 rounded-md object-cover" /> : <BrandMark className="h-9 w-9 shrink-0" />}
+            <div className="min-w-0">
+              {shop ? <p className="truncate text-[16px] font-semibold leading-tight">{shortLabel(shop.name)}</p> : <span className="block h-4 w-28 animate-pulse rounded bg-line" />}
+              <p className="text-[13px] leading-tight text-muted">{role}</p>
+            </div>
           </div>
         </div>
-        <nav className="flex flex-1 flex-col gap-1 px-3">
+        <nav className="flex flex-1 flex-col gap-1 px-3 pt-4">
           {nav.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.to === '/owner' || n.to === '/app'} className={({ isActive }) => `flex min-h-12 items-center gap-3 rounded-xl px-3 text-[15px] transition-all duration-200 ${isActive ? 'bg-ink font-semibold text-white' : 'text-muted hover:bg-indigo-soft hover:text-ink'}`}>
               {n.icon}
@@ -92,35 +94,52 @@ export function Shell() {
           </div>
         </div>
       )}
-      <header className="glass sticky top-0 z-20 border-b border-line/70 text-ink">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <header className="glass sticky top-0 z-20 border-b border-line text-ink">
+        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          {/* Shop identity. On desktop the sidebar already shows the shop, so the header shows who is signed in. */}
           <div className="flex min-w-0 items-center gap-3" dir="ltr">
-            {shop?.logo_url ? <img src={shop.logo_url} alt="" className="h-9 w-9 rounded-md object-cover" /> : shop ? <BrandMark className="h-9 w-9" /> : <span className="block h-9 w-9 animate-pulse rounded-md bg-line" />}
+            <span className="lg:hidden">
+              {shop?.logo_url ? <img src={shop.logo_url} alt="" className="h-9 w-9 shrink-0 rounded-md object-cover" /> : shop ? <BrandMark className="h-9 w-9 shrink-0" /> : <span className="block h-9 w-9 animate-pulse rounded-md bg-line" />}
+            </span>
             <div className="min-w-0">
-              {shop ? <p className="truncate text-[17px] font-semibold leading-tight">{shortLabel(shop.name)}</p> : <span className="block h-5 w-36 animate-pulse rounded bg-line" />}
-              <p className="flex items-center gap-2 text-[14px] leading-tight text-muted">
+              <p className="truncate text-[16px] font-semibold leading-tight lg:hidden">{shop ? shortLabel(shop.name) : <span className="block h-5 w-32 animate-pulse rounded bg-line" />}</p>
+              <p className="flex min-w-0 items-center gap-2 text-[14px] leading-tight text-muted lg:text-[15px] lg:text-ink">
                 <span className="truncate">{me ? shortLabel(me.name) : ''}</span>
-                <span className="rounded-full bg-indigo-soft px-2 py-0.5 text-[12px] font-semibold text-indigo">{role}</span>
+                <span className="hidden shrink-0 rounded-full bg-indigo-soft px-2 py-0.5 text-[12px] font-semibold text-indigo sm:inline-block">{role}</span>
               </p>
             </div>
           </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {/* Actions: one row, every control 44px tall. */}
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {view?.kind === 'owner' && view.addScenarios && (
-              <Link to={view.addScenarios} className="btn-glow inline-flex min-h-11 items-center rounded-lg bg-indigo px-4 text-[15px] font-semibold text-white hover:bg-indigo-deep">
+              <Link to={view.addScenarios} className="btn-glow hidden h-11 items-center rounded-lg bg-indigo px-4 text-[15px] font-semibold text-white hover:bg-indigo-deep md:inline-flex">
                 {tt('addScenarios')}
               </Link>
             )}
             {view?.kind === 'owner' && (
-              <Link to={view.preview} className="inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-indigo transition-opacity hover:opacity-80">
-                {tt('previewStaff')}
-              </Link>
+              <>
+                <Link to={view.preview} className="hidden h-11 items-center rounded-lg px-3 text-[15px] font-semibold text-indigo transition-colors hover:bg-indigo-soft md:inline-flex">
+                  {tt('previewStaff')}
+                </Link>
+                <Link to={view.preview} aria-label={tt('previewStaff')} title={tt('previewStaff')} className="inline-flex h-11 w-11 items-center justify-center rounded-full text-indigo transition-colors hover:bg-indigo-soft md:hidden">
+                  <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </Link>
+              </>
             )}
             <LangToggle />
             <NightButton />
             <HelpButton icon />
-            <Avatar name={me?.name ?? ''} src={me?.photo_url} />
-            <button type="button" onClick={() => logout.mutate()} className="inline-flex min-h-11 items-center rounded-lg border border-line px-4 text-[15px] font-semibold transition-colors hover:border-indigo hover:text-indigo">
-              {tt('logout')}
+            <span className="hidden sm:inline-flex">
+              <Avatar name={me?.name ?? ''} src={me?.photo_url} className="h-10 w-10" />
+            </span>
+            <button type="button" onClick={() => logout.mutate()} aria-label={tt('logout')} className="inline-flex h-11 min-w-11 items-center justify-center rounded-lg border border-line px-2 text-[15px] font-semibold transition-colors hover:border-indigo hover:text-indigo sm:px-4">
+              <span className="hidden sm:inline">{tt('logout')}</span>
+              <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="sm:hidden">
+                <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3" />
+              </svg>
             </button>
           </div>
         </div>

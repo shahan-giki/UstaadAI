@@ -42,7 +42,7 @@ export function HelpButton({ light = false, icon = false }: { light?: boolean; i
         onClick={() => setOpen(true)}
         className={
           icon
-            ? `flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full ${light ? 'text-white hover:bg-white/10' : 'text-ink hover:bg-ink/5'}`
+            ? `flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${light ? 'text-white hover:bg-white/10' : 'text-ink hover:bg-ink/5'}`
             : `shrink-0 rounded-full px-3 text-[15px] font-semibold ${isUrduScript(openLabel) ? 'min-h-14' : 'min-h-11'} ${light ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-indigo text-white'}`
         }
       >

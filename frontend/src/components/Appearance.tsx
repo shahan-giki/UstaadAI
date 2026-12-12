@@ -26,11 +26,11 @@ export function LangToggle({ light = false }: { light?: boolean }) {
     return on ? 'bg-indigo text-white shadow-sm' : 'text-muted hover:text-ink';
   };
   return (
-    <div role="group" aria-label="Language" className={`flex items-center rounded-full p-0.5 ${light ? 'bg-white/10' : 'bg-surface shadow-[inset_0_0_0_1px_var(--color-line)]'}`}>
-      <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')} className={`min-h-11 rounded-full px-2.5 text-[14px] font-semibold ${face('en')}`}>
+    <div role="group" aria-label="Language" className={`flex h-11 shrink-0 items-center rounded-full p-0.5 ${light ? 'bg-white/10' : 'bg-surface shadow-[inset_0_0_0_1px_var(--color-line)]'}`}>
+      <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')} className={`flex h-10 items-center rounded-full px-3 text-[14px] font-semibold leading-none transition-colors ${face('en')}`}>
         EN
       </button>
-      <button type="button" aria-pressed={lang === 'ur'} onClick={() => setLang('ur')} className={`min-h-11 rounded-full px-2.5 text-[14px] font-semibold ${face('ur')}`}>
+      <button type="button" aria-pressed={lang === 'ur'} onClick={() => setLang('ur')} className={`flex h-10 items-center rounded-full px-3 text-[14px] font-semibold leading-none transition-colors ${face('ur')}`}>
         <span className="urdu-chip">اردو</span>
       </button>
     </div>
@@ -43,7 +43,7 @@ export function NightButton({ light = false }: { light?: boolean }) {
   const tt = useT();
   const face = light ? 'text-white hover:bg-white/10' : 'text-ink hover:bg-ink/5';
   return (
-    <button type="button" onClick={toggleNight} aria-pressed={night} aria-label={night ? tt('dayMode') : tt('nightMode')} className={`flex min-h-11 min-w-11 items-center justify-center rounded-full ${face}`}>
+    <button type="button" onClick={toggleNight} aria-pressed={night} aria-label={night ? tt('dayMode') : tt('nightMode')} className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${face}`}>
       {night ? <Sun /> : <Moon />}
     </button>
   );
